@@ -7,7 +7,7 @@ Runtime entry points live in `apps/`: `api`, `worker`, `mock-payment`, and datab
 ## Build, Test, and Development Commands
 
 - `make setup`: install pnpm and Go dependencies, then generate REST and gRPC types.
-- `make compose-up`: start PostgreSQL, Redis, RabbitMQ, and MinIO.
+- `make compose-up`: start PostgreSQL, Redis, and RabbitMQ.
 - `make migrate && make seed`: prepare local data after copying `.env.example` to `.env`.
 - `make dev`: run web, API, worker, search, and mock-payment processes concurrently.
 - `make test`: run Go tests, frontend TypeScript checking, and Vitest.

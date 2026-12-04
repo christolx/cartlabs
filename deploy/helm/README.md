@@ -25,10 +25,6 @@ default name is `cartlabs-secrets`.
 | `CLOUDINARY_CLOUD_NAME` | Restricts seller image URLs |
 | `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` | Selects browser upload account |
 | `NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET` | Selects restricted unsigned browser preset |
-| `BACKUP_S3_ENDPOINT` | S3-compatible backup endpoint; required only when backup is enabled |
-| `BACKUP_S3_ACCESS_KEY` | Backup access key; required only when backup is enabled |
-| `BACKUP_S3_SECRET_KEY` | Backup secret key; required only when backup is enabled |
-| `BACKUP_S3_BUCKET` | Existing backup bucket; required only when backup is enabled |
 | `GRAFANA_ADMIN_USER` | Internal Grafana administrator |
 | `GRAFANA_ADMIN_PASSWORD` | Internal Grafana administrator password |
 
@@ -46,12 +42,15 @@ the secret synchronized if another release name is used.
 
 ## Install
 
-Production deployment uses immutable `sha-<full commit>` tags:
+Home server: Argo CD renders this chart from `homelab-gitops` with
+`values-k3s.yaml` plus overrides and `hooks.mode=argocd`; see
+`docs/gitops.md`. Plain Helm (any other cluster) uses immutable
+`sha-<full commit>` tags:
 
 ```bash
 helm upgrade --install cartlabs deploy/helm \
   --namespace cartlabs --create-namespace \
-  --values deploy/helm/values-demo.yaml \
+  --values deploy/helm/values-k3s.yaml \
   --set-string global.imageRegistry=ghcr.io/OWNER \
   --set-string global.imageTag=sha-COMMIT \
   --set-string global.domain=demo.example.com \
@@ -59,25 +58,9 @@ helm upgrade --install cartlabs deploy/helm \
 helm test cartlabs --namespace cartlabs --logs
 ```
 
-Persistent Debian server uses `values-k3s.yaml` and `.env.k3s.local` through
-`make k3s-up`. It enables observability, keeps synthetic traffic opt-in, uses
-Cloudflare public HTTPS with HTTP origin, and reconciles pull/application/reset
-Secrets idempotently. Deployment mode defaults to complete stack:
-
-```dotenv
-K3S_DEPLOYMENT_MODE=full
-```
-
-Use backend mode when web runs on Vercel or another external platform:
-
-```bash
-K3S_DEPLOYMENT_MODE=backend make k3s-up
-```
-
 Backend mode applies `web.enabled=false` and `ingress.target=api`. Chart omits
 web Deployment, Service, and smoke request; Ingress sends `/` to API port 8080.
-Frontend Cloudinary secret keys become optional for lifecycle config. Direct
-Helm users can set same values explicitly. See `docs/platform.md`.
+Frontend Cloudinary secret keys become optional. See `docs/platform.md`.
 
 `values-local.yaml` uses unqualified local images and `imagePullPolicy: Never`.
 Build, import, install, upgrade, and verify an isolated local release with:
@@ -100,14 +83,25 @@ Set `K3S_KEEP_NAMESPACE=1` only when failed-release inspection is needed.
 - Search reindex hook repairs initial state and drift after install or upgrade.
 - A Helm migration hook runs after install and before each upgrade.
 - Deterministic seed runs after first install only.
+- `hooks.mode=argocd` (GitOps) swaps Helm hooks for Argo CD hooks, because
+  Argo CD cannot tell install from upgrade:
+
+  | Job | `helm` mode | `argocd` mode |
+  | --- | --- | --- |
+  | migrate, search-migrate | `post-install,pre-upgrade` | `Sync`, wave 0 |
+  | seed | `post-install` | omitted; seed once via reset Job |
+  | search-reindex | `post-install,post-upgrade` | `PostSync`, wave 0 |
+  | smoke test | `helm test` | `PostSync`, wave 1 -> failed smoke fails sync |
+
+  Sync waves (ignored by Helm): PostgreSQL/RabbitMQ/Redis `-1`, migrations `0`,
+  Deployments and their PVCs `1`.
 - Reset CronJob is suspended; serialized host command gates public/synthetic
   traffic during maintenance before creating manual Job.
-- Optional backup CronJob creates custom-format dumps and uploads them to
-  external S3-compatible storage with seven-day retention. `values-k3s.yaml`
-  keeps it disabled until a durable destination and restore test exist.
 - Demo values deploy small Prometheus and Tempo PVCs, internal Grafana, and a
   bounded synthetic buyer journey. Access Grafana with
   `kubectl -n cartlabs port-forward service/cartlabs-grafana 3001:3000`.
+  Set `observability.grafana.host` to publish Grafana through Traefik (HTTP
+  origin; put Cloudflare Access in front). Grafana login stays enabled.
 - Dependency ingress is limited to pods belonging to the same Helm release.
 - Workloads run non-root with dropped capabilities and read-only root filesystems
   where image behavior permits.

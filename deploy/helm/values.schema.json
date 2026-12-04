@@ -14,11 +14,11 @@
         "existingSecret": { "type": "string", "minLength": 1 }
       }
     },
-    "backup": {
+    "hooks": {
       "type": "object",
+      "required": ["mode"],
       "properties": {
-        "schedule": { "type": "string", "minLength": 1 },
-        "retention": { "type": "string", "pattern": "^[0-9]+[dh]$" }
+        "mode": { "enum": ["helm", "argocd"] }
       }
     },
     "web": {

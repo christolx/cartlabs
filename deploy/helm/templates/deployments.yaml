@@ -5,6 +5,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ $fullname }}-api
+  annotations:
+    {{- include "cartlabs.syncWave" "1" | nindent 4 }}
   labels:
     {{- include "cartlabs.labels" . | nindent 4 }}
     app.kubernetes.io/component: api
@@ -103,6 +105,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ $fullname }}-worker
+  annotations:
+    {{- include "cartlabs.syncWave" "1" | nindent 4 }}
   labels:
     {{- include "cartlabs.labels" . | nindent 4 }}
     app.kubernetes.io/component: worker
@@ -194,6 +198,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ $fullname }}-search
+  annotations:
+    {{- include "cartlabs.syncWave" "1" | nindent 4 }}
   labels:
     {{- include "cartlabs.labels" . | nindent 4 }}
     app.kubernetes.io/component: search
@@ -279,6 +285,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ $fullname }}-mock-payment
+  annotations:
+    {{- include "cartlabs.syncWave" "1" | nindent 4 }}
   labels:
     {{- include "cartlabs.labels" . | nindent 4 }}
     app.kubernetes.io/component: mock-payment
@@ -343,6 +351,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ $fullname }}-web
+  annotations:
+    {{- include "cartlabs.syncWave" "1" | nindent 4 }}
   labels:
     {{- include "cartlabs.labels" . | nindent 4 }}
     app.kubernetes.io/component: web

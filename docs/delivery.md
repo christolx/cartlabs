@@ -6,22 +6,21 @@
 | --- | --- | --- |
 | Local | Docker Compose | Fast development |
 | Deployment test | Disposable local k3s | `make k3s-e2e` |
-| Demo backend | Persistent Debian laptop k3s | Full or backend-only release |
+| Demo backend | Persistent Debian laptop k3s | Full or backend-only release, Argo CD managed |
 | Demo web (optional) | Vercel | Next.js web and same-origin BFF |
 
 `make k3s-e2e` builds/imports `:local` images with pull policy `Never`, refuses
 namespace reuse, and removes namespace afterward. Never use it as persistent
 server deployment.
 
-Default-branch and tag delivery builds runtime images on GitHub-hosted runners,
-publishes immutable full-SHA GHCR tags with SBOM/provenance, then optionally
-deploys from protected self-hosted runner. Persistent local operator path uses
-same GHCR artifacts through `make k3s-up`; it never builds/imports images.
+Default-branch and tag delivery builds runtime images on GitHub-hosted runners
+and publishes immutable full-SHA GHCR tags with SBOM/provenance. On `master`,
+`promote` commits the new chart SHA + image tag to `homelab-gitops`; Argo CD on
+the node pulls and syncs. CI has no cluster credentials. See
+[GitOps delivery](./gitops.md).
 
-Both delivery workflow and local lifecycle reconcile complete application,
-Cloudinary cleanup, and GHCR pull Secrets before Helm. Secrets never enter Git
-or command output. Rotate input then reconcile; `global.secretRevision` rolls
-affected app Pods.
+Secrets live sealed in `homelab-gitops`; plain values never enter Git or CI.
+Rotate: re-seal, bump `global.secretRevision` to roll affected Pods, commit.
 
 Cloudflare owns public DNS/TLS/tunnel. Traefik origin remains HTTP. Helm's
 external HTTPS value controls Secure cookies independently from origin TLS.
@@ -29,8 +28,8 @@ Forwarded client IP crosses BFF/API only through authenticated internal headers.
 
 ## Vercel web with k3s backend
 
-Deploy k3s with `K3S_DEPLOYMENT_MODE=backend` and backend hostname
-`api-cartlabs.christofletjhai.dev`. Configure Vercel production environment:
+Run k3s in backend mode (`web.enabled=false`, `ingress.target=api` in
+`homelab-gitops` values) with hostname `api-cartlabs.christofletjhai.dev`. Configure Vercel production environment:
 
 ```dotenv
 API_INTERNAL_URL=https://api-cartlabs.christofletjhai.dev/api/v1
@@ -51,9 +50,9 @@ variables when untrusted preview code must not access demo backend. Refresh
 cookies remain isolated to each Vercel deployment origin because browser talks
 only to BFF.
 
-Reset is maintenance-window work. Host command serializes with host lifecycle
-mutations, removes public/synthetic traffic during reset, and restores replicas
-through failure trap.
+Reset is maintenance-window work. Host command pauses Argo CD reconcile,
+removes public/synthetic traffic during reset, and restores replicas through
+failure trap.
 
 Required verification before merge:
 

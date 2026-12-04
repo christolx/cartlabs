@@ -52,26 +52,22 @@ regenerates contracts, lints, tests, and builds.
 
 ## Home-server k3s
 
-Persistent demo path targets existing or Ansible-provisioned Debian host. Helm
-deploys full stack behind Traefik; Cloudflare Tunnel publishes it without
-opening inbound WAN ports.
+Persistent demo runs on an existing or Ansible-provisioned Debian k3s host
+behind Traefik; Cloudflare Tunnel publishes it without opening inbound WAN
+ports. Delivery is GitOps: merge to `master` -> CI publishes `sha-<commit>`
+images and commits them to
+[`homelab-gitops`](https://github.com/christolx/homelab-gitops) -> Argo CD
+syncs. No cluster credentials in CI, no plain secrets in Git.
 
 ```bash
-cp .env.k3s.local.example .env.k3s.local
-# Set GHCR image SHA, hostname, credentials, and application secrets.
-make k3s-up
-make k3s-status
+make k3s-status   # on the node: Argo CD app + workloads
+make k3s-reset    # guarded demo reset (pauses Argo CD self-heal)
 ```
 
-`full` mode hosts web and backend in k3s. `backend` mode hosts backend only for
-external Next.js deployment:
-
-```bash
-K3S_DEPLOYMENT_MODE=backend make k3s-up
-```
-
-Matching immutable `sha-<commit>` images must already exist in GHCR. See
-[`docs/k3s-setup.md`](./docs/k3s-setup.md) for setup commands and
+`full` mode hosts web and backend in k3s; `backend` mode (live) serves the API
+for a Vercel-hosted web app. See [`docs/gitops.md`](./docs/gitops.md) for
+delivery,
+[`docs/k3s-setup.md`](./docs/k3s-setup.md) for host setup, and
 [`docs/platform.md`](./docs/platform.md) for topology, reset, rollback, and
 recovery limits.
 

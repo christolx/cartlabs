@@ -64,6 +64,8 @@ metadata:
   name: {{ $fullname }}-prometheus
   annotations:
     helm.sh/resource-policy: keep
+    # Same wave as consumer: local-path binds on first consumer, Pending PVC would block an earlier wave.
+    {{- include "cartlabs.syncWave" "1" | nindent 4 }}
   labels:
     {{- include "cartlabs.labels" . | nindent 4 }}
     app.kubernetes.io/component: prometheus
@@ -81,6 +83,8 @@ metadata:
   name: {{ $fullname }}-tempo
   annotations:
     helm.sh/resource-policy: keep
+    # Same wave as consumer: local-path binds on first consumer, Pending PVC would block an earlier wave.
+    {{- include "cartlabs.syncWave" "1" | nindent 4 }}
   labels:
     {{- include "cartlabs.labels" . | nindent 4 }}
     app.kubernetes.io/component: tempo
@@ -96,6 +100,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ $fullname }}-prometheus
+  annotations:
+    {{- include "cartlabs.syncWave" "1" | nindent 4 }}
   labels:
     {{- include "cartlabs.labels" . | nindent 4 }}
     app.kubernetes.io/component: prometheus
@@ -148,6 +154,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ $fullname }}-tempo
+  annotations:
+    {{- include "cartlabs.syncWave" "1" | nindent 4 }}
   labels:
     {{- include "cartlabs.labels" . | nindent 4 }}
     app.kubernetes.io/component: tempo
@@ -268,6 +276,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ $fullname }}-grafana
+  annotations:
+    {{- include "cartlabs.syncWave" "1" | nindent 4 }}
   labels:
     {{- include "cartlabs.labels" . | nindent 4 }}
     app.kubernetes.io/component: grafana
@@ -296,6 +306,9 @@ spec:
           ports: [{ name: http, containerPort: 3000 }]
           env:
             - { name: GF_AUTH_ANONYMOUS_ENABLED, value: "false" }
+            {{- with .Values.observability.grafana.host }}
+            - { name: GF_SERVER_ROOT_URL, value: {{ printf "%s://%s/" (ternary "https" "http" $.Values.ingress.externalHTTPS) . | quote }} }
+            {{- end }}
             - name: GF_SECURITY_ADMIN_USER
               valueFrom: { secretKeyRef: { name: {{ .Values.global.existingSecret }}, key: GRAFANA_ADMIN_USER } }
             - name: GF_SECURITY_ADMIN_PASSWORD
@@ -335,5 +348,29 @@ spec:
     {{- include "cartlabs.selectorLabels" . | nindent 4 }}
     app.kubernetes.io/component: grafana
   ports: [{ name: http, port: 3000, targetPort: http }]
+{{- with .Values.observability.grafana.host }}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ $fullname }}-grafana
+  labels:
+    {{- include "cartlabs.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: grafana
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+spec:
+  ingressClassName: {{ $.Values.ingress.className }}
+  rules:
+    - host: {{ . | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ $fullname }}-grafana
+                port: { number: 3000 }
+{{- end }}
 {{- end }}
 {{- end }}

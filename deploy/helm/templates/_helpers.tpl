@@ -58,3 +58,30 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{ include "cartlabs.selectorLabels" .root }}
 app.kubernetes.io/component: {{ .component }}
 {{- end -}}
+
+{{/*
+Lifecycle hook annotations for one-shot Jobs/Pods.
+Args: dict root, helm (helm.sh/hook list), weight (Helm hook weight),
+argo (Argo CD hook phase), wave (Argo CD sync wave).
+hooks.mode=helm keeps Helm install/upgrade semantics (helm, make k3s-e2e).
+hooks.mode=argocd emits Argo CD hooks; Argo cannot tell install from upgrade,
+so mapped Helm hooks would run twice or in the wrong phase.
+*/}}
+{{- define "cartlabs.hookAnnotations" -}}
+{{- if eq .root.Values.hooks.mode "argocd" -}}
+argocd.argoproj.io/hook: {{ .argo }}
+argocd.argoproj.io/sync-wave: {{ .wave | quote }}
+argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+{{- else -}}
+helm.sh/hook: {{ .helm }}
+helm.sh/hook-weight: {{ .weight | quote }}
+helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+{{- end -}}
+{{- end -}}
+
+{{/*
+Argo CD sync wave: data stores -1, migrations 0, apps 1. Ignored by Helm.
+*/}}
+{{- define "cartlabs.syncWave" -}}
+argocd.argoproj.io/sync-wave: {{ . | quote }}
+{{- end -}}

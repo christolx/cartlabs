@@ -19,13 +19,12 @@
 | Local runtime | Docker Compose | Low-friction development and testing |
 | Demo runtime | k3s + Helm | Platform-learning target |
 | Demo host | Existing Debian laptop | Persistent 24/7 home server without provider infrastructure |
-| Demo delivery | Direct Helm from protected GitHub environment | Small cluster does not justify GitOps controller overhead |
-| Deployment runner | Optional unprivileged self-hosted runner | Protected deploy only; local Make lifecycle remains primary |
+| Deployment | Argo CD pull from `homelab-gitops` ([ADR 0003](./adr/0003-gitops-argo-cd.md)) | No cluster creds in CI; drift self-heals; rollback = `git revert` |
 | Demo edge | Cloudflare Tunnel + Traefik | Outbound-only publication; Cloudflare owns public TLS |
-| Demo secrets | Protected GitHub environment to Kubernetes Secret | Audited injection without secrets in Git |
+| Demo secrets | Sealed Secrets in `homelab-gitops` | Encrypted in Git; controller key backed up off-cluster |
 | Registry/CI | GHCR + GitHub Actions | Integrated image delivery workflow |
 | Product media | Deterministic local demo assets + Cloudinary seller uploads | Rich reset-safe catalog while uploaded media stays externally managed |
-| Demo backups | Local etcd snapshots initially | DB backup disabled until destination and restore test exist |
+| Demo backups | Local etcd snapshots only | Demo data is deterministic seed data; reset restores it |
 | Observability | OpenTelemetry + Prometheus/Grafana | Portable instrumentation, metrics, and dashboards |
 | Frontend testing | Vitest + Testing Library + Playwright; Agent-browser/Axe for manual audits | Fast unit coverage, repeatable role-flow checks, and accessibility review |
 | Security scanning | Trivy | Scans images, dependencies, manifests, and IaC in CI |

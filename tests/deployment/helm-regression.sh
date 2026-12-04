@@ -33,6 +33,10 @@ helm template cartlabs "$chart" --namespace cartlabs --values deploy/helm/values
 helm template cartlabs "$chart" --namespace cartlabs --values deploy/helm/values-k3s.yaml \
   --set web.enabled=false --set-string ingress.target=api \
   --show-only templates/tests/smoke-test.yaml >"$work_dir/backend-smoke.yaml"
+helm template cartlabs "$chart" --namespace cartlabs --values deploy/helm/values-k3s.yaml \
+  >"$work_dir/helm-hooks.yaml"
+helm template cartlabs "$chart" --namespace cartlabs --values deploy/helm/values-k3s.yaml \
+  --set-string hooks.mode=argocd >"$work_dir/argocd-hooks.yaml"
 
 if helm lint "$chart" --values "$values" \
   --set-string observability.traceSampleRatio=0 >"$work_dir/zero-trace-ratio.log" 2>&1; then
@@ -116,6 +120,57 @@ if grep -q 'cartlabs-web:3000' "$work_dir/backend-smoke.yaml"; then
 fi
 if ! grep -q 'cartlabs-api:8080/api/v1/health/ready' "$work_dir/backend-smoke.yaml"; then
   echo 'backend mode smoke test must retain API check' >&2
+  exit 1
+fi
+
+# Argo CD cannot tell install from upgrade: Helm hooks must not leak into argocd mode.
+if grep -q 'helm.sh/hook' "$work_dir/argocd-hooks.yaml"; then
+  echo 'argocd hook mode must not render Helm hooks' >&2
+  exit 1
+fi
+if grep -q 'name: cartlabs-seed' "$work_dir/argocd-hooks.yaml"; then
+  echo 'argocd hook mode must omit install-only seed Job' >&2
+  exit 1
+fi
+argo_hook() {
+  awk -v name="$1" '
+    /^---/ { doc = "" }
+    { doc = doc $0 "\n" }
+    /^  name: / && $2 == name { found = 1 }
+    found && /^spec:/ { print doc; exit }
+  ' "$work_dir/argocd-hooks.yaml"
+}
+for expected in 'cartlabs-migrate:Sync:"0"' 'cartlabs-search-migrate:Sync:"0"' \
+    'cartlabs-search-reindex:PostSync:"0"' 'cartlabs-smoke:PostSync:"1"'; do
+  name=${expected%%:*}; rest=${expected#*:}; phase=${rest%%:*}; wave=${rest#*:}
+  doc=$(argo_hook "$name")
+  if ! printf '%s' "$doc" | grep -q "argocd.argoproj.io/hook: $phase" || \
+      ! printf '%s' "$doc" | grep -q "argocd.argoproj.io/sync-wave: $wave"; then
+    echo "$name must be Argo CD $phase hook in wave $wave" >&2
+    exit 1
+  fi
+done
+if [ "$(grep -A4 '^kind: StatefulSet' "$work_dir/argocd-hooks.yaml" | grep -c 'sync-wave: "-1"')" -ne 2 ]; then
+  echo 'data StatefulSets must sync in wave -1 before migrations' >&2
+  exit 1
+fi
+for hook in 'post-install,pre-upgrade' 'post-install,post-upgrade' 'post-install' 'test'; do
+  if ! grep -q "helm.sh/hook: $hook\$" "$work_dir/helm-hooks.yaml"; then
+    echo "helm hook mode must keep $hook hook" >&2
+    exit 1
+  fi
+done
+
+grafana_public=$(helm template cartlabs "$chart" --namespace cartlabs --values deploy/helm/values-k3s.yaml \
+  --set-string observability.grafana.host=grafana.example.test --show-only templates/observability.yaml)
+if ! printf '%s' "$grafana_public" | grep -q 'host: "grafana.example.test"' || \
+    ! printf '%s' "$grafana_public" | grep -q 'GF_SERVER_ROOT_URL, value: "https://grafana.example.test/"'; then
+  echo 'grafana host must render Ingress and external root URL' >&2
+  exit 1
+fi
+if grep -q 'GF_SERVER_ROOT_URL' "$work_dir/helm-hooks.yaml" || \
+    grep -q 'name: cartlabs-grafana$' -A0 "$work_dir/full-ingress.yaml"; then
+  echo 'grafana must stay internal without host' >&2
   exit 1
 fi
 

@@ -3,8 +3,8 @@ global:
   imageRegistry: ghcr.io/christolx
   imageTag: sha-0000000000000000000000000000000000000000
   imagePullPolicy: IfNotPresent
-  imagePullSecrets:
-    - name: ghcr-pull
+  # GHCR packages are public.
+  imagePullSecrets: []
   domain: cartlabs.christofletjhai.dev
 
 ingress:
@@ -12,9 +12,6 @@ ingress:
   externalHTTPS: true
   tls:
     enabled: false
-
-backup:
-  enabled: false
 
 demoReset:
   enabled: true

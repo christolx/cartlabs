@@ -11,8 +11,5 @@ ingress:
   tls:
     enabled: false
 
-backup:
-  enabled: false
-
 networkPolicy:
   enabled: true

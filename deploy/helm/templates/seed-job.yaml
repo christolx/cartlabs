@@ -1,3 +1,6 @@
+{{- /* Seed is install-only. Argo CD cannot tell install from upgrade, so in
+argocd mode seed once by running the reset Job instead. */ -}}
+{{- if eq .Values.hooks.mode "helm" }}
 {{- $fullname := include "cartlabs.fullname" . -}}
 apiVersion: batch/v1
 kind: Job
@@ -7,9 +10,7 @@ metadata:
     {{- include "cartlabs.labels" . | nindent 4 }}
     app.kubernetes.io/component: seed
   annotations:
-    helm.sh/hook: post-install
-    helm.sh/hook-weight: "0"
-    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+    {{- include "cartlabs.hookAnnotations" (dict "root" . "helm" "post-install" "weight" "0") | nindent 4 }}
 spec:
   backoffLimit: 2
   activeDeadlineSeconds: 300
@@ -54,3 +55,4 @@ spec:
             allowPrivilegeEscalation: false
             capabilities: { drop: ["ALL"] }
             readOnlyRootFilesystem: true
+{{- end }}

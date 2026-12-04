@@ -4,6 +4,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ $fullname }}-synthetic-traffic
+  annotations:
+    {{- include "cartlabs.syncWave" "1" | nindent 4 }}
   labels:
     {{- include "cartlabs.labels" . | nindent 4 }}
     app.kubernetes.io/component: synthetic-traffic
