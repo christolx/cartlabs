@@ -42,12 +42,15 @@ the secret synchronized if another release name is used.
 
 ## Install
 
-Production deployment uses immutable `sha-<full commit>` tags:
+Home server: Argo CD renders this chart from `homelab-gitops` with
+`values-k3s.yaml` plus overrides and `hooks.mode=argocd`; see
+`docs/gitops.md`. Plain Helm (any other cluster) uses immutable
+`sha-<full commit>` tags:
 
 ```bash
 helm upgrade --install cartlabs deploy/helm \
   --namespace cartlabs --create-namespace \
-  --values deploy/helm/values-demo.yaml \
+  --values deploy/helm/values-k3s.yaml \
   --set-string global.imageRegistry=ghcr.io/OWNER \
   --set-string global.imageTag=sha-COMMIT \
   --set-string global.domain=demo.example.com \
@@ -55,25 +58,9 @@ helm upgrade --install cartlabs deploy/helm \
 helm test cartlabs --namespace cartlabs --logs
 ```
 
-Persistent Debian server uses `values-k3s.yaml` and `.env.k3s.local` through
-`make k3s-up`. It enables observability, keeps synthetic traffic opt-in, uses
-Cloudflare public HTTPS with HTTP origin, and reconciles pull/application/reset
-Secrets idempotently. Deployment mode defaults to complete stack:
-
-```dotenv
-K3S_DEPLOYMENT_MODE=full
-```
-
-Use backend mode when web runs on Vercel or another external platform:
-
-```bash
-K3S_DEPLOYMENT_MODE=backend make k3s-up
-```
-
 Backend mode applies `web.enabled=false` and `ingress.target=api`. Chart omits
 web Deployment, Service, and smoke request; Ingress sends `/` to API port 8080.
-Frontend Cloudinary secret keys become optional for lifecycle config. Direct
-Helm users can set same values explicitly. See `docs/platform.md`.
+Frontend Cloudinary secret keys become optional. See `docs/platform.md`.
 
 `values-local.yaml` uses unqualified local images and `imagePullPolicy: Never`.
 Build, import, install, upgrade, and verify an isolated local release with:

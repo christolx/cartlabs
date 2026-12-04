@@ -1,7 +1,7 @@
 # Local k3s setup
 
-Short answer: choose one host path, prepare release config, ensure matching SHA
-images exist in GHCR, then run `make k3s-up`.
+Short answer: choose one host path, provision the host, then hand deploys to
+Argo CD ([GitOps delivery](./gitops.md)). No deploy commands run from here.
 
 Use the existing-host path when k3s and deployment tools already work. Use the
 Ansible path for a new Debian machine or when the repository should own host
@@ -91,116 +91,14 @@ kubectl get --raw=/readyz
 helm version
 ```
 
-## Prepare release config
-
-Create private config:
-
-```bash
-cp .env.k3s.local.example .env.k3s.local
-chmod 600 .env.k3s.local
-```
-
-Find the current full commit:
-
-```bash
-git rev-parse HEAD
-```
-
-Set the matching immutable image tag and target hostname in
-`.env.k3s.local`:
-
-```dotenv
-K3S_IMAGE_REGISTRY=ghcr.io/christolx
-K3S_IMAGE_TAG=sha-FULL_40_CHARACTER_LOWERCASE_COMMIT
-K3S_DOMAIN=cartlabs.christofletjhai.dev
-K3S_DEPLOYMENT_MODE=full
-```
-
-`full` remains default and hosts Next.js plus backend in k3s. Use `backend` to
-omit in-cluster web workload and route Traefik directly to API:
-
-```dotenv
-K3S_DOMAIN=api-cartlabs.christofletjhai.dev
-K3S_DEPLOYMENT_MODE=backend
-```
-
-That exact SHA must already be published to GHCR for every Cartlabs runtime
-image. Usually: push the commit, then wait for the delivery workflow to publish
-the images. `make k3s-up` pulls images; it does not build them.
-
-Fill read-only GHCR credentials:
-
-```dotenv
-GHCR_USERNAME=your-github-username
-GHCR_PULL_TOKEN=token-with-read-packages
-```
-
-Generate independent secrets:
-
-```bash
-openssl rand -hex 32
-```
-
-Use a separate output for each value:
-
-- `ACCESS_TOKEN_SECRET`
-- `PAYMENT_WEBHOOK_SECRET`
-- `SEARCH_SERVICE_TOKEN`
-- `TRUSTED_PROXY_TOKEN`
-- `GRAFANA_ADMIN_PASSWORD`
-
-Generate remaining passwords:
-
-```bash
-openssl rand -hex 24
-```
-
-Use a separate output for each value:
-
-- `MOCK_PAYMENT_API_KEY`
-- `POSTGRES_PASSWORD`
-- `RABBITMQ_DEFAULT_PASS`
-
-Database and RabbitMQ passwords must contain only URL-safe characters. Hex
-output satisfies that requirement.
-
-Full mode needs real frontend plus backend Cloudinary values. Both cloud names
-must match:
-
-```dotenv
-CLOUDINARY_CLOUD_NAME=your-cloud
-NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=your-cloud
-NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET=your-preset
-CLOUDINARY_API_KEY=your-key
-CLOUDINARY_API_SECRET=your-secret
-```
-
-Backend mode still needs `CLOUDINARY_CLOUD_NAME`, API key, and API secret for
-API validation/reset cleanup. `NEXT_PUBLIC_*` values may stay empty in k3s;
-configure them on Vercel instead.
-
-Keep Grafana user explicit:
-
-```dotenv
-GRAFANA_ADMIN_USER=admin
-```
-
 ## Deploy
 
-Reconcile namespace, Secrets, PVC-backed services, and Helm release:
-
-```bash
-make k3s-up
-```
-
-One-off mode override takes precedence over `.env.k3s.local`:
-
-```bash
-K3S_DEPLOYMENT_MODE=backend make k3s-up
-```
-
-Accepted modes: `full`, `backend`. Command rejects other values, waits for
-enabled workloads, then runs matching Helm smoke tests before succeeding.
+Deploys are pull-based: Argo CD on the host syncs
+[`homelab-gitops`](https://github.com/christolx/homelab-gitops). Bootstrap Argo
+CD once with that repo's README, then merging to `master` deploys. Mode
+(`full`/`backend`), hostname, and image tag live in
+`homelab-gitops/workloads/cartlabs/values.yaml`; Secrets are sealed there.
+See [GitOps delivery](./gitops.md).
 
 Inspect status and logs:
 
@@ -235,16 +133,7 @@ Service URL: http://localhost:80
 HTTP Host Header: api-cartlabs.christofletjhai.dev
 ```
 
-DNS hostname, HTTP Host Header, and `K3S_DOMAIN` must match.
-
-After changing config or image SHA, reconcile and restart application
-Deployments:
-
-```bash
-make k3s-rebuild
-```
-
-Status, logs, rebuild, down, and purge commands work unchanged in both modes.
+DNS hostname, HTTP Host Header, and `global.domain` must match.
 
 ## Daily demo reset
 
@@ -268,24 +157,9 @@ KUBECONFIG=/home/operator/.kube/config
 
 Keep Helm reset CronJob suspended. `make k3s-reset` refuses overlap, missing or
 active reset CronJob, missing API/worker Deployments, and incomplete pod
-shutdown. It restores recorded replicas after success, failure, or next-run
-recovery. Configure log rotation for `/var/log/cartlabs-reset.log`.
-
-## Stop or remove
-
-Stop while retaining namespace and persistent data:
-
-```bash
-make k3s-down
-```
-
-Delete namespace and PVCs only when intentional:
-
-```bash
-K3S_PURGE=1 make k3s-purge
-```
-
-Purge permanently deletes Cartlabs data stored in that namespace.
+shutdown. It pauses Argo CD reconcile for the window and restores recorded
+replicas after success, failure, or next-run recovery. Configure log rotation
+for `/var/log/cartlabs-reset.log`.
 
 ## Local disposable deployment test
 

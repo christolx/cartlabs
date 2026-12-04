@@ -19,6 +19,7 @@ continuous delivery. Scope kept narrow on purpose -> depth over tool count.
 
 **Goal:** merge to `master` -> running in k3s, no human, no cluster creds in CI.
 Implementation plan: [gitops-plan.md](./gitops-plan.md).
+Status: implemented -> [gitops.md](./gitops.md), [ADR 0003](./adr/0003-gitops-argo-cd.md).
 
 - Argo CD in k3s (`argocd` ns), exposed via Cloudflare Tunnel + Access.
 - App-of-apps: manage `foodlink` too -> "platform for multiple projects" story.

@@ -70,7 +70,7 @@ current operation rather than adding service count.
 - GHCR publishing, optional protected-runner deployment, and host lifecycle
 - External TLS, ingress, secret reconciliation, guarded reset, probes, and smoke tests
 
-Database backup chart removed: demo data is seeded and reset daily.
+Database backup chart removed: demo data is deterministic seed data.
 
 **Exit:** reproducible k3s demo deployment from documented workflow.
 

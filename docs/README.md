@@ -13,6 +13,7 @@ Last audited against runtime code, contracts, fixtures, delivery config, and CI:
 - [End-to-end flows](./e2e-flow.md) — buyer, seller, admin, payment, and notification journeys
 - [Architecture](./architecture.md) — system shape and technical boundaries
 - [Delivery](./delivery.md) — environments, CI/CD, testing, and operations
+- [GitOps delivery](./gitops.md) — Argo CD release flow, rollback, secrets, access
 - [Local k3s setup](./k3s-setup.md) — existing-host and new Debian installation steps
 - [Demo platform](./platform.md) — provisioning, deployment, rollback, and recovery
 - [Operability](./operability.md) — telemetry, recovery, limits, and runbooks
