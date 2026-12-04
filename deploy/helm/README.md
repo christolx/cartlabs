@@ -96,6 +96,18 @@ Set `K3S_KEEP_NAMESPACE=1` only when failed-release inspection is needed.
 - Search reindex hook repairs initial state and drift after install or upgrade.
 - A Helm migration hook runs after install and before each upgrade.
 - Deterministic seed runs after first install only.
+- `hooks.mode=argocd` (GitOps) swaps Helm hooks for Argo CD hooks, because
+  Argo CD cannot tell install from upgrade:
+
+  | Job | `helm` mode | `argocd` mode |
+  | --- | --- | --- |
+  | migrate, search-migrate | `post-install,pre-upgrade` | `Sync`, wave 0 |
+  | seed | `post-install` | omitted; seed once via reset Job |
+  | search-reindex | `post-install,post-upgrade` | `PostSync`, wave 0 |
+  | smoke test | `helm test` | `PostSync`, wave 1 -> failed smoke fails sync |
+
+  Sync waves (ignored by Helm): PostgreSQL/RabbitMQ/Redis `-1`, migrations `0`,
+  Deployments and their PVCs `1`.
 - Reset CronJob is suspended; serialized host command gates public/synthetic
   traffic during maintenance before creating manual Job.
 - Demo values deploy small Prometheus and Tempo PVCs, internal Grafana, and a

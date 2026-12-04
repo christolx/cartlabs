@@ -3,6 +3,8 @@ apiVersion: v1
 kind: Service
 metadata:
   name: {{ $fullname }}-postgresql
+  annotations:
+    {{- include "cartlabs.syncWave" "-1" | nindent 4 }}
   labels:
     {{- include "cartlabs.labels" . | nindent 4 }}
     app.kubernetes.io/component: postgresql
@@ -18,6 +20,8 @@ apiVersion: apps/v1
 kind: StatefulSet
 metadata:
   name: {{ $fullname }}-postgresql
+  annotations:
+    {{- include "cartlabs.syncWave" "-1" | nindent 4 }}
   labels:
     {{- include "cartlabs.labels" . | nindent 4 }}
     app.kubernetes.io/component: postgresql

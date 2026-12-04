@@ -64,6 +64,8 @@ metadata:
   name: {{ $fullname }}-prometheus
   annotations:
     helm.sh/resource-policy: keep
+    # Same wave as consumer: local-path binds on first consumer, Pending PVC would block an earlier wave.
+    {{- include "cartlabs.syncWave" "1" | nindent 4 }}
   labels:
     {{- include "cartlabs.labels" . | nindent 4 }}
     app.kubernetes.io/component: prometheus
@@ -81,6 +83,8 @@ metadata:
   name: {{ $fullname }}-tempo
   annotations:
     helm.sh/resource-policy: keep
+    # Same wave as consumer: local-path binds on first consumer, Pending PVC would block an earlier wave.
+    {{- include "cartlabs.syncWave" "1" | nindent 4 }}
   labels:
     {{- include "cartlabs.labels" . | nindent 4 }}
     app.kubernetes.io/component: tempo
@@ -96,6 +100,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ $fullname }}-prometheus
+  annotations:
+    {{- include "cartlabs.syncWave" "1" | nindent 4 }}
   labels:
     {{- include "cartlabs.labels" . | nindent 4 }}
     app.kubernetes.io/component: prometheus
@@ -148,6 +154,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ $fullname }}-tempo
+  annotations:
+    {{- include "cartlabs.syncWave" "1" | nindent 4 }}
   labels:
     {{- include "cartlabs.labels" . | nindent 4 }}
     app.kubernetes.io/component: tempo
@@ -268,6 +276,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ $fullname }}-grafana
+  annotations:
+    {{- include "cartlabs.syncWave" "1" | nindent 4 }}
   labels:
     {{- include "cartlabs.labels" . | nindent 4 }}
     app.kubernetes.io/component: grafana

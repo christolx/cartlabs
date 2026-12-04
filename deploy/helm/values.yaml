@@ -34,6 +34,12 @@ web:
 
 demoMode: true
 
+# Lifecycle hooks for migrate/search/seed/smoke Jobs.
+# helm: Helm install/upgrade/test hooks (helm CLI, make k3s-e2e).
+# argocd: Argo CD Sync/PostSync hooks; seed omitted (run reset Job once).
+hooks:
+  mode: helm
+
 resources:
   api:
     requests: { cpu: 50m, memory: 96Mi }

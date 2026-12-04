@@ -152,6 +152,9 @@ helm-check: helm-regression k3s-reset-regression ## Lint and render the k3s Helm
 	helm template cartlabs deploy/helm --namespace cartlabs --values deploy/helm/values-k3s.yaml | \
 		kubeconform -strict -summary -kubernetes-version 1.36.0 -ignore-missing-schemas
 	helm template cartlabs deploy/helm --namespace cartlabs --values deploy/helm/values-k3s.yaml \
+		--set-string hooks.mode=argocd | \
+		kubeconform -strict -summary -kubernetes-version 1.36.0 -ignore-missing-schemas
+	helm template cartlabs deploy/helm --namespace cartlabs --values deploy/helm/values-k3s.yaml \
 		--set web.enabled=false --set-string ingress.target=api | \
 		kubeconform -strict -summary -kubernetes-version 1.36.0 -ignore-missing-schemas
 

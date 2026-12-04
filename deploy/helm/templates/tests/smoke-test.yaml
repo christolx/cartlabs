@@ -6,8 +6,15 @@ metadata:
     {{- include "cartlabs.labels" . | nindent 4 }}
     app.kubernetes.io/component: smoke-test
   annotations:
+    {{- if eq .Values.hooks.mode "argocd" }}
+    {{- /* PostSync: failed smoke = failed sync. */}}
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/sync-wave: "1"
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+    {{- else }}
     helm.sh/hook: test
     helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+    {{- end }}
 spec:
   restartPolicy: Never
   automountServiceAccountToken: false

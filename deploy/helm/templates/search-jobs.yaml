@@ -1,5 +1,5 @@
 {{- $fullname := include "cartlabs.fullname" . -}}
-{{- range $name, $job := dict "search-migrate" (dict "image" .Values.images.searchMigrate "weight" "-4" "hooks" "post-install,pre-upgrade") "search-reindex" (dict "image" .Values.images.searchReindex "weight" "5" "hooks" "post-install,post-upgrade") }}
+{{- range $name, $job := dict "search-migrate" (dict "image" .Values.images.searchMigrate "weight" "-4" "hooks" "post-install,pre-upgrade" "argo" "Sync" "wave" "0") "search-reindex" (dict "image" .Values.images.searchReindex "weight" "5" "hooks" "post-install,post-upgrade" "argo" "PostSync" "wave" "0") }}
 ---
 apiVersion: batch/v1
 kind: Job
@@ -9,9 +9,7 @@ metadata:
     {{- include "cartlabs.labels" $ | nindent 4 }}
     app.kubernetes.io/component: {{ $name }}
   annotations:
-    helm.sh/hook: {{ $job.hooks }}
-    helm.sh/hook-weight: {{ $job.weight | quote }}
-    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+    {{- include "cartlabs.hookAnnotations" (dict "root" $ "helm" $job.hooks "weight" $job.weight "argo" $job.argo "wave" $job.wave) | nindent 4 }}
 spec:
   backoffLimit: 8
   activeDeadlineSeconds: 300

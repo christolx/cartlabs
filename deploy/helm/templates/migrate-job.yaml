@@ -7,9 +7,7 @@ metadata:
     {{- include "cartlabs.labels" . | nindent 4 }}
     app.kubernetes.io/component: migrate
   annotations:
-    helm.sh/hook: post-install,pre-upgrade
-    helm.sh/hook-weight: "-5"
-    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+    {{- include "cartlabs.hookAnnotations" (dict "root" . "helm" "post-install,pre-upgrade" "weight" "-5" "argo" "Sync" "wave" "0") | nindent 4 }}
 spec:
   backoffLimit: 4
   activeDeadlineSeconds: 300
