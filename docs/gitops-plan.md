@@ -83,18 +83,19 @@ commit new sha to `homelab-gitops` (deploy key). Argo picks it up (~3 min poll).
 
 ## Done when
 
-- [ ] Merge -> new pods, no human.
-- [ ] Failed smoke -> failed sync + Discord alert.
-- [ ] Manual `kubectl edit` reverted automatically.
-- [ ] Rollback = `git revert`.
-- [ ] No kubeconfig/secrets in GitHub; no plain secrets in Git.
-- [ ] Argo + Grafana require Access login.
+- [x] Merge -> new pods, no human.
+- [x] Failed smoke -> failed sync + Discord alert.
+- [x] Manual `kubectl edit` reverted automatically.
+- [x] Rollback = `git revert`.
+- [x] No kubeconfig/secrets in GitHub; no plain secrets in Git.
+- [ ] Argo + Grafana require Access login. (Ingress + tunnel routes live; Access apps pending.)
 
-## Open decisions
+## Decisions
 
-- Access for CV visitors: owner-only / OTP any email / public read-only.
-- GHCR packages public? -> drop `ghcr-pull`.
-- Synthetic traffic: enable or remove.
+- Access for CV visitors: owner-only.
+- GHCR packages: public; `ghcr-pull` dropped.
+- Synthetic traffic: enabled.
+- Grafana host: `grafana.christofletjhai.dev` (not `grafana-cartlabs`).
 
 ## Interview talking points
 
