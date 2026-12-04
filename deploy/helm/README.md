@@ -113,6 +113,8 @@ Set `K3S_KEEP_NAMESPACE=1` only when failed-release inspection is needed.
 - Demo values deploy small Prometheus and Tempo PVCs, internal Grafana, and a
   bounded synthetic buyer journey. Access Grafana with
   `kubectl -n cartlabs port-forward service/cartlabs-grafana 3001:3000`.
+  Set `observability.grafana.host` to publish Grafana through Traefik (HTTP
+  origin; put Cloudflare Access in front). Grafana login stays enabled.
 - Dependency ingress is limited to pods belonging to the same Helm release.
 - Workloads run non-root with dropped capabilities and read-only root filesystems
   where image behavior permits.

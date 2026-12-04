@@ -87,6 +87,9 @@ observability:
       limits: { cpu: 250m, memory: 768Mi }
   grafana:
     enabled: true
+    # Public hostname (HTTP origin, e.g. Cloudflare Tunnel + Access).
+    # Empty keeps Grafana cluster-internal (port-forward only).
+    host: ""
     image: grafana/grafana@sha256:6ac590e7cabc2fbe8d7b8fc1ce9c9f0582177b334e0df9c927ebd9670469440f
     resources:
       requests: { cpu: 25m, memory: 96Mi }

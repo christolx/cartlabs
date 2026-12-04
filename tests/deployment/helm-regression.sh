@@ -161,4 +161,17 @@ for hook in 'post-install,pre-upgrade' 'post-install,post-upgrade' 'post-install
   fi
 done
 
+grafana_public=$(helm template cartlabs "$chart" --namespace cartlabs --values deploy/helm/values-k3s.yaml \
+  --set-string observability.grafana.host=grafana.example.test --show-only templates/observability.yaml)
+if ! printf '%s' "$grafana_public" | grep -q 'host: "grafana.example.test"' || \
+    ! printf '%s' "$grafana_public" | grep -q 'GF_SERVER_ROOT_URL, value: "https://grafana.example.test/"'; then
+  echo 'grafana host must render Ingress and external root URL' >&2
+  exit 1
+fi
+if grep -q 'GF_SERVER_ROOT_URL' "$work_dir/helm-hooks.yaml" || \
+    grep -q 'name: cartlabs-grafana$' -A0 "$work_dir/full-ingress.yaml"; then
+  echo 'grafana must stay internal without host' >&2
+  exit 1
+fi
+
 echo 'Helm behavior regression checks passed.'
