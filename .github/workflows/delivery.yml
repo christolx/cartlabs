@@ -5,11 +5,6 @@ on:
     branches: [main, master]
     tags: ["v*"]
   workflow_dispatch:
-    inputs:
-      deploy:
-        description: Deploy immutable SHA images to demo
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -68,102 +63,47 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.app }}
           cache-to: type=gha,mode=max,scope=${{ matrix.app }}
 
-  deploy:
+  # GitOps: CI never touches the cluster. Commit the new chart revision + image
+  # tag to homelab-gitops; Argo CD on the node pulls and syncs (~3 min poll).
+  promote:
     needs: publish
-    if: github.event_name == 'workflow_dispatch' && inputs.deploy
-    runs-on: [self-hosted, linux, x64, cartlabs-demo]
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
     permissions:
       contents: read
-    environment: demo
     concurrency:
-      group: cartlabs-demo-mutation
+      group: gitops-promote
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
-      - uses: azure/setup-helm@v4
-        with: { version: v4.2.3 }
-      - uses: azure/setup-kubectl@v4
-        with: { version: v1.36.3 }
-      - name: Configure cluster credentials
+        with:
+          repository: ${{ github.repository_owner }}/homelab-gitops
+          ssh-key: ${{ secrets.GITOPS_DEPLOY_KEY }}
+          persist-credentials: true
+      - name: Bump chart revision and image tag together
         env:
-          KUBE_CONFIG_B64: ${{ secrets.KUBE_CONFIG_B64 }}
+          SHA: ${{ github.sha }}
         run: |
-          install -d -m 0700 "$RUNNER_TEMP/kube"
-          printf '%s' "$KUBE_CONFIG_B64" | base64 --decode > "$RUNNER_TEMP/kube/config"
-          chmod 0600 "$RUNNER_TEMP/kube/config"
-          echo "KUBECONFIG=$RUNNER_TEMP/kube/config" >> "$GITHUB_ENV"
-      - name: Reconcile pull, application, and cleanup secrets
+          # sed keeps comments/blank lines; the grep guards fail on layout drift.
+          sed -i -E "s/^(      targetRevision: )[0-9a-f]{40}$/\1${SHA}/" apps/cartlabs.yaml
+          sed -i -E "s/^(  imageTag: )sha-[0-9a-f]{40}$/\1sha-${SHA}/" workloads/cartlabs/values.yaml
+          grep -qx "      targetRevision: ${SHA}" apps/cartlabs.yaml
+          grep -qx "  imageTag: sha-${SHA}" workloads/cartlabs/values.yaml
+          git diff
+      - name: Commit and push
         env:
-          GHCR_USERNAME: ${{ secrets.GHCR_USERNAME }}
-          GHCR_PULL_TOKEN: ${{ secrets.GHCR_PULL_TOKEN }}
-          ACCESS_TOKEN_SECRET: ${{ secrets.ACCESS_TOKEN_SECRET }}
-          PAYMENT_WEBHOOK_SECRET: ${{ secrets.PAYMENT_WEBHOOK_SECRET }}
-          MOCK_PAYMENT_API_KEY: ${{ secrets.MOCK_PAYMENT_API_KEY }}
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
-          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
-          RABBITMQ_URL: ${{ secrets.RABBITMQ_URL }}
-          RABBITMQ_DEFAULT_PASS: ${{ secrets.RABBITMQ_DEFAULT_PASS }}
-          SEARCH_DATABASE_URL: ${{ secrets.SEARCH_DATABASE_URL }}
-          SEARCH_SERVICE_TOKEN: ${{ secrets.SEARCH_SERVICE_TOKEN }}
-          GRAFANA_ADMIN_USER: ${{ secrets.GRAFANA_ADMIN_USER }}
-          GRAFANA_ADMIN_PASSWORD: ${{ secrets.GRAFANA_ADMIN_PASSWORD }}
-          CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
-          NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: ${{ secrets.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME }}
-          NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET: ${{ secrets.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET }}
-          CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
-          CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
-          TRUSTED_PROXY_TOKEN: ${{ secrets.TRUSTED_PROXY_TOKEN }}
+          SHA: ${{ github.sha }}
+          REPO: ${{ github.repository }}
         run: |
-          : "${CLOUDINARY_CLOUD_NAME:?CLOUDINARY_CLOUD_NAME secret is required}"
-          : "${CLOUDINARY_API_KEY:?CLOUDINARY_API_KEY secret is required}"
-          : "${CLOUDINARY_API_SECRET:?CLOUDINARY_API_SECRET secret is required}"
-          : "${NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME:?NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME secret is required}"
-          : "${NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET:?NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET secret is required}"
-          : "${TRUSTED_PROXY_TOKEN:?TRUSTED_PROXY_TOKEN secret is required}"
-          kubectl create namespace cartlabs --dry-run=client -o yaml | kubectl apply -f -
-          kubectl -n cartlabs create secret docker-registry ghcr-pull \
-            --docker-server=ghcr.io --docker-username="$GHCR_USERNAME" --docker-password="$GHCR_PULL_TOKEN" \
-            --dry-run=client -o yaml | kubectl apply -f -
-          kubectl -n cartlabs create secret generic cartlabs-secrets \
-            --from-literal=ACCESS_TOKEN_SECRET="$ACCESS_TOKEN_SECRET" \
-            --from-literal=PAYMENT_WEBHOOK_SECRET="$PAYMENT_WEBHOOK_SECRET" \
-            --from-literal=MOCK_PAYMENT_API_KEY="$MOCK_PAYMENT_API_KEY" \
-            --from-literal=DATABASE_URL="$DATABASE_URL" \
-            --from-literal=POSTGRES_PASSWORD="$POSTGRES_PASSWORD" \
-            --from-literal=RABBITMQ_URL="$RABBITMQ_URL" \
-            --from-literal=RABBITMQ_DEFAULT_PASS="$RABBITMQ_DEFAULT_PASS" \
-            --from-literal=SEARCH_DATABASE_URL="$SEARCH_DATABASE_URL" \
-            --from-literal=SEARCH_SERVICE_TOKEN="$SEARCH_SERVICE_TOKEN" \
-            --from-literal=TRUSTED_PROXY_TOKEN="$TRUSTED_PROXY_TOKEN" \
-            --from-literal=CLOUDINARY_CLOUD_NAME="$CLOUDINARY_CLOUD_NAME" \
-            --from-literal=NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME="$NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME" \
-            --from-literal=NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET="$NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET" \
-            --from-literal=GRAFANA_ADMIN_USER="$GRAFANA_ADMIN_USER" \
-            --from-literal=GRAFANA_ADMIN_PASSWORD="$GRAFANA_ADMIN_PASSWORD" \
-            --dry-run=client -o yaml | kubectl apply -f -
-          kubectl -n cartlabs create secret generic cartlabs-cloudinary-cleanup \
-            --from-literal=CLOUDINARY_CLOUD_NAME="$CLOUDINARY_CLOUD_NAME" \
-            --from-literal=CLOUDINARY_API_KEY="$CLOUDINARY_API_KEY" \
-            --from-literal=CLOUDINARY_API_SECRET="$CLOUDINARY_API_SECRET" \
-            --dry-run=client -o yaml | kubectl apply -f -
-      - name: Deploy immutable release
-        env:
-          DEMO_HOST: ${{ vars.DEMO_HOST }}
-        run: |
-          helm upgrade --install cartlabs deploy/helm \
-            --namespace cartlabs \
-            --values deploy/helm/values-demo.yaml \
-            --set-string global.imageRegistry="ghcr.io/${GITHUB_REPOSITORY_OWNER}" \
-            --set-string global.imageTag="sha-${GITHUB_SHA}" \
-            --set-string global.domain="$DEMO_HOST" \
-            --set-string global.secretRevision="$GITHUB_RUN_ID" \
-            --rollback-on-failure --wait --timeout 12m
-          helm test cartlabs --namespace cartlabs --timeout 3m
-      - name: Run external smoke workflow
-        env:
-          DEMO_HOST: ${{ vars.DEMO_HOST }}
-        run: bash tests/deployment/smoke.sh "https://$DEMO_HOST"
-      - if: failure()
-        run: |
-          kubectl -n cartlabs get pods,jobs,ingress
-          kubectl -n cartlabs get events --sort-by=.lastTimestamp | tail -100
+          if git diff --quiet; then
+            echo "Already promoted ${SHA}"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "chore(cartlabs): promote ${SHA::7}" -m "Source: https://github.com/${REPO}/commit/${SHA}"
+          for attempt in 1 2 3; do
+            git push origin HEAD:main && exit 0
+            git pull --rebase origin main
+          done
+          exit 1
