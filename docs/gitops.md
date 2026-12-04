@@ -68,7 +68,7 @@ and reverts it.
 | --- | --- | --- |
 | `api-cartlabs.christofletjhai.dev` | Tunnel -> Traefik -> API | Public |
 | `argocd.christofletjhai.dev` | Tunnel -> Traefik -> argocd-server | Cloudflare Access (owner) + Argo login |
-| `grafana-cartlabs.christofletjhai.dev` | Tunnel -> Traefik -> Grafana | Cloudflare Access (owner) + Grafana login |
+| `grafana.christofletjhai.dev` | Tunnel -> Traefik -> Grafana | Cloudflare Access (owner) + Grafana login |
 
 App logins stay on: LAN clients can reach Traefik directly and bypass Access.
 

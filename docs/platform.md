@@ -54,7 +54,7 @@ make k3s-reset    # guarded demo reset, pauses Argo CD self-heal
 `full` mode hosts web + backend; `backend` (live today) sets `web.enabled=false`
 and `ingress.target=api`. Both are values in `homelab-gitops`. Observability is
 on; synthetic traffic is a value too. Grafana is published at
-`grafana-cartlabs.christofletjhai.dev` behind Cloudflare Access, or locally:
+`grafana.christofletjhai.dev` behind Cloudflare Access, or locally:
 
 ```bash
 kubectl -n cartlabs port-forward service/cartlabs-grafana 3001:3000
