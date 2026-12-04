@@ -174,7 +174,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TRIVY_HELM_KUBE_VERSION: "1.36.0"
-          TRIVY_HELM_VALUES: deploy/helm/values-demo.yaml
+          TRIVY_HELM_VALUES: deploy/helm/values-k3s.yaml
         with:
           scan-type: fs
           scan-ref: .
@@ -195,14 +195,17 @@ jobs:
       - name: Validate Helm chart
         run: |
           helm lint deploy/helm --values deploy/helm/values-local.yaml
-          helm lint deploy/helm --values deploy/helm/values-demo.yaml
+          helm lint deploy/helm --values deploy/helm/values-k3s.yaml \
+            --set-string hooks.mode=argocd --set syntheticTraffic.enabled=true
           helm lint deploy/helm --values deploy/helm/values-k3s.yaml
           helm lint deploy/helm --values deploy/helm/values-k3s.yaml \
             --set web.enabled=false --set-string ingress.target=api
           helm template cartlabs deploy/helm --namespace cartlabs \
             --values deploy/helm/values-local.yaml > "$RUNNER_TEMP/cartlabs.yaml"
           helm template cartlabs deploy/helm --namespace cartlabs \
-            --values deploy/helm/values-demo.yaml > "$RUNNER_TEMP/cartlabs-demo.yaml"
+            --values deploy/helm/values-k3s.yaml \
+            --set-string hooks.mode=argocd --set syntheticTraffic.enabled=true \
+            > "$RUNNER_TEMP/cartlabs-gitops.yaml"
           helm template cartlabs deploy/helm --namespace cartlabs \
             --values deploy/helm/values-k3s.yaml > "$RUNNER_TEMP/cartlabs-k3s.yaml"
           helm template cartlabs deploy/helm --namespace cartlabs \
@@ -214,7 +217,7 @@ jobs:
             -strict -summary -kubernetes-version 1.36.0 -ignore-missing-schemas /work/cartlabs.yaml
           docker run --rm -v "$RUNNER_TEMP:/work:ro" \
             ghcr.io/yannh/kubeconform@sha256:faffaf43f95aa6425306e1ab8d6fcad72acb9049158f38e574c085ea1ec0f64e \
-            -strict -summary -kubernetes-version 1.36.0 -ignore-missing-schemas /work/cartlabs-demo.yaml
+            -strict -summary -kubernetes-version 1.36.0 -ignore-missing-schemas /work/cartlabs-gitops.yaml
           docker run --rm -v "$RUNNER_TEMP:/work:ro" \
             ghcr.io/yannh/kubeconform@sha256:faffaf43f95aa6425306e1ab8d6fcad72acb9049158f38e574c085ea1ec0f64e \
             -strict -summary -kubernetes-version 1.36.0 -ignore-missing-schemas /work/cartlabs-k3s.yaml
