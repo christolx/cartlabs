@@ -25,7 +25,7 @@
 | Demo secrets | Protected GitHub environment to Kubernetes Secret | Audited injection without secrets in Git |
 | Registry/CI | GHCR + GitHub Actions | Integrated image delivery workflow |
 | Product media | Deterministic local demo assets + Cloudinary seller uploads | Rich reset-safe catalog while uploaded media stays externally managed |
-| Demo backups | Local etcd snapshots initially | DB backup disabled until destination and restore test exist |
+| Demo backups | Local etcd snapshots only | Demo data is seeded and reset daily; nothing else worth backing up |
 | Observability | OpenTelemetry + Prometheus/Grafana | Portable instrumentation, metrics, and dashboards |
 | Frontend testing | Vitest + Testing Library + Playwright; Agent-browser/Axe for manual audits | Fast unit coverage, repeatable role-flow checks, and accessibility review |
 | Security scanning | Trivy | Scans images, dependencies, manifests, and IaC in CI |

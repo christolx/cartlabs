@@ -13,9 +13,6 @@ ingress:
   tls:
     enabled: false
 
-backup:
-  enabled: false
-
 demoReset:
   enabled: true
   suspend: true

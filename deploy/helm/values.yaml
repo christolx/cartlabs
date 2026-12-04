@@ -122,14 +122,6 @@ rabbitmq:
     requests: { cpu: 50m, memory: 192Mi }
     limits: { cpu: 500m, memory: 512Mi }
 
-backup:
-  enabled: false
-  schedule: "17 2 * * *"
-  retention: 168h
-  prefix: cartlabs
-  postgresImage: postgres@sha256:742f40ea20b9ff2ff31db5458d127452988a2164df9e17441e191f3b72252193
-  clientImage: quay.io/minio/mc@sha256:a7fe349ef4bd8521fb8497f55c6042871b2ae640607cf99d9bede5e9bdf11727
-
 demoReset:
   enabled: true
   schedule: "0 3 * * *"

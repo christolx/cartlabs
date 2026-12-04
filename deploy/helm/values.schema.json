@@ -14,13 +14,6 @@
         "existingSecret": { "type": "string", "minLength": 1 }
       }
     },
-    "backup": {
-      "type": "object",
-      "properties": {
-        "schedule": { "type": "string", "minLength": 1 },
-        "retention": { "type": "string", "pattern": "^[0-9]+[dh]$" }
-      }
-    },
     "web": {
       "type": "object",
       "required": ["enabled"],

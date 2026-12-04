@@ -87,10 +87,6 @@ kubectl --namespace "$namespace" create secret generic cartlabs-secrets \
   --from-literal=CLOUDINARY_CLOUD_NAME= \
   --from-literal=NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME= \
   --from-literal=NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET= \
-  --from-literal=BACKUP_S3_ENDPOINT=http://unused.invalid \
-  --from-literal=BACKUP_S3_ACCESS_KEY=unused \
-  --from-literal=BACKUP_S3_SECRET_KEY=unused \
-  --from-literal=BACKUP_S3_BUCKET=unused \
   --from-literal=GRAFANA_ADMIN_USER=admin \
   --from-literal=GRAFANA_ADMIN_PASSWORD="$(openssl rand -hex 16)"
 

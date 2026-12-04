@@ -110,8 +110,7 @@ cluster data.
 Use `helm history`, immutable SHA rollback, and Helm tests for application
 failure. Migrations remain forward-only. k3s stores twice-daily embedded-etcd
 snapshots locally; copy snapshots off laptop before claiming disaster recovery.
-Database backup remains disabled until local/external destination and restore
-test exist.
+No database backup: demo data is deterministic seed data, reset daily.
 
 Single laptop means disk, power, network, and control plane share one failure
 domain. Keep Debian, cloudflared, k3s, images, and snapshots patched/monitored.
