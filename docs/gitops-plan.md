@@ -88,7 +88,7 @@ commit new sha to `homelab-gitops` (deploy key). Argo picks it up (~3 min poll).
 - [x] Manual `kubectl edit` reverted automatically.
 - [x] Rollback = `git revert`.
 - [x] No kubeconfig/secrets in GitHub; no plain secrets in Git.
-- [ ] Argo + Grafana require Access login. (Ingress + tunnel routes live; Access apps pending.)
+- [x] Argo + Grafana require Access login.
 
 ## Decisions
 
