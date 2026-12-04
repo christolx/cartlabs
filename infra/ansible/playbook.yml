@@ -19,5 +19,3 @@
     - role: k3s
     - role: cloudflared
       when: cloudflared_enabled | default(false) | bool
-    - role: github_runner
-      when: github_runner_enabled | default(false) | bool
