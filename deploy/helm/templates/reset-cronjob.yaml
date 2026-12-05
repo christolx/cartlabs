@@ -24,27 +24,14 @@ spec:
             app.kubernetes.io/component: reset
         spec:
           restartPolicy: Never
-          serviceAccountName: {{ include "cartlabs.serviceAccountName" . }}
-          automountServiceAccountToken: false
-          securityContext:
-            runAsNonRoot: true
-            runAsUser: 100
-            runAsGroup: 101
-            fsGroup: 101
-            seccompProfile: { type: RuntimeDefault }
-          {{- with .Values.global.imagePullSecrets }}
-          imagePullSecrets: {{ toYaml . | nindent 12 }}
-          {{- end }}
+          {{- include "cartlabs.podSecurity" . | nindent 10 }}
           initContainers:
             - name: wait-postgresql
               image: {{ .Values.postgresql.image }}
               command: ["sh", "-ec", "until pg_isready -d \"$DATABASE_URL\"; do sleep 2; done"]
               envFrom:
                 - secretRef: { name: {{ .Values.global.existingSecret }} }
-              securityContext:
-                allowPrivilegeEscalation: false
-                capabilities: { drop: ["ALL"] }
-                readOnlyRootFilesystem: true
+              securityContext: {{- include "cartlabs.containerSecurityContext" . | nindent 16 }}
           containers:
             - name: reset
               image: {{ include "cartlabs.image" (list . .Values.images.reset) }}
@@ -55,8 +42,5 @@ spec:
               envFrom:
                 - secretRef: { name: {{ .Values.global.existingSecret }} }
                 - secretRef: { name: {{ .Values.demoReset.cloudinarySecret }} }
-              securityContext:
-                allowPrivilegeEscalation: false
-                capabilities: { drop: ["ALL"] }
-                readOnlyRootFilesystem: true
+              securityContext: {{- include "cartlabs.containerSecurityContext" . | nindent 16 }}
 {{- end }}

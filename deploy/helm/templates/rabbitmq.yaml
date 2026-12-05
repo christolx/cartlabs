@@ -57,10 +57,7 @@ spec:
             - sh
             - -ec
             - test ! -f /var/lib/rabbitmq/.erlang.cookie || chmod 600 /var/lib/rabbitmq/.erlang.cookie
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities: { drop: ["ALL"] }
-            readOnlyRootFilesystem: true
+          securityContext: {{- include "cartlabs.containerSecurityContext" . | nindent 12 }}
           volumeMounts:
             - { name: data, mountPath: /var/lib/rabbitmq }
       containers:
@@ -86,10 +83,7 @@ spec:
             timeoutSeconds: 5
             failureThreshold: 6
           resources: {{ toYaml .Values.rabbitmq.resources | nindent 12 }}
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities: { drop: ["ALL"] }
-            readOnlyRootFilesystem: true
+          securityContext: {{- include "cartlabs.containerSecurityContext" . | nindent 12 }}
           volumeMounts:
             - { name: data, mountPath: /var/lib/rabbitmq }
             - { name: tmp, mountPath: /tmp }

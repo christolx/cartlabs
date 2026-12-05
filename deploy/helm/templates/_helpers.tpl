@@ -85,3 +85,25 @@ Argo CD sync wave: data stores -1, migrations 0, apps 1. Ignored by Helm.
 {{- define "cartlabs.syncWave" -}}
 argocd.argoproj.io/sync-wave: {{ . | quote }}
 {{- end -}}
+
+{{/* Hardened container securityContext shared by every container. */}}
+{{- define "cartlabs.containerSecurityContext" -}}
+allowPrivilegeEscalation: false
+capabilities: { drop: ["ALL"] }
+readOnlyRootFilesystem: true
+{{- end -}}
+
+{{/* Pod-level identity, non-root security context and pull secrets for app workloads. */}}
+{{- define "cartlabs.podSecurity" -}}
+serviceAccountName: {{ include "cartlabs.serviceAccountName" . }}
+automountServiceAccountToken: false
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 100
+  runAsGroup: 101
+  fsGroup: 101
+  seccompProfile: { type: RuntimeDefault }
+{{- with .Values.global.imagePullSecrets }}
+imagePullSecrets: {{ toYaml . | nindent 2 }}
+{{- end }}
+{{- end -}}

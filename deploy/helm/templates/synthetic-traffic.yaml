@@ -25,17 +25,7 @@ spec:
         prometheus.io/path: /metrics
         prometheus.io/port: "9094"
     spec:
-      serviceAccountName: {{ include "cartlabs.serviceAccountName" . }}
-      automountServiceAccountToken: false
-      securityContext:
-        runAsNonRoot: true
-        runAsUser: 100
-        runAsGroup: 101
-        fsGroup: 101
-        seccompProfile: { type: RuntimeDefault }
-      {{- with .Values.global.imagePullSecrets }}
-      imagePullSecrets: {{ toYaml . | nindent 8 }}
-      {{- end }}
+      {{- include "cartlabs.podSecurity" . | nindent 6 }}
       containers:
         - name: synthetic-traffic
           image: {{ include "cartlabs.image" (list . .Values.images.syntheticTraffic) }}
@@ -56,10 +46,7 @@ spec:
           readinessProbe: { httpGet: { path: /health/ready, port: http } }
           livenessProbe: { httpGet: { path: /health/live, port: http } }
           resources: {{ toYaml .Values.syntheticTraffic.resources | nindent 12 }}
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities: { drop: ["ALL"] }
-            readOnlyRootFilesystem: true
+          securityContext: {{- include "cartlabs.containerSecurityContext" . | nindent 12 }}
           volumeMounts: [{ name: tmp, mountPath: /tmp }]
       volumes: [{ name: tmp, emptyDir: {} }]
 ---

@@ -53,10 +53,7 @@ spec:
           livenessProbe:
             exec: { command: ["redis-cli", "ping"] }
           resources: {{ toYaml .Values.redis.resources | nindent 12 }}
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities: { drop: ["ALL"] }
-            readOnlyRootFilesystem: true
+          securityContext: {{- include "cartlabs.containerSecurityContext" . | nindent 12 }}
           volumeMounts:
             - { name: data, mountPath: /data }
             - { name: tmp, mountPath: /tmp }

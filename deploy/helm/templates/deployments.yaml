@@ -29,27 +29,14 @@ spec:
         prometheus.io/path: /metrics
         prometheus.io/port: "8080"
     spec:
-      serviceAccountName: {{ include "cartlabs.serviceAccountName" . }}
-      automountServiceAccountToken: false
-      securityContext:
-        runAsNonRoot: true
-        runAsUser: 100
-        runAsGroup: 101
-        fsGroup: 101
-        seccompProfile: { type: RuntimeDefault }
-      {{- with .Values.global.imagePullSecrets }}
-      imagePullSecrets: {{ toYaml . | nindent 8 }}
-      {{- end }}
+      {{- include "cartlabs.podSecurity" . | nindent 6 }}
       initContainers:
         - name: wait-postgresql
           image: {{ .Values.postgresql.image }}
           command: ["sh", "-ec", "until pg_isready -d \"$DATABASE_URL\"; do sleep 2; done"]
           envFrom:
             - secretRef: { name: {{ $secret }} }
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities: { drop: ["ALL"] }
-            readOnlyRootFilesystem: true
+          securityContext: {{- include "cartlabs.containerSecurityContext" . | nindent 12 }}
         - name: migrate
           image: {{ include "cartlabs.image" (list . .Values.images.migrate) }}
           imagePullPolicy: {{ .Values.global.imagePullPolicy }}
@@ -57,10 +44,7 @@ spec:
             - { name: APP_ENV, value: {{ .Values.global.environment | quote }} }
           envFrom:
             - secretRef: { name: {{ $secret }} }
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities: { drop: ["ALL"] }
-            readOnlyRootFilesystem: true
+          securityContext: {{- include "cartlabs.containerSecurityContext" . | nindent 12 }}
       containers:
         - name: api
           image: {{ include "cartlabs.image" (list . .Values.images.api) }}
@@ -91,10 +75,7 @@ spec:
             httpGet: { path: /api/v1/health/live, port: http }
             periodSeconds: 10
           resources: {{ toYaml .Values.resources.api | nindent 12 }}
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities: { drop: ["ALL"] }
-            readOnlyRootFilesystem: true
+          securityContext: {{- include "cartlabs.containerSecurityContext" . | nindent 12 }}
           volumeMounts:
             - { name: tmp, mountPath: /tmp }
       volumes:
@@ -126,27 +107,14 @@ spec:
         prometheus.io/scrape: "true"
         prometheus.io/port: "9091"
     spec:
-      serviceAccountName: {{ include "cartlabs.serviceAccountName" . }}
-      automountServiceAccountToken: false
-      securityContext:
-        runAsNonRoot: true
-        runAsUser: 100
-        runAsGroup: 101
-        fsGroup: 101
-        seccompProfile: { type: RuntimeDefault }
-      {{- with .Values.global.imagePullSecrets }}
-      imagePullSecrets: {{ toYaml . | nindent 8 }}
-      {{- end }}
+      {{- include "cartlabs.podSecurity" . | nindent 6 }}
       initContainers:
         - name: wait-postgresql
           image: {{ .Values.postgresql.image }}
           command: ["sh", "-ec", "until pg_isready -d \"$DATABASE_URL\"; do sleep 2; done"]
           envFrom:
             - secretRef: { name: {{ $secret }} }
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities: { drop: ["ALL"] }
-            readOnlyRootFilesystem: true
+          securityContext: {{- include "cartlabs.containerSecurityContext" . | nindent 12 }}
         - name: migrate
           image: {{ include "cartlabs.image" (list . .Values.images.migrate) }}
           imagePullPolicy: {{ .Values.global.imagePullPolicy }}
@@ -154,10 +122,7 @@ spec:
             - { name: APP_ENV, value: {{ .Values.global.environment | quote }} }
           envFrom:
             - secretRef: { name: {{ $secret }} }
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities: { drop: ["ALL"] }
-            readOnlyRootFilesystem: true
+          securityContext: {{- include "cartlabs.containerSecurityContext" . | nindent 12 }}
       containers:
         - name: worker
           image: {{ include "cartlabs.image" (list . .Values.images.worker) }}
@@ -184,10 +149,7 @@ spec:
             httpGet: { path: /, port: http }
             periodSeconds: 10
           resources: {{ toYaml .Values.resources.worker | nindent 12 }}
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities: { drop: ["ALL"] }
-            readOnlyRootFilesystem: true
+          securityContext: {{- include "cartlabs.containerSecurityContext" . | nindent 12 }}
           volumeMounts:
             - { name: tmp, mountPath: /tmp }
       volumes:
@@ -222,17 +184,7 @@ spec:
         prometheus.io/path: /metrics
         prometheus.io/port: "9093"
     spec:
-      serviceAccountName: {{ include "cartlabs.serviceAccountName" . }}
-      automountServiceAccountToken: false
-      securityContext:
-        runAsNonRoot: true
-        runAsUser: 100
-        runAsGroup: 101
-        fsGroup: 101
-        seccompProfile: { type: RuntimeDefault }
-      {{- with .Values.global.imagePullSecrets }}
-      imagePullSecrets: {{ toYaml . | nindent 8 }}
-      {{- end }}
+      {{- include "cartlabs.podSecurity" . | nindent 6 }}
       initContainers:
         - name: search-migrate
           image: {{ include "cartlabs.image" (list . .Values.images.searchMigrate) }}
@@ -241,10 +193,7 @@ spec:
             - { name: APP_ENV, value: {{ .Values.global.environment | quote }} }
           envFrom:
             - secretRef: { name: {{ $secret }} }
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities: { drop: ["ALL"] }
-            readOnlyRootFilesystem: true
+          securityContext: {{- include "cartlabs.containerSecurityContext" . | nindent 12 }}
       containers:
         - name: search
           image: {{ include "cartlabs.image" (list . .Values.images.search) }}
@@ -271,10 +220,7 @@ spec:
             httpGet: { path: /health/live, port: metrics }
             periodSeconds: 10
           resources: {{ toYaml .Values.resources.search | nindent 12 }}
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities: { drop: ["ALL"] }
-            readOnlyRootFilesystem: true
+          securityContext: {{- include "cartlabs.containerSecurityContext" . | nindent 12 }}
           volumeMounts:
             - { name: tmp, mountPath: /tmp }
       volumes:
@@ -304,17 +250,7 @@ spec:
       annotations:
         cartlabs.io/secret-revision: {{ .Values.global.secretRevision | quote }}
     spec:
-      serviceAccountName: {{ include "cartlabs.serviceAccountName" . }}
-      automountServiceAccountToken: false
-      securityContext:
-        runAsNonRoot: true
-        runAsUser: 100
-        runAsGroup: 101
-        fsGroup: 101
-        seccompProfile: { type: RuntimeDefault }
-      {{- with .Values.global.imagePullSecrets }}
-      imagePullSecrets: {{ toYaml . | nindent 8 }}
-      {{- end }}
+      {{- include "cartlabs.podSecurity" . | nindent 6 }}
       containers:
         - name: mock-payment
           image: {{ include "cartlabs.image" (list . .Values.images.mockPayment) }}
@@ -336,10 +272,7 @@ spec:
           livenessProbe:
             httpGet: { path: /health/live, port: http }
           resources: {{ toYaml .Values.resources.mockPayment | nindent 12 }}
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities: { drop: ["ALL"] }
-            readOnlyRootFilesystem: true
+          securityContext: {{- include "cartlabs.containerSecurityContext" . | nindent 12 }}
           volumeMounts:
             - { name: tmp, mountPath: /tmp }
       volumes:
@@ -372,17 +305,7 @@ spec:
       annotations:
         cartlabs.io/secret-revision: {{ .Values.global.secretRevision | quote }}
     spec:
-      serviceAccountName: {{ include "cartlabs.serviceAccountName" . }}
-      automountServiceAccountToken: false
-      securityContext:
-        runAsNonRoot: true
-        runAsUser: 100
-        runAsGroup: 101
-        fsGroup: 101
-        seccompProfile: { type: RuntimeDefault }
-      {{- with .Values.global.imagePullSecrets }}
-      imagePullSecrets: {{ toYaml . | nindent 8 }}
-      {{- end }}
+      {{- include "cartlabs.podSecurity" . | nindent 6 }}
       containers:
         - name: web
           image: {{ include "cartlabs.image" (list . .Values.images.web) }}
@@ -410,10 +333,7 @@ spec:
           livenessProbe:
             httpGet: { path: /health/live, port: http }
           resources: {{ toYaml .Values.resources.web | nindent 12 }}
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities: { drop: ["ALL"] }
-            readOnlyRootFilesystem: true
+          securityContext: {{- include "cartlabs.containerSecurityContext" . | nindent 12 }}
           volumeMounts:
             - { name: tmp, mountPath: /tmp }
             - { name: next-cache, mountPath: /app/apps/web/.next/cache }

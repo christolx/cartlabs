@@ -137,10 +137,7 @@ spec:
           readinessProbe: { httpGet: { path: /-/ready, port: http } }
           livenessProbe: { httpGet: { path: /-/healthy, port: http } }
           resources: {{ toYaml .Values.observability.prometheus.resources | nindent 12 }}
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities: { drop: ["ALL"] }
-            readOnlyRootFilesystem: true
+          securityContext: {{- include "cartlabs.containerSecurityContext" . | nindent 12 }}
           volumeMounts:
             - { name: config, mountPath: /etc/prometheus, readOnly: true }
             - { name: data, mountPath: /prometheus }
@@ -193,10 +190,7 @@ spec:
           readinessProbe: { httpGet: { path: /ready, port: http } }
           livenessProbe: { httpGet: { path: /ready, port: http } }
           resources: {{ toYaml .Values.observability.tempo.resources | nindent 12 }}
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities: { drop: ["ALL"] }
-            readOnlyRootFilesystem: true
+          securityContext: {{- include "cartlabs.containerSecurityContext" . | nindent 12 }}
           volumeMounts:
             - { name: config, mountPath: /etc/tempo, readOnly: true }
             - { name: data, mountPath: /var/tempo }
@@ -316,10 +310,7 @@ spec:
           readinessProbe: { httpGet: { path: /api/health, port: http } }
           livenessProbe: { httpGet: { path: /api/health, port: http } }
           resources: {{ toYaml .Values.observability.grafana.resources | nindent 12 }}
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities: { drop: ["ALL"] }
-            readOnlyRootFilesystem: true
+          securityContext: {{- include "cartlabs.containerSecurityContext" . | nindent 12 }}
           volumeMounts:
             - { name: datasources, mountPath: /etc/grafana/provisioning/datasources, readOnly: true }
             - { name: dashboards-provider, mountPath: /etc/grafana/provisioning/dashboards, readOnly: true }

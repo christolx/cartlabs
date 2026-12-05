@@ -43,7 +43,4 @@ spec:
           {{- if .Values.syntheticTraffic.enabled }}
           curl --fail --silent --show-error http://{{ include "cartlabs.fullname" . }}-synthetic-traffic:9094/health/ready >/dev/null
           {{- end }}
-      securityContext:
-        allowPrivilegeEscalation: false
-        capabilities: { drop: ["ALL"] }
-        readOnlyRootFilesystem: true
+      securityContext: {{- include "cartlabs.containerSecurityContext" . | nindent 8 }}
