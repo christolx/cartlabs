@@ -1,40 +1,8 @@
-.site-header {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  border-bottom: 1px solid
-    color-mix(in srgb, var(--color-border) 76%, transparent);
-  background: color-mix(in srgb, var(--color-canvas) 88%, transparent);
-  backdrop-filter: blur(18px);
-}
-.header-inner {
-  min-height: 68px;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 28px;
-}
 .wordmark span {
   color: var(--color-action);
 }
-.site-header nav {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(14px, 2vw, 28px);
-  color: var(--color-ink-muted);
-  font-size: 13px;
-  white-space: nowrap;
-}
 .site-header nav a {
   transition: color 160ms ease;
-}
-.session-nav {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 14px;
 }
 .session-user {
   display: flex;
@@ -65,17 +33,13 @@
   font-weight: 650;
   cursor: pointer;
 }
-.header-login {
-  min-height: 38px;
-  padding-inline: 14px;
-  font-size: 17px;
-}
-.site-footer {
-  border-top: var(--keyline);
-}
 
 /* Editorial marketplace shell */
 .site-header {
+  top: 0;
+  z-index: 20;
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--color-border) 76%, transparent);
   position: relative;
   border: var(--keyline);
   background: var(--color-white);
@@ -83,6 +47,8 @@
   backdrop-filter: none;
 }
 .header-inner {
+  display: grid;
+  align-items: center;
   width: 100%;
   min-height: 56px;
   grid-template-columns: 294px minmax(0, 1fr) auto 104px;
@@ -112,6 +78,10 @@
   color: var(--color-action);
 }
 .site-header nav {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  white-space: nowrap;
   justify-content: flex-start;
   padding: 0 28px;
   color: var(--color-ink);
@@ -150,6 +120,10 @@
   text-transform: inherit;
 }
 .session-nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
   height: 100%;
   padding: 0 50px 0 34px;
   color: var(--color-ink);
@@ -159,6 +133,8 @@
   text-transform: uppercase;
 }
 .header-login {
+  padding-inline: 14px;
+  font-size: 17px;
   display: flex;
   align-items: center;
   min-height: 100%;
@@ -190,6 +166,7 @@
   stroke-width: 2;
 }
 .site-footer {
+  border-top: var(--keyline);
   border: var(--keyline);
   background: var(--color-white);
   color: var(--color-ink);
