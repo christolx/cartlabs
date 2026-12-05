@@ -10,6 +10,7 @@ import { Money, PageHeading, Status } from "@/components/marketplace-ui";
 import { BrowserAPIError } from "@/lib/api/browser";
 import { useResource } from "@/lib/use-resource";
 import { humanize, plural } from "@/lib/format";
+import { countByStatus, hasSellableVariant } from "@/lib/products";
 
 type Store = components["schemas"]["Store"];
 type Product = components["schemas"]["ProductDetail"];
@@ -43,13 +44,7 @@ function SellerHomeContent() {
       />
     );
   if (!data) return <LoadingState label="Loading seller workspace" />;
-  const lifecycle = data.products.reduce<Record<string, number>>(
-    (totals, product) => ({
-      ...totals,
-      [product.status]: (totals[product.status] ?? 0) + 1,
-    }),
-    {},
-  );
+  const lifecycle = countByStatus(data.products);
   const actionable = data.orders.filter((order) =>
     ["paid", "processing", "shipped"].includes(order.status),
   );
@@ -68,9 +63,7 @@ function SellerHomeContent() {
     },
     {
       label: "Variant and stock",
-      complete: data.products.some((product) =>
-        product.variants.some((variant) => variant.active && variant.stock > 0),
-      ),
+      complete: data.products.some(hasSellableVariant),
       href: "/seller/products",
       note: "Active inventory",
     },

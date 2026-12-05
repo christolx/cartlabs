@@ -12,6 +12,7 @@ import { ProductImageManager } from "@/components/product-image-manager";
 import { errorMessage } from "@/lib/api/browser";
 import { useResource } from "@/lib/use-resource";
 import { formatDate, plural } from "@/lib/format";
+import { hasSellableVariant } from "@/lib/products";
 
 type Product = components["schemas"]["ProductDetail"];
 type Category = components["schemas"]["Category"];
@@ -190,11 +191,9 @@ function ProductManagementContent() {
   if (!product) return <LoadingState label="Loading product" />;
   const canPublish =
     (product.status === "draft" || product.status === "archived") &&
-    product.variants.some((variant) => variant.active && variant.stock > 0) &&
+    hasSellableVariant(product) &&
     product.images.length > 0;
-  const hasStock = product.variants.some(
-    (variant) => variant.active && variant.stock > 0,
-  );
+  const hasStock = hasSellableVariant(product);
   const readiness = [
     {
       href: "#identity",

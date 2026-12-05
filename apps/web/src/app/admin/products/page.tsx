@@ -10,18 +10,10 @@ import { Money, PageHeading, Status } from "@/components/marketplace-ui";
 import { errorMessage } from "@/lib/api/browser";
 import { useResource } from "@/lib/use-resource";
 import { formatDate } from "@/lib/format";
+import { priceRange, totalStock } from "@/lib/products";
 
 type Product = components["schemas"]["AdminProduct"];
 type EnforcementStatus = "suspended" | "published";
-
-function totalStock(product: Product) {
-  return product.variants.reduce((total, variant) => total + variant.stock, 0);
-}
-
-function priceRange(product: Product) {
-  const prices = product.variants.map((variant) => variant.priceMinor);
-  return { min: Math.min(...prices), max: Math.max(...prices) };
-}
 
 function ProductEnforcementContent() {
   const { request } = useSession();

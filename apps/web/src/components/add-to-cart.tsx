@@ -7,14 +7,14 @@ import type { components } from "@/lib/api/schema";
 import { errorMessage } from "@/lib/api/browser";
 import { useSession } from "@/components/session-provider";
 import { formatMoney, plural } from "@/lib/format";
+import { isSellableVariant } from "@/lib/products";
 
 type Product = components["schemas"]["ProductDetail"];
 type Cart = components["schemas"]["Cart"];
 
 export function AddToCart({ product }: { product: Product }) {
   const available = useMemo(
-    () =>
-      product.variants.filter((variant) => variant.active && variant.stock > 0),
+    () => product.variants.filter(isSellableVariant),
     [product.variants],
   );
   const [variantId, setVariantId] = useState(available[0]?.id ?? "");

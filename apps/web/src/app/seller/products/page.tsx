@@ -9,6 +9,7 @@ import { useSession } from "@/components/session-provider";
 import { EmptyState, ErrorState, LoadingState } from "@/components/async-state";
 import { Money, PageHeading, Status } from "@/components/marketplace-ui";
 import { useResource } from "@/lib/use-resource";
+import { countByStatus, lowestPrice, totalStock } from "@/lib/products";
 
 type Product = components["schemas"]["ProductDetail"];
 
@@ -36,13 +37,7 @@ function ProductsContent() {
             .includes(normalized)),
     );
   }, [filter, items, query]);
-  const lifecycle = (items ?? []).reduce<Record<string, number>>(
-    (totals, product) => ({
-      ...totals,
-      [product.status]: (totals[product.status] ?? 0) + 1,
-    }),
-    {},
-  );
+  const lifecycle = countByStatus(items ?? []);
   if (error)
     return (
       <ErrorState
@@ -124,17 +119,8 @@ function ProductsContent() {
           ) : (
             <div className="seller-product-list">
               {filtered.map((product) => {
-                const stock = product.variants.reduce(
-                  (total, variant) => total + variant.stock,
-                  0,
-                );
-                const lowest = product.variants.reduce<number | null>(
-                  (value, variant) =>
-                    value === null || variant.priceMinor < value
-                      ? variant.priceMinor
-                      : value,
-                  null,
-                );
+                const stock = totalStock(product);
+                const lowest = lowestPrice(product);
                 return (
                   <article key={product.id}>
                     {product.images[0] ? (

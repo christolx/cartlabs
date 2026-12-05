@@ -7,6 +7,7 @@ import { BackToCatalog } from "@/components/back-to-catalog";
 import { APIError, apiGet, type ProductDetail } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { formatDate, formatMoney, plural } from "@/lib/format";
+import { totalStock } from "@/lib/products";
 
 type ReviewSummary = components["schemas"]["ReviewSummary"];
 
@@ -63,10 +64,7 @@ export default async function ProductPage({
   }
   const firstVariant = product.variants[0];
   const firstImage = product.images[0];
-  const totalStock = product.variants.reduce(
-    (total, variant) => total + variant.stock,
-    0,
-  );
+  const unitsInStock = totalStock(product);
 
   return (
     <main className="product-page shell">
@@ -127,7 +125,7 @@ export default async function ProductPage({
             </div>
             <div>
               <dt>Stock</dt>
-              <dd>{totalStock} units</dd>
+              <dd>{unitsInStock} units</dd>
             </div>
           </dl>
           <p className="detail-description">{product.description}</p>
