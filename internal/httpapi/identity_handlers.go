@@ -102,30 +102,12 @@ func (a *api) logout(w http.ResponseWriter, r *http.Request) {
 
 func (a *api) currentUser(w http.ResponseWriter, r *http.Request, principal identity.Principal) {
 	user, err := a.config.identity.User(r.Context(), principal)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	response, err := toContractUser(user)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, response)
+	respond(w, http.StatusOK, user, err, toContractUser)
 }
 
 func (a *api) adminUsers(w http.ResponseWriter, r *http.Request, principal identity.Principal) {
 	users, err := a.config.identity.ListUsers(r.Context(), principal)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	response, err := toContractAdminUsers(users)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, itemsResponse[contract.AdminUser]{Items: response})
+	respondItems(w, users, err, toContractAdminUsers)
 }
 
 func (a *api) updateUserStatus(w http.ResponseWriter, r *http.Request, principal identity.Principal) {
@@ -135,14 +117,5 @@ func (a *api) updateUserStatus(w http.ResponseWriter, r *http.Request, principal
 		return
 	}
 	user, err := a.config.identity.UpdateUserStatus(r.Context(), principal, r.PathValue("userId"), string(input.Status), input.Reason)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	response, err := toContractAdminUser(user)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, response)
+	respond(w, http.StatusOK, user, err, toContractAdminUser)
 }

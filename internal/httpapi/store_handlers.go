@@ -14,16 +14,7 @@ func (a *api) getStore(w http.ResponseWriter, r *http.Request, principal identit
 		return
 	}
 	value, err := a.config.stores.GetOwn(r.Context(), principal)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	response, err := toContractStore(value)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, response)
+	respond(w, http.StatusOK, value, err, toContractStore)
 }
 
 func (a *api) createStore(w http.ResponseWriter, r *http.Request, principal identity.Principal) {
@@ -33,16 +24,7 @@ func (a *api) createStore(w http.ResponseWriter, r *http.Request, principal iden
 		return
 	}
 	value, err := a.config.stores.Create(r.Context(), principal, toDomainStoreInput(input))
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	response, err := toContractStore(value)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusCreated, response)
+	respond(w, http.StatusCreated, value, err, toContractStore)
 }
 
 func (a *api) updateStore(w http.ResponseWriter, r *http.Request, principal identity.Principal) {
@@ -52,16 +34,7 @@ func (a *api) updateStore(w http.ResponseWriter, r *http.Request, principal iden
 		return
 	}
 	value, err := a.config.stores.Update(r.Context(), principal, toDomainStoreInput(input))
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	response, err := toContractStore(value)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, response)
+	respond(w, http.StatusOK, value, err, toContractStore)
 }
 
 func (a *api) adminStores(w http.ResponseWriter, r *http.Request, principal identity.Principal) {
@@ -85,14 +58,5 @@ func (a *api) moderateStore(w http.ResponseWriter, r *http.Request, principal id
 		return
 	}
 	value, err := a.config.stores.Moderate(r.Context(), principal, r.PathValue("storeId"), string(input.Status), input.Note)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	response, err := toContractStore(value)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, response)
+	respond(w, http.StatusOK, value, err, toContractStore)
 }

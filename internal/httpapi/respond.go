@@ -55,3 +55,26 @@ func writeError(w http.ResponseWriter, err error) {
 		writeProblem(w, http.StatusInternalServerError, "internal server error")
 	}
 }
+
+// respond writes value, converted to its contract type, with status, or the
+// HTTP problem for err.
+func respond[T, R any](w http.ResponseWriter, status int, value T, err error, convert func(T) (R, error)) {
+	if err != nil {
+		writeError(w, err)
+		return
+	}
+	response, err := convert(value)
+	if err != nil {
+		writeError(w, err)
+		return
+	}
+	writeJSON(w, status, response)
+}
+
+// respondItems is respond for list endpoints, wrapped as {"items": [...]}.
+func respondItems[T, R any](w http.ResponseWriter, values T, err error, convert func(T) ([]R, error)) {
+	respond(w, http.StatusOK, values, err, func(values T) (itemsResponse[R], error) {
+		items, err := convert(values)
+		return itemsResponse[R]{Items: items}, err
+	})
+}

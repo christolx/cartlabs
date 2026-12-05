@@ -15,16 +15,7 @@ func (a *api) getCart(w http.ResponseWriter, r *http.Request, principal identity
 		return
 	}
 	result, err := a.config.purchases.Cart(r.Context(), principal)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	response, err := toContractCart(result)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, response)
+	respond(w, http.StatusOK, result, err, toContractCart)
 }
 
 func (a *api) setCartItem(w http.ResponseWriter, r *http.Request, principal identity.Principal) {
@@ -38,16 +29,7 @@ func (a *api) setCartItem(w http.ResponseWriter, r *http.Request, principal iden
 		return
 	}
 	result, err := a.config.purchases.SetCartItem(r.Context(), principal, r.PathValue("variantId"), input.Quantity)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	response, err := toContractCart(result)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, response)
+	respond(w, http.StatusOK, result, err, toContractCart)
 }
 
 func (a *api) removeCartItem(w http.ResponseWriter, r *http.Request, principal identity.Principal) {
@@ -56,16 +38,7 @@ func (a *api) removeCartItem(w http.ResponseWriter, r *http.Request, principal i
 		return
 	}
 	result, err := a.config.purchases.RemoveCartItem(r.Context(), principal, r.PathValue("variantId"))
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	response, err := toContractCart(result)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, response)
+	respond(w, http.StatusOK, result, err, toContractCart)
 }
 
 func (a *api) checkout(w http.ResponseWriter, r *http.Request, principal identity.Principal) {
@@ -74,16 +47,7 @@ func (a *api) checkout(w http.ResponseWriter, r *http.Request, principal identit
 		return
 	}
 	result, err := a.config.purchases.Checkout(r.Context(), principal, r.Header.Get("Idempotency-Key"))
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	response, err := toContractPurchase(result)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusCreated, response)
+	respond(w, http.StatusCreated, result, err, toContractPurchase)
 }
 
 func (a *api) listPurchases(w http.ResponseWriter, r *http.Request, principal identity.Principal) {
@@ -92,16 +56,7 @@ func (a *api) listPurchases(w http.ResponseWriter, r *http.Request, principal id
 		return
 	}
 	items, err := a.config.purchases.ListPurchases(r.Context(), principal)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	response, err := toContractPurchases(items)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, itemsResponse[contract.Purchase]{Items: response})
+	respondItems(w, items, err, toContractPurchases)
 }
 
 func (a *api) getPurchase(w http.ResponseWriter, r *http.Request, principal identity.Principal) {
@@ -110,16 +65,7 @@ func (a *api) getPurchase(w http.ResponseWriter, r *http.Request, principal iden
 		return
 	}
 	result, err := a.config.purchases.Purchase(r.Context(), principal, r.PathValue("purchaseId"))
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	response, err := toContractPurchase(result)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, response)
+	respond(w, http.StatusOK, result, err, toContractPurchase)
 }
 
 func (a *api) sellerOrders(w http.ResponseWriter, r *http.Request, principal identity.Principal) {
@@ -128,16 +74,7 @@ func (a *api) sellerOrders(w http.ResponseWriter, r *http.Request, principal ide
 		return
 	}
 	items, err := a.config.purchases.SellerOrders(r.Context(), principal)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	response, err := toContractSellerOrders(items)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, itemsResponse[contract.SellerOrder]{Items: response})
+	respondItems(w, items, err, toContractSellerOrders)
 }
 
 func (a *api) confirmPayment(w http.ResponseWriter, r *http.Request, principal identity.Principal) {
@@ -151,16 +88,7 @@ func (a *api) confirmPayment(w http.ResponseWriter, r *http.Request, principal i
 		return
 	}
 	result, err := a.config.purchases.ConfirmPayment(r.Context(), principal, r.PathValue("purchaseId"), string(input.Outcome))
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	response, err := toContractPurchase(result)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, response)
+	respond(w, http.StatusOK, result, err, toContractPurchase)
 }
 
 func (a *api) notifications(w http.ResponseWriter, r *http.Request, principal identity.Principal) {
@@ -169,16 +97,7 @@ func (a *api) notifications(w http.ResponseWriter, r *http.Request, principal id
 		return
 	}
 	items, err := a.config.purchases.Notifications(r.Context(), principal)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	response, err := toContractNotifications(items)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, itemsResponse[contract.Notification]{Items: response})
+	respondItems(w, items, err, toContractNotifications)
 }
 
 func (a *api) paymentWebhook(w http.ResponseWriter, r *http.Request) {
@@ -214,16 +133,7 @@ func (a *api) updateSellerOrder(w http.ResponseWriter, r *http.Request, principa
 		reason = *input.Reason
 	}
 	result, err := a.config.purchases.UpdateSellerOrder(r.Context(), principal, r.PathValue("orderId"), string(input.Status), reason)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	response, err := toContractSellerOrder(result)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, response)
+	respond(w, http.StatusOK, result, err, toContractSellerOrder)
 }
 
 func (a *api) cancelPurchase(w http.ResponseWriter, r *http.Request, principal identity.Principal) {
@@ -237,16 +147,7 @@ func (a *api) cancelPurchase(w http.ResponseWriter, r *http.Request, principal i
 		return
 	}
 	result, err := a.config.purchases.CancelPurchase(r.Context(), principal, r.PathValue("purchaseId"), input.Reason)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	response, err := toContractPurchase(result)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, response)
+	respond(w, http.StatusOK, result, err, toContractPurchase)
 }
 
 func (a *api) createReview(w http.ResponseWriter, r *http.Request, principal identity.Principal) {
@@ -260,16 +161,7 @@ func (a *api) createReview(w http.ResponseWriter, r *http.Request, principal ide
 		return
 	}
 	result, err := a.config.purchases.CreateReview(r.Context(), principal, toDomainReviewInput(input))
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	response, err := toContractReview(result)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusCreated, response)
+	respond(w, http.StatusCreated, result, err, toContractReview)
 }
 
 func (a *api) productReviews(w http.ResponseWriter, r *http.Request) {
@@ -278,16 +170,7 @@ func (a *api) productReviews(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	result, err := a.config.purchases.Reviews(r.Context(), r.PathValue("slug"))
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	response, err := toContractReviewSummary(result)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, response)
+	respond(w, http.StatusOK, result, err, toContractReviewSummary)
 }
 
 func (a *api) adminOverview(w http.ResponseWriter, r *http.Request, principal identity.Principal) {
@@ -296,16 +179,7 @@ func (a *api) adminOverview(w http.ResponseWriter, r *http.Request, principal id
 		return
 	}
 	result, err := a.config.purchases.AdminOverview(r.Context(), principal)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	response, err := toContractAdminOverview(result)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, response)
+	respond(w, http.StatusOK, result, err, toContractAdminOverview)
 }
 
 func (a *api) auditEvents(w http.ResponseWriter, r *http.Request, principal identity.Principal) {
@@ -314,14 +188,5 @@ func (a *api) auditEvents(w http.ResponseWriter, r *http.Request, principal iden
 		return
 	}
 	items, err := a.config.purchases.AuditEvents(r.Context(), principal)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	response, err := toContractAuditEvents(items)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, itemsResponse[contract.AuditEvent]{Items: response})
+	respondItems(w, items, err, toContractAuditEvents)
 }
