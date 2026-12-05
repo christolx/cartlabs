@@ -131,14 +131,14 @@
   font-weight: 650;
 }
 .variant-list {
-  border-top: 1px solid var(--color-border);
+  border-top: var(--keyline);
 }
 .variant-row {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 24px;
   padding: 18px 0;
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: var(--keyline);
 }
 .variant-row > div {
   display: flex;
@@ -159,7 +159,7 @@
   gap: 12px;
   margin-top: 28px;
   padding-top: 24px;
-  border-top: 1px solid var(--color-border);
+  border-top: var(--keyline);
 }
 .purchase-box label {
   display: flex;
@@ -181,7 +181,7 @@
 .review-section {
   margin-top: clamp(64px, 8vw, 110px);
   padding-top: 36px;
-  border-top: 1px solid var(--color-border);
+  border-top: var(--keyline);
 }
 .review-heading {
   display: flex;
@@ -215,7 +215,7 @@
 }
 .public-review-list article {
   padding: 24px;
-  border: 1px solid var(--color-border);
+  border: var(--keyline);
   border-radius: var(--radius-none);
   background: var(--color-surface-raised);
 }
@@ -691,8 +691,8 @@
   display: grid;
   grid-template-columns: 66px minmax(510px, 41.4%) minmax(0, 1fr) 69px;
   height: 307px;
-  border-inline: 1px solid var(--color-border);
-  border-bottom: 1px solid var(--color-border);
+  border-inline: var(--keyline);
+  border-bottom: var(--keyline);
   overflow: hidden;
 }
 .hero-kicker {
@@ -701,7 +701,7 @@
   align-items: center;
   justify-content: flex-end;
   gap: 18px;
-  border-right: 1px solid var(--color-border);
+  border-right: var(--keyline);
   padding: 18px 0;
   background: var(--color-white);
   font-family: var(--font-heading);
@@ -805,7 +805,7 @@
   margin: 0 -23px 5px;
   padding: 11px 23px;
   border: 0;
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: var(--keyline);
   border-radius: var(--radius-none);
   background: var(--color-white);
 }
@@ -816,7 +816,7 @@
 .home-catalog input,
 .home-catalog select {
   height: 44px;
-  border: 1px solid var(--color-border);
+  border: var(--keyline);
   border-radius: var(--radius-none);
   background: var(--color-white);
   color: var(--color-ink);
@@ -840,7 +840,7 @@
   display: grid;
   height: 44px;
   place-items: center;
-  border: 1px solid var(--color-border);
+  border: var(--keyline);
   background: var(--color-black);
   color: var(--color-white);
   line-height: 1;
@@ -901,12 +901,12 @@
 }
 .editorial-card {
   position: relative;
-  border: 1px solid var(--color-border);
+  border: var(--keyline);
   background: var(--color-white);
 }
 .editorial-card .product-image {
   aspect-ratio: 2.42 / 1;
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: var(--keyline);
   border-radius: var(--radius-none);
 }
 .editorial-card .product-image img {

@@ -15,7 +15,7 @@
 .cart-store-section,
 .checkout-groups section,
 .purchase-order {
-  border-top: 1px solid var(--color-border);
+  border-top: var(--keyline);
 }
 .cart-store-heading,
 .purchase-order > header {
@@ -110,7 +110,7 @@
   position: sticky;
   top: 112px;
   padding: 26px;
-  border: 1px solid var(--color-border);
+  border: var(--keyline);
   border-radius: var(--radius-none);
   background: var(--color-surface-raised);
 }
@@ -164,7 +164,7 @@
   font-size: 12px;
 }
 .checkout-subtotal {
-  border-top: 1px solid var(--color-border);
+  border-top: var(--keyline);
 }
 .status-pair {
   display: flex;
@@ -196,7 +196,7 @@
   grid-template-columns: 88px minmax(0, 1fr);
   gap: 16px;
   padding: 18px 0;
-  border-top: 1px solid var(--color-border);
+  border-top: var(--keyline);
 }
 .purchase-item .line-image-fallback {
   width: 88px;
@@ -221,7 +221,7 @@ details summary {
 .cancel-disclosure {
   margin-top: 24px;
   padding-top: 20px;
-  border-top: 1px solid var(--color-border);
+  border-top: var(--keyline);
 }
 .button-danger {
   border-color: var(--color-danger);
@@ -235,7 +235,7 @@ details summary {
 }
 .notification-feed article {
   padding: 24px;
-  border: 1px solid var(--color-border);
+  border: var(--keyline);
   border-radius: var(--radius-none);
   background: var(--color-surface-raised);
 }
@@ -284,7 +284,7 @@ details summary {
 }
 .auth-panel {
   padding: clamp(24px, 4vw, 38px);
-  border: 1px solid var(--color-border);
+  border: var(--keyline);
   border-radius: var(--radius-none);
   background: var(--color-surface-raised);
 }
@@ -296,7 +296,7 @@ details summary {
 .demo-login {
   margin-top: 32px;
   padding-top: 28px;
-  border-top: 1px solid var(--color-border);
+  border-top: var(--keyline);
 }
 .demo-login p {
   color: var(--color-ink-muted);

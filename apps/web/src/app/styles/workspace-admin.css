@@ -77,7 +77,7 @@
 .form-panel {
   max-width: 760px;
   padding: clamp(22px, 3vw, 34px);
-  border: 1px solid var(--color-border);
+  border: var(--keyline);
   border-radius: var(--radius-none);
   background: var(--color-surface-raised);
 }
@@ -105,7 +105,7 @@
   display: grid;
   gap: 1px;
   background: var(--color-border);
-  border: 1px solid var(--color-border);
+  border: var(--keyline);
   border-radius: var(--radius-none);
   overflow: hidden;
 }
@@ -150,7 +150,7 @@
 .management-disclosure {
   margin-top: 20px;
   padding-top: 18px;
-  border-top: 1px solid var(--color-border);
+  border-top: var(--keyline);
 }
 .image-management-grid {
   display: grid;
@@ -194,7 +194,7 @@
 .image-upload-form {
   margin-top: 22px;
   padding-top: 20px;
-  border-top: 1px solid var(--color-border);
+  border-top: var(--keyline);
 }
 .image-drop-zone {
   display: grid;
@@ -228,7 +228,7 @@
 }
 .seller-order-cards > article {
   padding: 24px;
-  border: 1px solid var(--color-border);
+  border: var(--keyline);
   border-radius: var(--radius-none);
   background: var(--color-surface-raised);
 }
@@ -252,8 +252,8 @@
   gap: 12px;
   margin: 22px 0;
   padding-block: 18px;
-  border-top: 1px solid var(--color-border);
-  border-bottom: 1px solid var(--color-border);
+  border-top: var(--keyline);
+  border-bottom: var(--keyline);
 }
 .order-items > div {
   display: flex;
@@ -281,7 +281,7 @@
   gap: 12px;
   margin-top: 10px;
   padding: 18px;
-  border: 1px solid var(--color-border);
+  border: var(--keyline);
   border-radius: var(--radius-none);
   background: var(--color-surface-raised);
   box-shadow: var(--elevation-overlay);
@@ -300,7 +300,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1px;
   overflow: hidden;
-  border: 1px solid var(--color-border);
+  border: var(--keyline);
   border-radius: var(--radius-none);
   background: var(--color-border);
 }
@@ -1612,7 +1612,7 @@
 }
 .moderation-list > article {
   padding: clamp(22px, 3vw, 32px);
-  border: 1px solid var(--color-border);
+  border: var(--keyline);
   border-radius: var(--radius-none);
   background: var(--color-surface-raised);
 }
@@ -1643,7 +1643,7 @@
   gap: 14px;
   margin-top: 24px;
   padding-top: 20px;
-  border-top: 1px solid var(--color-border);
+  border-top: var(--keyline);
 }
 .moderation-actions details {
   min-width: 160px;
@@ -1652,7 +1652,7 @@
   width: min(420px, calc(100vw - 64px));
   margin-top: 14px;
   padding: 18px;
-  border: 1px solid var(--color-border);
+  border: var(--keyline);
   border-radius: var(--radius-none);
   background: var(--color-canvas);
 }
@@ -1723,7 +1723,7 @@
 }
 .user-table {
   overflow: visible;
-  border: 1px solid var(--color-border);
+  border: var(--keyline);
   border-radius: var(--radius-none);
   background: var(--color-surface-raised);
 }
@@ -1744,7 +1744,7 @@
   font-weight: 650;
 }
 .user-table-row {
-  border-top: 1px solid var(--color-border);
+  border-top: var(--keyline);
   font-size: 13px;
 }
 .user-table-row > div:first-child {
@@ -1766,7 +1766,7 @@
   width: min(360px, calc(100vw - 48px));
   margin-top: 10px;
   padding: 18px;
-  border: 1px solid var(--color-border);
+  border: var(--keyline);
   border-radius: var(--radius-none);
   background: var(--color-surface-raised);
   box-shadow: var(--elevation-overlay);
@@ -1785,7 +1785,7 @@
   grid-template-columns: minmax(180px, 0.35fr) minmax(0, 1fr);
   gap: 32px;
   padding: 24px 0;
-  border-top: 1px solid var(--color-border);
+  border-top: var(--keyline);
 }
 .audit-marker {
   display: flex;

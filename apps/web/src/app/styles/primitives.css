@@ -78,7 +78,7 @@
   gap: 14px;
   margin-bottom: 40px;
   padding: 18px;
-  border: 1px solid var(--color-border);
+  border: var(--keyline);
   border-radius: var(--radius-none);
   background: var(--color-surface-raised);
 }
@@ -98,7 +98,7 @@ input,
 select,
 textarea {
   width: 100%;
-  border: 1px solid var(--color-border);
+  border: var(--keyline);
   border-radius: var(--radius-none);
   background: var(--color-canvas);
   color: var(--color-ink);
@@ -225,7 +225,7 @@ input::placeholder {
 }
 .workspace-panel {
   padding: clamp(22px, 3vw, 34px);
-  border: 1px solid var(--color-border);
+  border: var(--keyline);
   border-radius: var(--radius-none);
   background: var(--color-surface-raised);
 }
@@ -245,7 +245,7 @@ input::placeholder {
   gap: 20px;
 }
 .count-badge {
-  border: 1px solid var(--color-border);
+  border: var(--keyline);
   border-radius: var(--radius-none);
   padding: 6px 10px;
   color: var(--color-ink-muted);
@@ -293,7 +293,7 @@ input::placeholder {
   justify-content: space-between;
   gap: 18px;
   padding: 16px 0;
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: var(--keyline);
 }
 .record-row:last-child {
   border-bottom: 0;
@@ -318,7 +318,7 @@ input::placeholder {
 }
 .row-actions button {
   min-height: 36px;
-  border: 1px solid var(--color-border);
+  border: var(--keyline);
   border-radius: var(--radius-none);
   padding: 0 12px;
   background: var(--color-canvas);
