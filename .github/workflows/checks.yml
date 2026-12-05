@@ -14,7 +14,30 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # Docs-only PRs skip the heavy jobs; everything else runs in full.
+      - id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -z "$BASE" ]; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "$BASE...HEAD" | grep -qvE '^docs/|\.md$'; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "code=false" >> "$GITHUB_OUTPUT"
+          fi
+
   quality:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -48,6 +71,8 @@ jobs:
       - run: make build
 
   api-e2e:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     # Hurl .deb depends on libxml2, which ubuntu-26.04 renamed (libxml2-16).
     runs-on: ubuntu-24.04
     steps:
@@ -94,6 +119,8 @@ jobs:
         run: docker compose -f deploy/compose/compose.yml down
 
   web-e2e:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -111,6 +138,8 @@ jobs:
   # Proves both Dockerfiles build. All Go images share go.Dockerfile, so one
   # representative is enough; delivery builds and pushes the full set.
   containers:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -130,6 +159,8 @@ jobs:
 
   # Secrets and IaC misconfiguration only; dependency CVEs are in vulns.yml.
   config-scan:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -147,6 +178,8 @@ jobs:
           exit-code: "1"
 
   platform:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -192,3 +225,16 @@ jobs:
         run: |
           ansible-lint playbook.yml
           ansible-playbook -i inventory.example.yml playbook.yml --syntax-check
+
+  # Single required status check for branch protection. Skipped jobs
+  # (docs-only PRs) count as passing; failed or cancelled ones do not.
+  ok:
+    if: always()
+    needs: [changes, quality, api-e2e, web-e2e, containers, config-scan, platform]
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          case " $RESULTS " in *" failure "*|*" cancelled "*) exit 1 ;; esac
