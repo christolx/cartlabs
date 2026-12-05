@@ -28,15 +28,7 @@ func toContractCategory(value catalog.Category) (contract.Category, error) {
 }
 
 func toContractCategories(values []catalog.Category) ([]contract.Category, error) {
-	result := make([]contract.Category, len(values))
-	for i := range values {
-		mapped, err := toContractCategory(values[i])
-		if err != nil {
-			return nil, err
-		}
-		result[i] = mapped
-	}
-	return result, nil
+	return mapSlice(values, toContractCategory)
 }
 
 func toContractVariant(value catalog.Variant) (contract.Variant, error) {
@@ -56,15 +48,7 @@ func toContractVariant(value catalog.Variant) (contract.Variant, error) {
 }
 
 func toContractVariants(values []catalog.Variant) ([]contract.Variant, error) {
-	result := make([]contract.Variant, len(values))
-	for i := range values {
-		mapped, err := toContractVariant(values[i])
-		if err != nil {
-			return nil, err
-		}
-		result[i] = mapped
-	}
-	return result, nil
+	return mapSlice(values, toContractVariant)
 }
 
 func toContractProductImage(value catalog.ProductImage) (contract.ProductImage, error) {
@@ -76,15 +60,7 @@ func toContractProductImage(value catalog.ProductImage) (contract.ProductImage, 
 }
 
 func toContractProductImages(values []catalog.ProductImage) ([]contract.ProductImage, error) {
-	result := make([]contract.ProductImage, len(values))
-	for i := range values {
-		mapped, err := toContractProductImage(values[i])
-		if err != nil {
-			return nil, err
-		}
-		result[i] = mapped
-	}
-	return result, nil
+	return mapSlice(values, toContractProductImage)
 }
 
 func toContractProduct(value catalog.Product) (contract.ProductDetail, error) {
@@ -143,27 +119,11 @@ func toContractAdminProduct(value catalog.Product) (contract.AdminProduct, error
 }
 
 func toContractAdminProducts(values []catalog.Product) ([]contract.AdminProduct, error) {
-	result := make([]contract.AdminProduct, len(values))
-	for i := range values {
-		mapped, err := toContractAdminProduct(values[i])
-		if err != nil {
-			return nil, err
-		}
-		result[i] = mapped
-	}
-	return result, nil
+	return mapSlice(values, toContractAdminProduct)
 }
 
 func toContractProducts(values []catalog.Product) ([]contract.ProductDetail, error) {
-	result := make([]contract.ProductDetail, len(values))
-	for i := range values {
-		mapped, err := toContractProduct(values[i])
-		if err != nil {
-			return nil, err
-		}
-		result[i] = mapped
-	}
-	return result, nil
+	return mapSlice(values, toContractProduct)
 }
 
 func toContractProductSummary(value catalog.Summary) (contract.ProductSummary, error) {

@@ -4,7 +4,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"strings"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"go.opentelemetry.io/otel"
@@ -85,3 +87,19 @@ func (PGXTracer) TraceQueryEnd(ctx context.Context, _ *pgx.Conn, data pgx.TraceQ
 }
 
 type pgxSpanKey struct{}
+
+// StartTracing is SetupTracing for a command's main: the returned stop func
+// flushes pending spans, waiting at most flushTimeout, and logs failures.
+func StartTracing(ctx context.Context, cfg TraceConfig, flushTimeout time.Duration, logger *slog.Logger) (stop func(), err error) {
+	shutdown, err := SetupTracing(ctx, cfg)
+	if err != nil {
+		return nil, err
+	}
+	return func() {
+		ctx, cancel := context.WithTimeout(context.Background(), flushTimeout)
+		defer cancel()
+		if err := shutdown(ctx); err != nil {
+			logger.Error("shutdown tracing", "error", err)
+		}
+	}, nil
+}

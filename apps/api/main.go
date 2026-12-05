@@ -9,6 +9,8 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/christolx/cartlabs/internal/httpserver"
+
 	"github.com/christolx/cartlabs/internal/catalog"
 	"github.com/christolx/cartlabs/internal/config"
 	"github.com/christolx/cartlabs/internal/httpapi"
@@ -27,22 +29,16 @@ func main() {
 		logger.Error("load configuration", "error", err)
 		os.Exit(1)
 	}
-	traceShutdown, err := observability.SetupTracing(context.Background(), observability.TraceConfig{
+	stopTracing, err := observability.StartTracing(context.Background(), observability.TraceConfig{
 		ServiceName: "cartlabs-api", Environment: cfg.Environment, Endpoint: cfg.OTLPTraceEndpoint, SampleRatio: cfg.TraceSampleRatio,
-	})
+	}, cfg.ShutdownTimeout, logger)
 	if err != nil {
 		logger.Error("configure tracing", "error", err)
 		os.Exit(1)
 	}
-	defer func() {
-		shutdownCtx, cancel := context.WithTimeout(context.Background(), cfg.ShutdownTimeout)
-		defer cancel()
-		if err := traceShutdown(shutdownCtx); err != nil {
-			logger.Error("shutdown tracing", "error", err)
-		}
-	}()
+	defer stopTracing()
 
-	startupCtx, startupCancel := context.WithTimeout(context.Background(), 15*time.Second)
+	startupCtx, startupCancel := context.WithTimeout(context.Background(), httpserver.StartupTimeout)
 	defer startupCancel()
 	dependencies, err := platform.Connect(startupCtx, cfg)
 	if err != nil {
@@ -90,9 +86,8 @@ func main() {
 		os.Exit(1)
 	}
 
-	server := &http.Server{
-		Addr: cfg.APIAddress,
-		Handler: httpapi.New(dependencies, logger,
+	server := httpserver.Public(cfg.APIAddress,
+		httpapi.New(dependencies, logger,
 			httpapi.WithServices(identityService, storeService, catalogService),
 			httpapi.WithPurchaseService(purchaseService),
 			httpapi.WithAuthRateLimiter(identity.NewRedisRateLimiter(dependencies.Redis)),
@@ -100,12 +95,7 @@ func main() {
 			httpapi.WithRefreshCookie(cfg.CookieSecure, cfg.RefreshTokenTTL),
 			httpapi.WithMetrics(metrics),
 		).Handler(),
-		ReadHeaderTimeout: 5 * time.Second,
-		ReadTimeout:       15 * time.Second,
-		WriteTimeout:      30 * time.Second,
-		IdleTimeout:       60 * time.Second,
-		MaxHeaderBytes:    1 << 20,
-	}
+	)
 
 	serverErrors := make(chan error, 1)
 	go func() {

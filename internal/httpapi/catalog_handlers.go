@@ -16,16 +16,7 @@ func (a *api) categories(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	items, err := a.config.catalog.Categories(r.Context())
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	response, err := toContractCategories(items)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, itemsResponse[contract.Category]{Items: response})
+	respondItems(w, items, err, toContractCategories)
 }
 
 func (a *api) catalogProducts(w http.ResponseWriter, r *http.Request) {
@@ -35,16 +26,7 @@ func (a *api) catalogProducts(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	page, err := a.config.catalog.ListPublic(r.Context(), filters)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	response, err := toContractProductPage(page)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, response)
+	respond(w, http.StatusOK, page, err, toContractProductPage)
 }
 
 func parseFilters(r *http.Request) (catalog.Filters, error) {
@@ -91,16 +73,7 @@ func parseOptionalInt64(value string) (*int64, error) {
 
 func (a *api) catalogProduct(w http.ResponseWriter, r *http.Request) {
 	value, err := a.config.catalog.FindPublic(r.Context(), r.PathValue("slug"))
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	response, err := toContractProduct(value)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, response)
+	respond(w, http.StatusOK, value, err, toContractProduct)
 }
 
 func (a *api) catalogStore(w http.ResponseWriter, r *http.Request) {
@@ -109,44 +82,17 @@ func (a *api) catalogStore(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	value, err := a.config.stores.FindPublic(r.Context(), r.PathValue("slug"))
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	response, err := toContractStoreProfile(value)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, response)
+	respond(w, http.StatusOK, value, err, toContractStoreProfile)
 }
 
 func (a *api) sellerProducts(w http.ResponseWriter, r *http.Request, principal identity.Principal) {
 	items, err := a.config.catalog.ListOwn(r.Context(), principal)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	response, err := toContractProducts(items)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, itemsResponse[contract.ProductDetail]{Items: response})
+	respondItems(w, items, err, toContractProducts)
 }
 
 func (a *api) sellerProduct(w http.ResponseWriter, r *http.Request, principal identity.Principal) {
 	value, err := a.config.catalog.FindOwn(r.Context(), principal, r.PathValue("productId"))
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	response, err := toContractProduct(value)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, response)
+	respond(w, http.StatusOK, value, err, toContractProduct)
 }
 
 func (a *api) createProduct(w http.ResponseWriter, r *http.Request, principal identity.Principal) {
@@ -156,16 +102,7 @@ func (a *api) createProduct(w http.ResponseWriter, r *http.Request, principal id
 		return
 	}
 	value, err := a.config.catalog.Create(r.Context(), principal, toDomainProductInput(input))
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	response, err := toContractProduct(value)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusCreated, response)
+	respond(w, http.StatusCreated, value, err, toContractProduct)
 }
 
 func (a *api) updateProduct(w http.ResponseWriter, r *http.Request, principal identity.Principal) {
@@ -175,16 +112,7 @@ func (a *api) updateProduct(w http.ResponseWriter, r *http.Request, principal id
 		return
 	}
 	value, err := a.config.catalog.Update(r.Context(), principal, r.PathValue("productId"), toDomainProductInput(input))
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	response, err := toContractProduct(value)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, response)
+	respond(w, http.StatusOK, value, err, toContractProduct)
 }
 
 func (a *api) createVariant(w http.ResponseWriter, r *http.Request, principal identity.Principal) {
@@ -194,16 +122,7 @@ func (a *api) createVariant(w http.ResponseWriter, r *http.Request, principal id
 		return
 	}
 	value, err := a.config.catalog.AddVariant(r.Context(), principal, r.PathValue("productId"), toDomainVariantInput(input))
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	response, err := toContractVariant(value)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusCreated, response)
+	respond(w, http.StatusCreated, value, err, toContractVariant)
 }
 
 func (a *api) createImage(w http.ResponseWriter, r *http.Request, principal identity.Principal) {
@@ -213,16 +132,7 @@ func (a *api) createImage(w http.ResponseWriter, r *http.Request, principal iden
 		return
 	}
 	value, err := a.config.catalog.AddImage(r.Context(), principal, r.PathValue("productId"), toDomainImageInput(input))
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	response, err := toContractProductImage(value)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusCreated, response)
+	respond(w, http.StatusCreated, value, err, toContractProductImage)
 }
 
 func (a *api) replaceImage(w http.ResponseWriter, r *http.Request, principal identity.Principal) {
@@ -232,16 +142,7 @@ func (a *api) replaceImage(w http.ResponseWriter, r *http.Request, principal ide
 		return
 	}
 	value, err := a.config.catalog.ReplaceImage(r.Context(), principal, r.PathValue("productId"), r.PathValue("imageId"), catalog.ImageReplacementInput{URL: input.Url, AltText: input.AltText})
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	response, err := toContractProductImage(value)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, response)
+	respond(w, http.StatusOK, value, err, toContractProductImage)
 }
 
 func (a *api) deleteImage(w http.ResponseWriter, r *http.Request, principal identity.Principal) {
@@ -254,30 +155,12 @@ func (a *api) deleteImage(w http.ResponseWriter, r *http.Request, principal iden
 
 func (a *api) publishProduct(w http.ResponseWriter, r *http.Request, principal identity.Principal) {
 	value, err := a.config.catalog.Publish(r.Context(), principal, r.PathValue("productId"))
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	response, err := toContractProduct(value)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, response)
+	respond(w, http.StatusOK, value, err, toContractProduct)
 }
 
 func (a *api) archiveProduct(w http.ResponseWriter, r *http.Request, principal identity.Principal) {
 	value, err := a.config.catalog.Archive(r.Context(), principal, r.PathValue("productId"))
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	response, err := toContractProduct(value)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, response)
+	respond(w, http.StatusOK, value, err, toContractProduct)
 }
 
 func (a *api) adjustInventory(w http.ResponseWriter, r *http.Request, principal identity.Principal) {
@@ -287,30 +170,12 @@ func (a *api) adjustInventory(w http.ResponseWriter, r *http.Request, principal 
 		return
 	}
 	value, err := a.config.catalog.AdjustInventory(r.Context(), principal, r.PathValue("variantId"), input.Delta, input.Reason)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	response, err := toContractVariant(value)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, response)
+	respond(w, http.StatusOK, value, err, toContractVariant)
 }
 
 func (a *api) adminProducts(w http.ResponseWriter, r *http.Request, principal identity.Principal) {
 	items, err := a.config.catalog.ListForAdmin(r.Context(), principal)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	response, err := toContractAdminProducts(items)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, itemsResponse[contract.AdminProduct]{Items: response})
+	respondItems(w, items, err, toContractAdminProducts)
 }
 
 func (a *api) updateProductStatus(w http.ResponseWriter, r *http.Request, principal identity.Principal) {
@@ -320,14 +185,5 @@ func (a *api) updateProductStatus(w http.ResponseWriter, r *http.Request, princi
 		return
 	}
 	value, err := a.config.catalog.UpdateStatus(r.Context(), principal, r.PathValue("productId"), string(input.Status), input.Reason)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	response, err := toContractAdminProduct(value)
-	if err != nil {
-		writeError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, response)
+	respond(w, http.StatusOK, value, err, toContractAdminProduct)
 }

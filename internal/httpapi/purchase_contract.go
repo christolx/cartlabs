@@ -132,15 +132,7 @@ func toContractSellerOrder(value purchase.SellerOrder) (contract.SellerOrder, er
 }
 
 func toContractSellerOrders(values []purchase.SellerOrder) ([]contract.SellerOrder, error) {
-	result := make([]contract.SellerOrder, len(values))
-	for i := range values {
-		mapped, err := toContractSellerOrder(values[i])
-		if err != nil {
-			return nil, err
-		}
-		result[i] = mapped
-	}
-	return result, nil
+	return mapSlice(values, toContractSellerOrder)
 }
 
 func toContractPurchase(value purchase.Purchase) (contract.Purchase, error) {
@@ -178,15 +170,7 @@ func toContractPurchase(value purchase.Purchase) (contract.Purchase, error) {
 }
 
 func toContractPurchases(values []purchase.Purchase) ([]contract.Purchase, error) {
-	result := make([]contract.Purchase, len(values))
-	for i := range values {
-		mapped, err := toContractPurchase(values[i])
-		if err != nil {
-			return nil, err
-		}
-		result[i] = mapped
-	}
-	return result, nil
+	return mapSlice(values, toContractPurchase)
 }
 
 func toContractReview(value purchase.Review) (contract.Review, error) {
@@ -210,15 +194,7 @@ func toContractReview(value purchase.Review) (contract.Review, error) {
 }
 
 func toContractReviews(values []purchase.Review) ([]contract.Review, error) {
-	result := make([]contract.Review, len(values))
-	for i := range values {
-		mapped, err := toContractReview(values[i])
-		if err != nil {
-			return nil, err
-		}
-		result[i] = mapped
-	}
-	return result, nil
+	return mapSlice(values, toContractReview)
 }
 
 func toContractReviewSummary(value purchase.ReviewSummary) (contract.ReviewSummary, error) {
@@ -274,15 +250,7 @@ func toContractAuditEvent(value purchase.AuditEvent) (contract.AuditEvent, error
 }
 
 func toContractAuditEvents(values []purchase.AuditEvent) ([]contract.AuditEvent, error) {
-	result := make([]contract.AuditEvent, len(values))
-	for i := range values {
-		mapped, err := toContractAuditEvent(values[i])
-		if err != nil {
-			return nil, err
-		}
-		result[i] = mapped
-	}
-	return result, nil
+	return mapSlice(values, toContractAuditEvent)
 }
 
 func toContractNotification(value purchase.Notification) (contract.Notification, error) {
@@ -294,13 +262,5 @@ func toContractNotification(value purchase.Notification) (contract.Notification,
 }
 
 func toContractNotifications(values []purchase.Notification) ([]contract.Notification, error) {
-	result := make([]contract.Notification, len(values))
-	for i := range values {
-		mapped, err := toContractNotification(values[i])
-		if err != nil {
-			return nil, err
-		}
-		result[i] = mapped
-	}
-	return result, nil
+	return mapSlice(values, toContractNotification)
 }

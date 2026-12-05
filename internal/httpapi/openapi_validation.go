@@ -32,7 +32,7 @@ func newOpenAPIRouter() routers.Router {
 			return err
 		}))
 	})
-	spec, err := contract.GetSwagger()
+	spec, err := contract.GetSpec()
 	if err != nil {
 		panic("load embedded OpenAPI contract: " + err.Error())
 	}

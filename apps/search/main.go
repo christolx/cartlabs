@@ -10,6 +10,8 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/christolx/cartlabs/internal/httpserver"
+
 	"github.com/christolx/cartlabs/internal/config"
 	searchv1 "github.com/christolx/cartlabs/internal/contract/searchv1"
 	"github.com/christolx/cartlabs/internal/observability"
@@ -40,7 +42,7 @@ func main() {
 	}
 	defer func() { _ = traceShutdown(context.Background()) }()
 
-	startupCtx, startupCancel := context.WithTimeout(context.Background(), 15*time.Second)
+	startupCtx, startupCancel := context.WithTimeout(context.Background(), httpserver.StartupTimeout)
 	defer startupCancel()
 	poolConfig, err := pgxpool.ParseConfig(cfg.SearchDatabaseURL)
 	if err != nil {
@@ -93,7 +95,7 @@ func main() {
 		}
 		w.WriteHeader(http.StatusNoContent)
 	})
-	metricsServer := &http.Server{Addr: cfg.SearchMetricsAddress, Handler: mux, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 10 * time.Second}
+	metricsServer := httpserver.Internal(cfg.SearchMetricsAddress, mux)
 	errors := make(chan error, 2)
 	go func() { errors <- grpcServer.Serve(listener) }()
 	go func() { errors <- metricsServer.ListenAndServe() }()

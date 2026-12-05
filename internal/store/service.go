@@ -3,7 +3,6 @@ package store
 import (
 	"context"
 	"fmt"
-	"regexp"
 	"strings"
 	"time"
 
@@ -12,15 +11,13 @@ import (
 	"github.com/google/uuid"
 )
 
-var slugPattern = regexp.MustCompile(`^[a-z0-9]+(?:-[a-z0-9]+)*$`)
-
 type Repository interface {
-	FindBySeller(context.Context, string) (Store, error)
-	Create(context.Context, Store, string) (Store, error)
-	Update(context.Context, Store, string) (Store, error)
-	List(context.Context) ([]Store, error)
-	Moderate(context.Context, string, string, string, string, time.Time) (Store, error)
-	FindPublicBySlug(context.Context, string) (Profile, error)
+	FindBySeller(ctx context.Context, sellerID string) (Store, error)
+	Create(ctx context.Context, value Store, actorID string) (Store, error)
+	Update(ctx context.Context, value Store, actorID string) (Store, error)
+	List(ctx context.Context) ([]Store, error)
+	Moderate(ctx context.Context, id, status, note, actorID string, now time.Time) (Store, error)
+	FindPublicBySlug(ctx context.Context, slug string) (Profile, error)
 }
 
 type Service struct {
@@ -41,7 +38,7 @@ func (s *Service) GetOwn(ctx context.Context, principal identity.Principal) (Sto
 
 func (s *Service) FindPublic(ctx context.Context, slug string) (Profile, error) {
 	slug = strings.ToLower(strings.TrimSpace(slug))
-	if !slugPattern.MatchString(slug) {
+	if !domain.ValidSlug(slug) {
 		return Profile{}, domain.ErrInvalid
 	}
 	return s.repository.FindPublicBySlug(ctx, slug)
@@ -114,7 +111,7 @@ func validateInput(input Input) (Input, error) {
 	input.Name = strings.TrimSpace(input.Name)
 	input.Slug = strings.TrimSpace(strings.ToLower(input.Slug))
 	input.Description = strings.TrimSpace(input.Description)
-	if len(input.Name) < 2 || len(input.Name) > 100 || !slugPattern.MatchString(input.Slug) || len(input.Description) > 1000 {
+	if len(input.Name) < 2 || len(input.Name) > 100 || !domain.ValidSlug(input.Slug) || len(input.Description) > 1000 {
 		return Input{}, domain.ErrInvalid
 	}
 	return input, nil

@@ -61,7 +61,6 @@ func (m *HTTPMetrics) Middleware(service string, next http.Handler) http.Handler
 type statusWriter struct {
 	http.ResponseWriter
 	status      int
-	bytes       int
 	wroteHeader bool
 }
 
@@ -78,9 +77,7 @@ func (w *statusWriter) Write(body []byte) (int, error) {
 	if !w.wroteHeader {
 		w.WriteHeader(http.StatusOK)
 	}
-	written, err := w.ResponseWriter.Write(body)
-	w.bytes += written
-	return written, err
+	return w.ResponseWriter.Write(body)
 }
 
 func (w *statusWriter) Unwrap() http.ResponseWriter { return w.ResponseWriter }

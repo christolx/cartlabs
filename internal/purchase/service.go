@@ -13,29 +13,29 @@ import (
 )
 
 type Repository interface {
-	Cart(context.Context, string) (Cart, error)
-	SetCartItem(context.Context, string, string, int, time.Time) (Cart, error)
-	RemoveCartItem(context.Context, string, string, time.Time) (Cart, error)
-	Checkout(context.Context, string, string, time.Time, time.Time) (Purchase, bool, error)
-	AttachPaymentIntent(context.Context, string, string, time.Time) (Purchase, error)
-	FailPaymentSetup(context.Context, string, time.Time) error
-	ListPurchases(context.Context, string) ([]Purchase, error)
-	FindPurchase(context.Context, string, string) (Purchase, error)
-	ListSellerOrders(context.Context, string) ([]SellerOrder, error)
-	HandlePaymentEvent(context.Context, PaymentEvent, time.Time) (Purchase, error)
-	ListNotifications(context.Context, string) ([]Notification, error)
-	ExpireReservations(context.Context, time.Time) (int, error)
-	UpdateSellerOrder(context.Context, string, string, string, string, time.Time) (SellerOrder, error)
-	CancelPurchase(context.Context, string, string, string, time.Time) (Purchase, error)
-	CreateReview(context.Context, string, ReviewInput, time.Time) (Review, error)
-	ReviewsByProductSlug(context.Context, string) (ReviewSummary, error)
-	AdminOverview(context.Context) (AdminOverview, error)
-	AuditEvents(context.Context) ([]AuditEvent, error)
+	Cart(ctx context.Context, buyerID string) (Cart, error)
+	SetCartItem(ctx context.Context, buyerID, variantID string, quantity int, now time.Time) (Cart, error)
+	RemoveCartItem(ctx context.Context, buyerID, variantID string, now time.Time) (Cart, error)
+	Checkout(ctx context.Context, buyerID, idempotencyKey string, now, expiresAt time.Time) (Purchase, bool, error)
+	AttachPaymentIntent(ctx context.Context, purchaseID, intentID string, now time.Time) (Purchase, error)
+	FailPaymentSetup(ctx context.Context, purchaseID string, now time.Time) error
+	ListPurchases(ctx context.Context, buyerID string) ([]Purchase, error)
+	FindPurchase(ctx context.Context, buyerID, purchaseID string) (Purchase, error)
+	ListSellerOrders(ctx context.Context, sellerID string) ([]SellerOrder, error)
+	HandlePaymentEvent(ctx context.Context, event PaymentEvent, now time.Time) (Purchase, error)
+	ListNotifications(ctx context.Context, userID string) ([]Notification, error)
+	ExpireReservations(ctx context.Context, now time.Time) (int, error)
+	UpdateSellerOrder(ctx context.Context, sellerID, orderID, target, reason string, now time.Time) (SellerOrder, error)
+	CancelPurchase(ctx context.Context, buyerID, purchaseID, reason string, now time.Time) (Purchase, error)
+	CreateReview(ctx context.Context, buyerID string, input ReviewInput, now time.Time) (Review, error)
+	ReviewsByProductSlug(ctx context.Context, slug string) (ReviewSummary, error)
+	AdminOverview(ctx context.Context) (AdminOverview, error)
+	AuditEvents(ctx context.Context) ([]AuditEvent, error)
 }
 
 type PaymentProvider interface {
-	CreateIntent(context.Context, PaymentIntentRequest) (PaymentIntent, error)
-	CompleteIntent(context.Context, string, string) error
+	CreateIntent(ctx context.Context, input PaymentIntentRequest) (PaymentIntent, error)
+	CompleteIntent(ctx context.Context, intentID, outcome string) error
 }
 
 type Config struct {
@@ -271,8 +271,4 @@ func (s *Service) AuditEvents(ctx context.Context, principal identity.Principal)
 		return nil, domain.ErrForbidden
 	}
 	return s.repository.AuditEvents(ctx)
-}
-
-func IsTerminal(status string) bool {
-	return status == "payment_failed" || status == "expired" || status == "cancelled"
 }

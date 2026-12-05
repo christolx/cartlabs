@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"net/url"
-	"regexp"
 	"strings"
 	"time"
 
@@ -13,26 +12,24 @@ import (
 	"github.com/google/uuid"
 )
 
-var slugPattern = regexp.MustCompile(`^[a-z0-9]+(?:-[a-z0-9]+)*$`)
-
 type Repository interface {
-	Categories(context.Context) ([]Category, error)
-	ListForSeller(context.Context, string) ([]Product, error)
-	FindForSeller(context.Context, string, string) (Product, error)
-	Create(context.Context, string, Product, string) (Product, error)
-	Update(context.Context, Product, string, string) (Product, error)
-	AddVariant(context.Context, string, Variant, string) (Variant, error)
-	AddImage(context.Context, string, string, ProductImage, string) (ProductImage, error)
-	ReplaceImage(context.Context, string, string, string, ProductImage, string) (ProductImage, error)
-	DeleteImage(context.Context, string, string, string, string) error
-	Publish(context.Context, string, string, time.Time) (Product, error)
-	Archive(context.Context, string, string, time.Time) (Product, error)
-	AdjustInventory(context.Context, string, string, int, string, string, time.Time) (Variant, error)
-	ListForAdmin(context.Context) ([]Product, error)
-	UpdateStatus(context.Context, string, string, string, string, time.Time) (Product, error)
-	ListPublic(context.Context, Filters) (Page, error)
-	ListPublicCandidates(context.Context, Filters, []string) (Page, error)
-	FindPublic(context.Context, string) (Product, error)
+	Categories(ctx context.Context) ([]Category, error)
+	ListForSeller(ctx context.Context, sellerID string) ([]Product, error)
+	FindForSeller(ctx context.Context, sellerID, productID string) (Product, error)
+	Create(ctx context.Context, sellerID string, value Product, actorID string) (Product, error)
+	Update(ctx context.Context, value Product, sellerID, actorID string) (Product, error)
+	AddVariant(ctx context.Context, productID string, value Variant, actorID string) (Variant, error)
+	AddImage(ctx context.Context, sellerID, productID string, value ProductImage, actorID string) (ProductImage, error)
+	ReplaceImage(ctx context.Context, sellerID, productID, imageID string, value ProductImage, actorID string) (ProductImage, error)
+	DeleteImage(ctx context.Context, sellerID, productID, imageID, actorID string) error
+	Publish(ctx context.Context, productID, sellerID string, now time.Time) (Product, error)
+	Archive(ctx context.Context, productID, sellerID string, now time.Time) (Product, error)
+	AdjustInventory(ctx context.Context, variantID, sellerID string, delta int, reason, actorID string, now time.Time) (Variant, error)
+	ListForAdmin(ctx context.Context) ([]Product, error)
+	UpdateStatus(ctx context.Context, productID, status, reason, actorID string, now time.Time) (Product, error)
+	ListPublic(ctx context.Context, filters Filters) (Page, error)
+	ListPublicCandidates(ctx context.Context, filters Filters, candidates []string) (Page, error)
+	FindPublic(ctx context.Context, slug string) (Product, error)
 }
 
 type Service struct {
@@ -273,7 +270,7 @@ func (s *Service) ListPublic(ctx context.Context, filters Filters) (Page, error)
 	filters.CategorySlug = strings.TrimSpace(filters.CategorySlug)
 	filters.StoreSlug = strings.ToLower(strings.TrimSpace(filters.StoreSlug))
 	if len(filters.Search) > 100 || filters.Page < 1 || filters.PageSize < 1 || filters.PageSize > 100 ||
-		filters.StoreSlug != "" && !slugPattern.MatchString(filters.StoreSlug) ||
+		filters.StoreSlug != "" && !domain.ValidSlug(filters.StoreSlug) ||
 		filters.MinPrice != nil && *filters.MinPrice < 0 || filters.MaxPrice != nil && *filters.MaxPrice < 0 ||
 		filters.MinPrice != nil && filters.MaxPrice != nil && *filters.MinPrice > *filters.MaxPrice {
 		return Page{}, domain.ErrInvalid
@@ -295,7 +292,7 @@ func (s *Service) ListPublic(ctx context.Context, filters Filters) (Page, error)
 
 func (s *Service) FindPublic(ctx context.Context, slug string) (Product, error) {
 	slug = strings.ToLower(strings.TrimSpace(slug))
-	if !slugPattern.MatchString(slug) {
+	if !domain.ValidSlug(slug) {
 		return Product{}, domain.ErrInvalid
 	}
 	return s.repository.FindPublic(ctx, slug)
@@ -306,7 +303,7 @@ func validateProduct(input ProductInput) (ProductInput, error) {
 	if _, err := uuid.Parse(input.CategoryID); err != nil {
 		return ProductInput{}, domain.ErrInvalid
 	}
-	if len(input.Name) < 2 || len(input.Name) > 160 || !slugPattern.MatchString(input.Slug) || len(input.Description) > 5000 {
+	if len(input.Name) < 2 || len(input.Name) > 160 || !domain.ValidSlug(input.Slug) || len(input.Description) > 5000 {
 		return ProductInput{}, domain.ErrInvalid
 	}
 	return input, nil

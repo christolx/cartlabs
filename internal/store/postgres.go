@@ -2,13 +2,13 @@ package store
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
 
+	"github.com/christolx/cartlabs/internal/database"
+
 	"github.com/christolx/cartlabs/internal/domain"
-	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -146,28 +146,12 @@ func (r *PostgresRepository) Moderate(ctx context.Context, id, status, note, act
 	return updated, nil
 }
 
-type auditExecutor interface {
-	Exec(context.Context, string, ...any) (pgconn.CommandTag, error)
-}
-
-func insertAudit(ctx context.Context, tx auditExecutor, actorID, action, resourceType, resourceID string, now time.Time) error {
+func insertAudit(ctx context.Context, tx database.Execer, actorID, action, resourceType, resourceID string, now time.Time) error {
 	return insertAuditMetadata(ctx, tx, actorID, action, resourceType, resourceID, map[string]any{}, now)
 }
 
-func insertAuditMetadata(ctx context.Context, tx auditExecutor, actorID, action, resourceType, resourceID string, metadata map[string]any, now time.Time) error {
-	id, err := uuid.NewV7()
-	if err != nil {
-		return fmt.Errorf("generate audit ID: %w", err)
-	}
-	payload, err := json.Marshal(metadata)
-	if err != nil {
-		return fmt.Errorf("encode audit metadata: %w", err)
-	}
-	if _, err := tx.Exec(ctx, `INSERT INTO audit_log (id,actor_id,action,resource_type,resource_id,metadata,created_at) VALUES ($1,$2,$3,$4,$5,$6,$7)`,
-		id.String(), actorID, action, resourceType, resourceID, payload, now); err != nil {
-		return fmt.Errorf("insert audit log: %w", err)
-	}
-	return nil
+func insertAuditMetadata(ctx context.Context, tx database.Execer, actorID, action, resourceType, resourceID string, metadata map[string]any, now time.Time) error {
+	return database.InsertAudit(ctx, tx, database.AuditEntry{ActorID: actorID, Action: action, ResourceType: resourceType, ResourceID: resourceID, Metadata: metadata, At: now})
 }
 
 func mapWriteError(err error) error {

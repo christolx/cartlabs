@@ -36,3 +36,16 @@ func contractProblem(status int, detail string) contract.Problem {
 		Detail: &detail,
 	}
 }
+
+// mapSlice converts every element, stopping at the first error.
+func mapSlice[T, R any](values []T, convert func(T) (R, error)) ([]R, error) {
+	result := make([]R, len(values))
+	for i := range values {
+		mapped, err := convert(values[i])
+		if err != nil {
+			return nil, err
+		}
+		result[i] = mapped
+	}
+	return result, nil
+}

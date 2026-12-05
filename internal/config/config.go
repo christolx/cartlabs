@@ -37,6 +37,14 @@ type Config struct {
 	TrustedProxyToken    string
 }
 
+// Development-only defaults. Load rejects them outside local and test.
+const (
+	LocalAccessTokenSecret    = "cartlabs-local-access-token-secret-change-me"
+	LocalPaymentWebhookSecret = "cartlabs-local-webhook-secret-change-me"
+	LocalMockPaymentAPIKey    = "cartlabs-local-payment-api-key"
+	LocalSearchServiceToken   = "cartlabs-local-search-token-change-me"
+)
+
 func Load() (Config, error) {
 	cfg := Config{
 		Environment:          envOr("APP_ENV", "local"),
@@ -44,13 +52,13 @@ func Load() (Config, error) {
 		DatabaseURL:          envOr("DATABASE_URL", "postgres://cartlabs:cartlabs@localhost:5432/cartlabs?sslmode=disable"),
 		RedisAddress:         envOr("REDIS_ADDR", "localhost:6379"),
 		RabbitMQURL:          envOr("RABBITMQ_URL", "amqp://cartlabs:cartlabs@localhost:5672/"),
-		AccessTokenSecret:    envOr("ACCESS_TOKEN_SECRET", "cartlabs-local-access-token-secret-change-me"),
+		AccessTokenSecret:    envOr("ACCESS_TOKEN_SECRET", LocalAccessTokenSecret),
 		AccessTokenTTL:       15 * time.Minute,
 		RefreshTokenTTL:      7 * 24 * time.Hour,
 		PaymentProviderURL:   envOr("PAYMENT_PROVIDER_URL", "http://localhost:8081"),
 		PaymentWebhookURL:    envOr("PAYMENT_WEBHOOK_URL", "http://localhost:8080/api/v1/payments/webhook"),
-		PaymentWebhookSecret: envOr("PAYMENT_WEBHOOK_SECRET", "cartlabs-local-webhook-secret-change-me"),
-		MockPaymentAPIKey:    envOr("MOCK_PAYMENT_API_KEY", "cartlabs-local-payment-api-key"),
+		PaymentWebhookSecret: envOr("PAYMENT_WEBHOOK_SECRET", LocalPaymentWebhookSecret),
+		MockPaymentAPIKey:    envOr("MOCK_PAYMENT_API_KEY", LocalMockPaymentAPIKey),
 		ShutdownTimeout:      10 * time.Second,
 		OTLPTraceEndpoint:    envOr("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT", ""),
 		WorkerMetricsAddress: envOr("WORKER_METRICS_ADDR", ":9091"),
@@ -58,7 +66,7 @@ func Load() (Config, error) {
 		SearchServerAddress:  envOr("SEARCH_GRPC_SERVER_ADDR", ":9092"),
 		SearchMetricsAddress: envOr("SEARCH_METRICS_ADDR", ":9093"),
 		SearchDatabaseURL:    envOr("SEARCH_DATABASE_URL", "postgres://cartlabs:cartlabs@localhost:5432/cartlabs_search?sslmode=disable"),
-		SearchServiceToken:   envOr("SEARCH_SERVICE_TOKEN", "cartlabs-local-search-token-change-me"),
+		SearchServiceToken:   envOr("SEARCH_SERVICE_TOKEN", LocalSearchServiceToken),
 		CloudinaryCloudName:  envOr("CLOUDINARY_CLOUD_NAME", envOr("NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME", "")),
 		CloudinaryAPIKey:     envOr("CLOUDINARY_API_KEY", ""),
 		CloudinaryAPISecret:  envOr("CLOUDINARY_API_SECRET", ""),
@@ -96,14 +104,14 @@ func Load() (Config, error) {
 	if cfg.SearchDatabaseURL == "" || cfg.SearchServerAddress == "" || cfg.SearchMetricsAddress == "" {
 		return Config{}, fmt.Errorf("search database and listener configuration must be set")
 	}
-	if cfg.Environment != "local" && cfg.Environment != "test" && cfg.AccessTokenSecret == "cartlabs-local-access-token-secret-change-me" {
+	local := cfg.Environment == "local" || cfg.Environment == "test"
+	if !local && cfg.AccessTokenSecret == LocalAccessTokenSecret {
 		return Config{}, fmt.Errorf("ACCESS_TOKEN_SECRET must be set outside local environment")
 	}
-	if cfg.Environment != "local" && cfg.Environment != "test" &&
-		(cfg.PaymentWebhookSecret == "cartlabs-local-webhook-secret-change-me" || cfg.MockPaymentAPIKey == "cartlabs-local-payment-api-key") {
+	if !local && (cfg.PaymentWebhookSecret == LocalPaymentWebhookSecret || cfg.MockPaymentAPIKey == LocalMockPaymentAPIKey) {
 		return Config{}, fmt.Errorf("payment secrets must be set outside local environment")
 	}
-	if cfg.Environment != "local" && cfg.Environment != "test" && cfg.SearchServiceToken == "cartlabs-local-search-token-change-me" {
+	if !local && cfg.SearchServiceToken == LocalSearchServiceToken {
 		return Config{}, fmt.Errorf("SEARCH_SERVICE_TOKEN must be set outside local environment")
 	}
 	if cfg.TrustedProxyToken != "" && len(cfg.TrustedProxyToken) < 32 {
