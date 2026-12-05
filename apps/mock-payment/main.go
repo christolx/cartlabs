@@ -9,6 +9,8 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/christolx/cartlabs/internal/httpserver"
+
 	"github.com/christolx/cartlabs/internal/config"
 
 	"github.com/christolx/cartlabs/internal/mockpayment"
@@ -18,20 +20,14 @@ import (
 
 func main() {
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
-	traceShutdown, err := observability.SetupTracing(context.Background(), observability.TraceConfig{
+	stopTracing, err := observability.StartTracing(context.Background(), observability.TraceConfig{
 		ServiceName: "cartlabs-mock-payment", Environment: envOr("APP_ENV", "local"), Endpoint: os.Getenv("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT"), SampleRatio: 1,
-	})
+	}, 10*time.Second, logger)
 	if err != nil {
 		logger.Error("configure tracing", "error", err)
 		os.Exit(1)
 	}
-	defer func() {
-		shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-		defer cancel()
-		if err := traceShutdown(shutdownCtx); err != nil {
-			logger.Error("shutdown tracing", "error", err)
-		}
-	}()
+	defer stopTracing()
 	address := os.Getenv("MOCK_PAYMENT_ADDR")
 	if address == "" {
 		address = ":8081"
@@ -51,15 +47,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	server := &http.Server{
-		Addr:              address,
-		Handler:           otelhttp.NewHandler(application.Handler(), "mock-payment.http"),
-		ReadHeaderTimeout: 5 * time.Second,
-		ReadTimeout:       15 * time.Second,
-		WriteTimeout:      30 * time.Second,
-		IdleTimeout:       60 * time.Second,
-		MaxHeaderBytes:    1 << 20,
-	}
+	server := httpserver.Public(address, otelhttp.NewHandler(application.Handler(), "mock-payment.http"))
 
 	go func() {
 		logger.Info("mock payment listening", "address", address)
