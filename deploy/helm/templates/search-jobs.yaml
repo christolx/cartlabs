@@ -1,5 +1,5 @@
 {{- $fullname := include "cartlabs.fullname" . -}}
-{{- range $name, $job := dict "search-migrate" (dict "image" .Values.images.searchMigrate "weight" "-4" "hooks" "post-install,pre-upgrade" "argo" "Sync" "wave" "0") "search-reindex" (dict "image" .Values.images.searchReindex "weight" "5" "hooks" "post-install,post-upgrade" "argo" "PostSync" "wave" "0") }}
+{{- range $name, $job := dict "search-migrate" (dict "weight" "-4" "hooks" "post-install,pre-upgrade" "argo" "Sync" "wave" "0") "search-reindex" (dict "weight" "5" "hooks" "post-install,post-upgrade" "argo" "PostSync" "wave" "0") }}
 ---
 apiVersion: batch/v1
 kind: Job
@@ -26,8 +26,9 @@ spec:
         {{- include "cartlabs.waitForPostgres" (dict "root" $ "urlVar" "SEARCH_DATABASE_URL") | nindent 8 }}
       containers:
         - name: {{ $name }}
-          image: {{ include "cartlabs.image" (list $ $job.image) }}
+          image: {{ include "cartlabs.image" (list $ $.Values.images.search) }}
           imagePullPolicy: {{ $.Values.global.imagePullPolicy }}
+          command: ["/usr/local/bin/{{ $name }}"]
           env:
             - { name: APP_ENV, value: {{ $.Values.global.environment | quote }} }
             - { name: SEARCH_GRPC_ADDR, value: {{ printf "%s-search:9092" $fullname | quote }} }

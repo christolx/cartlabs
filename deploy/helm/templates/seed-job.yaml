@@ -27,8 +27,9 @@ spec:
         {{- include "cartlabs.waitForPostgres" (dict "root" . "urlVar" "DATABASE_URL") | nindent 8 }}
       containers:
         - name: seed
-          image: {{ include "cartlabs.image" (list . .Values.images.seed) }}
+          image: {{ include "cartlabs.image" (list . .Values.images.api) }}
           imagePullPolicy: {{ .Values.global.imagePullPolicy }}
+          command: ["/usr/local/bin/seed"]
           env:
             - { name: APP_ENV, value: {{ .Values.global.environment | quote }} }
           envFrom:

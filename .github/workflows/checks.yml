@@ -96,7 +96,11 @@ jobs:
     strategy:
       matrix:
         include:
-          - { app: api, dockerfile: deploy/docker/go.Dockerfile, build_args: "APP=api" }
+          - app: api
+            dockerfile: deploy/docker/go.Dockerfile
+            build_args: |
+              APP=api
+              EXTRA_APPS=migrate seed reset
           - { app: web, dockerfile: deploy/docker/web.Dockerfile, build_args: "" }
     steps:
       - uses: actions/checkout@v7

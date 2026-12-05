@@ -33,17 +33,25 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # One image per deployed service; one-shot tools ride in the image of
+        # the service that owns their data (see deploy/docker/go.Dockerfile).
         include:
-          - { app: api, dockerfile: deploy/docker/go.Dockerfile, build_args: "APP=api" }
-          - { app: worker, dockerfile: deploy/docker/go.Dockerfile, build_args: "APP=worker" }
+          - app: api
+            dockerfile: deploy/docker/go.Dockerfile
+            build_args: |
+              APP=api
+              EXTRA_APPS=migrate seed reset
+          - app: worker
+            dockerfile: deploy/docker/go.Dockerfile
+            build_args: |
+              APP=worker
+              EXTRA_APPS=replay
+          - app: search
+            dockerfile: deploy/docker/go.Dockerfile
+            build_args: |
+              APP=search
+              EXTRA_APPS=search-migrate search-reindex
           - { app: mock-payment, dockerfile: deploy/docker/go.Dockerfile, build_args: "APP=mock-payment" }
-          - { app: migrate, dockerfile: deploy/docker/go.Dockerfile, build_args: "APP=migrate" }
-          - { app: seed, dockerfile: deploy/docker/go.Dockerfile, build_args: "APP=seed" }
-          - { app: reset, dockerfile: deploy/docker/go.Dockerfile, build_args: "APP=reset" }
-          - { app: replay, dockerfile: deploy/docker/go.Dockerfile, build_args: "APP=replay" }
-          - { app: search, dockerfile: deploy/docker/go.Dockerfile, build_args: "APP=search" }
-          - { app: search-migrate, dockerfile: deploy/docker/go.Dockerfile, build_args: "APP=search-migrate" }
-          - { app: search-reindex, dockerfile: deploy/docker/go.Dockerfile, build_args: "APP=search-reindex" }
           - { app: synthetic-traffic, dockerfile: deploy/docker/go.Dockerfile, build_args: "APP=synthetic-traffic" }
           - { app: web, dockerfile: deploy/docker/web.Dockerfile, build_args: "" }
     steps:
