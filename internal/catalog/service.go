@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"net/url"
-	"regexp"
 	"strings"
 	"time"
 
@@ -12,8 +11,6 @@ import (
 	"github.com/christolx/cartlabs/internal/identity"
 	"github.com/google/uuid"
 )
-
-var slugPattern = regexp.MustCompile(`^[a-z0-9]+(?:-[a-z0-9]+)*$`)
 
 type Repository interface {
 	Categories(ctx context.Context) ([]Category, error)
@@ -273,7 +270,7 @@ func (s *Service) ListPublic(ctx context.Context, filters Filters) (Page, error)
 	filters.CategorySlug = strings.TrimSpace(filters.CategorySlug)
 	filters.StoreSlug = strings.ToLower(strings.TrimSpace(filters.StoreSlug))
 	if len(filters.Search) > 100 || filters.Page < 1 || filters.PageSize < 1 || filters.PageSize > 100 ||
-		filters.StoreSlug != "" && !slugPattern.MatchString(filters.StoreSlug) ||
+		filters.StoreSlug != "" && !domain.ValidSlug(filters.StoreSlug) ||
 		filters.MinPrice != nil && *filters.MinPrice < 0 || filters.MaxPrice != nil && *filters.MaxPrice < 0 ||
 		filters.MinPrice != nil && filters.MaxPrice != nil && *filters.MinPrice > *filters.MaxPrice {
 		return Page{}, domain.ErrInvalid
@@ -295,7 +292,7 @@ func (s *Service) ListPublic(ctx context.Context, filters Filters) (Page, error)
 
 func (s *Service) FindPublic(ctx context.Context, slug string) (Product, error) {
 	slug = strings.ToLower(strings.TrimSpace(slug))
-	if !slugPattern.MatchString(slug) {
+	if !domain.ValidSlug(slug) {
 		return Product{}, domain.ErrInvalid
 	}
 	return s.repository.FindPublic(ctx, slug)
@@ -306,7 +303,7 @@ func validateProduct(input ProductInput) (ProductInput, error) {
 	if _, err := uuid.Parse(input.CategoryID); err != nil {
 		return ProductInput{}, domain.ErrInvalid
 	}
-	if len(input.Name) < 2 || len(input.Name) > 160 || !slugPattern.MatchString(input.Slug) || len(input.Description) > 5000 {
+	if len(input.Name) < 2 || len(input.Name) > 160 || !domain.ValidSlug(input.Slug) || len(input.Description) > 5000 {
 		return ProductInput{}, domain.ErrInvalid
 	}
 	return input, nil

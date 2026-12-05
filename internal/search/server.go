@@ -3,11 +3,11 @@ package search
 import (
 	"context"
 	"crypto/subtle"
-	"regexp"
 	"strings"
 	"time"
 
 	searchv1 "github.com/christolx/cartlabs/internal/contract/searchv1"
+	"github.com/christolx/cartlabs/internal/domain"
 	"github.com/google/uuid"
 	"github.com/prometheus/client_golang/prometheus"
 	"google.golang.org/grpc"
@@ -16,8 +16,6 @@ import (
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
-
-var categorySlugPattern = regexp.MustCompile(`^[a-z0-9]+(?:-[a-z0-9]+)*$`)
 
 type Metrics struct {
 	Requests *prometheus.CounterVec
@@ -76,7 +74,7 @@ func (s *Server) UpsertProduct(ctx context.Context, request *searchv1.UpsertProd
 	if document == nil || document.GetUpdatedAt() == nil || document.GetUpdatedAt().CheckValid() != nil ||
 		!validUUID(request.GetEventId()) || !validUUID(document.GetProductId()) ||
 		len(strings.TrimSpace(document.GetName())) < 2 || len(document.GetName()) > 160 ||
-		len(document.GetDescription()) > 5000 || !categorySlugPattern.MatchString(document.GetCategorySlug()) {
+		len(document.GetDescription()) > 5000 || !domain.ValidSlug(document.GetCategorySlug()) {
 		s.metrics.Upserts.WithLabelValues("invalid").Inc()
 		return nil, status.Error(codes.InvalidArgument, "search document is invalid")
 	}
