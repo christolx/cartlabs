@@ -6,9 +6,10 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/christolx/cartlabs/internal/database"
+
 	"github.com/christolx/cartlabs/internal/domain"
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
 )
 
 type checkoutItem struct {
@@ -82,7 +83,7 @@ func (r *PostgresRepository) Checkout(ctx context.Context, buyerID, idempotencyK
 		return Purchase{}, false, domain.ErrConflict
 	}
 
-	purchaseID, err := newID()
+	purchaseID, err := database.NewID()
 	if err != nil {
 		return Purchase{}, false, err
 	}
@@ -96,8 +97,7 @@ func (r *PostgresRepository) Checkout(ctx context.Context, buyerID, idempotencyK
 		VALUES ($1,$2,$3,$4,'pending_payment','pending','IDR',$5,$5,$6,$7,$7)`,
 		purchaseID, reference, buyerID, idempotencyKey, total, expiresAt, now)
 	if err != nil {
-		var pgErr *pgconn.PgError
-		if errors.As(err, &pgErr) && pgErr.Code == "23505" && pgErr.ConstraintName == "purchases_buyer_idempotency_unique" {
+		if database.IsUniqueViolation(err, "purchases_buyer_idempotency_unique") {
 			_ = tx.Rollback(ctx)
 			existing, findErr := findPurchaseByKey(ctx, r.pool, buyerID, idempotencyKey)
 			return existing, false, findErr
@@ -111,7 +111,7 @@ func (r *PostgresRepository) Checkout(ctx context.Context, buyerID, idempotencyK
 		orderSubtotals[item.StoreID] += item.LineTotalMinor
 	}
 	for storeID, subtotal := range orderSubtotals {
-		orderID, idErr := newID()
+		orderID, idErr := database.NewID()
 		if idErr != nil {
 			return Purchase{}, false, idErr
 		}
@@ -134,7 +134,7 @@ func (r *PostgresRepository) Checkout(ctx context.Context, buyerID, idempotencyK
 		if err != nil {
 			return Purchase{}, false, fmt.Errorf("reserve inventory: %w", err)
 		}
-		itemID, idErr := newID()
+		itemID, idErr := database.NewID()
 		if idErr != nil {
 			return Purchase{}, false, idErr
 		}
@@ -145,7 +145,7 @@ func (r *PostgresRepository) Checkout(ctx context.Context, buyerID, idempotencyK
 			item.UnitPriceMinor, item.LineTotalMinor, now); err != nil {
 			return Purchase{}, false, fmt.Errorf("snapshot purchase item: %w", err)
 		}
-		reservationID, idErr := newID()
+		reservationID, idErr := database.NewID()
 		if idErr != nil {
 			return Purchase{}, false, idErr
 		}
@@ -154,14 +154,8 @@ func (r *PostgresRepository) Checkout(ctx context.Context, buyerID, idempotencyK
 			VALUES ($1,$2,$3,$4,'active',$5,$6)`, reservationID, purchaseID, item.VariantID, item.Quantity, expiresAt, now); err != nil {
 			return Purchase{}, false, fmt.Errorf("record reservation: %w", err)
 		}
-		ledgerID, idErr := newID()
-		if idErr != nil {
-			return Purchase{}, false, idErr
-		}
-		if _, err := tx.Exec(ctx, `
-			INSERT INTO inventory_ledger (id,variant_id,actor_id,delta,resulting_stock,reason,created_at)
-			VALUES ($1,$2,$3,$4,$5,$6,$7)`, ledgerID, item.VariantID, buyerID, -item.Quantity, resultingStock,
-			"reserved for "+reference, now); err != nil {
+		if err := database.InsertInventoryLedger(ctx, tx, database.LedgerEntry{VariantID: item.VariantID, ActorID: buyerID,
+			Delta: -item.Quantity, ResultingStock: resultingStock, Reason: "reserved for " + reference, At: now}); err != nil {
 			return Purchase{}, false, fmt.Errorf("record reservation ledger: %w", err)
 		}
 	}

@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/christolx/cartlabs/internal/database"
+
 	"github.com/christolx/cartlabs/internal/domain"
 	"github.com/jackc/pgx/v5"
 )
@@ -18,7 +20,7 @@ func (r *PostgresRepository) Cart(ctx context.Context, buyerID string) (Cart, er
 }
 
 func (r *PostgresRepository) ensureCart(ctx context.Context, db queryer, buyerID string, now time.Time) (string, error) {
-	id, err := newID()
+	id, err := database.NewID()
 	if err != nil {
 		return "", err
 	}

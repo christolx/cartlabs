@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/christolx/cartlabs/internal/database"
+
 	"github.com/jackc/pgx/v5"
 )
 
@@ -39,13 +41,8 @@ func releaseReservationRows(ctx context.Context, tx pgx.Tx, purchaseID, actorID,
 			item.variantID, item.quantity, now).Scan(&resultingStock); err != nil {
 			return fmt.Errorf("release inventory: %w", err)
 		}
-		ledgerID, err := newID()
-		if err != nil {
-			return err
-		}
-		if _, err := tx.Exec(ctx, `
-			INSERT INTO inventory_ledger (id,variant_id,actor_id,delta,resulting_stock,reason,created_at)
-			VALUES ($1,$2,$3,$4,$5,$6,$7)`, ledgerID, item.variantID, actorID, item.quantity, resultingStock, reason, now); err != nil {
+		if err := database.InsertInventoryLedger(ctx, tx, database.LedgerEntry{VariantID: item.variantID, ActorID: actorID,
+			Delta: item.quantity, ResultingStock: resultingStock, Reason: reason, At: now}); err != nil {
 			return fmt.Errorf("record inventory release: %w", err)
 		}
 	}

@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/christolx/cartlabs/internal/database"
+
 	"github.com/christolx/cartlabs/internal/domain"
 	"github.com/jackc/pgx/v5"
 )
@@ -27,14 +29,14 @@ func (r *PostgresRepository) CreateReview(ctx context.Context, buyerID string, i
 	if err != nil {
 		return Review{}, fmt.Errorf("authorize review: %w", err)
 	}
-	id, err := newID()
+	id, err := database.NewID()
 	if err != nil {
 		return Review{}, err
 	}
 	_, err = tx.Exec(ctx, `INSERT INTO reviews (id,buyer_id,purchase_item_id,product_id,rating,title,body,created_at,updated_at)
 		VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$8)`, id, buyerID, input.PurchaseItemID, productID, input.Rating, input.Title, input.Body, now)
 	if err != nil {
-		if isUniqueViolation(err) {
+		if database.IsUniqueViolation(err) {
 			return Review{}, domain.ErrConflict
 		}
 		return Review{}, fmt.Errorf("create review: %w", err)

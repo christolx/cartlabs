@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/christolx/cartlabs/internal/database"
+
 	"github.com/christolx/cartlabs/internal/domain"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -151,12 +153,8 @@ func (r *PostgresRepository) AddVariant(ctx context.Context, productID string, v
 	}
 	now := time.Now().UTC()
 	if value.Stock > 0 {
-		ledgerID, err := uuid.NewV7()
-		if err != nil {
-			return Variant{}, err
-		}
-		if _, err := tx.Exec(ctx, `INSERT INTO inventory_ledger (id,variant_id,actor_id,delta,resulting_stock,reason,created_at) VALUES ($1,$2,$3,$4,$4,'initial stock',$5)`,
-			ledgerID.String(), value.ID, actorID, value.Stock, now); err != nil {
+		if err := database.InsertInventoryLedger(ctx, tx, database.LedgerEntry{VariantID: value.ID, ActorID: actorID,
+			Delta: value.Stock, ResultingStock: value.Stock, Reason: "initial stock", At: now}); err != nil {
 			return Variant{}, fmt.Errorf("record initial inventory: %w", err)
 		}
 	}
@@ -392,12 +390,8 @@ func (r *PostgresRepository) AdjustInventory(ctx context.Context, variantID, sel
 	if err != nil {
 		return Variant{}, err
 	}
-	ledgerID, err := uuid.NewV7()
-	if err != nil {
-		return Variant{}, err
-	}
-	if _, err := tx.Exec(ctx, `INSERT INTO inventory_ledger (id,variant_id,actor_id,delta,resulting_stock,reason,created_at) VALUES ($1,$2,$3,$4,$5,$6,$7)`,
-		ledgerID.String(), variantID, actorID, delta, updated.Stock, reason, now); err != nil {
+	if err := database.InsertInventoryLedger(ctx, tx, database.LedgerEntry{VariantID: variantID, ActorID: actorID,
+		Delta: delta, ResultingStock: updated.Stock, Reason: reason, At: now}); err != nil {
 		return Variant{}, fmt.Errorf("record inventory adjustment: %w", err)
 	}
 	if err := insertAudit(ctx, tx, actorID, "inventory.adjusted", "product_variant", variantID, now); err != nil {
@@ -674,27 +668,12 @@ func (r *PostgresRepository) loadDetails(ctx context.Context, value Product) (Pr
 	return value, imageRows.Err()
 }
 
-type auditExecutor interface {
-	Exec(context.Context, string, ...any) (pgconn.CommandTag, error)
-}
-
-func insertAudit(ctx context.Context, tx auditExecutor, actorID, action, resourceType, resourceID string, now time.Time) error {
+func insertAudit(ctx context.Context, tx database.Execer, actorID, action, resourceType, resourceID string, now time.Time) error {
 	return insertAuditMetadata(ctx, tx, actorID, action, resourceType, resourceID, map[string]any{}, now)
 }
 
-func insertAuditMetadata(ctx context.Context, tx auditExecutor, actorID, action, resourceType, resourceID string, metadata map[string]any, now time.Time) error {
-	id, err := uuid.NewV7()
-	if err != nil {
-		return fmt.Errorf("generate audit ID: %w", err)
-	}
-	payload, err := json.Marshal(metadata)
-	if err != nil {
-		return fmt.Errorf("encode audit metadata: %w", err)
-	}
-	if _, err := tx.Exec(ctx, `INSERT INTO audit_log (id,actor_id,action,resource_type,resource_id,metadata,created_at) VALUES ($1,$2,$3,$4,$5,$6,$7)`, id.String(), actorID, action, resourceType, resourceID, payload, now); err != nil {
-		return fmt.Errorf("insert audit log: %w", err)
-	}
-	return nil
+func insertAuditMetadata(ctx context.Context, tx database.Execer, actorID, action, resourceType, resourceID string, metadata map[string]any, now time.Time) error {
+	return database.InsertAudit(ctx, tx, database.AuditEntry{ActorID: actorID, Action: action, ResourceType: resourceType, ResourceID: resourceID, Metadata: metadata, At: now})
 }
 
 func mapWriteError(err error) error {

@@ -2,13 +2,13 @@ package identity
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
 
+	"github.com/christolx/cartlabs/internal/database"
+
 	"github.com/christolx/cartlabs/internal/domain"
-	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -231,16 +231,8 @@ func (r *PostgresRepository) UpdateUserStatus(ctx context.Context, actorID, user
 			return AdminUser{}, fmt.Errorf("revoke user refresh sessions: %w", err)
 		}
 	}
-	metadata, err := json.Marshal(map[string]string{"from": current.Status, "to": status, "reason": reason})
-	if err != nil {
-		return AdminUser{}, fmt.Errorf("encode user status audit: %w", err)
-	}
-	auditID, err := uuid.NewV7()
-	if err != nil {
-		return AdminUser{}, fmt.Errorf("generate audit ID: %w", err)
-	}
-	if _, err := tx.Exec(ctx, `INSERT INTO audit_log (id,actor_id,action,resource_type,resource_id,metadata,created_at)
-		VALUES ($1,$2,$3,'user',$4,$5,$6)`, auditID.String(), actorID, "user.status."+status, userID, metadata, now); err != nil {
+	if err := database.InsertAudit(ctx, tx, database.AuditEntry{ActorID: actorID, Action: "user.status." + status, ResourceType: "user",
+		ResourceID: userID, Metadata: map[string]string{"from": current.Status, "to": status, "reason": reason}, At: now}); err != nil {
 		return AdminUser{}, fmt.Errorf("insert user status audit: %w", err)
 	}
 	if err := tx.Commit(ctx); err != nil {

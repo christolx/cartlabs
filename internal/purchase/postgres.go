@@ -3,12 +3,12 @@ package purchase
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"strings"
 	"time"
 
-	"github.com/google/uuid"
+	"github.com/christolx/cartlabs/internal/database"
+
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -26,20 +26,12 @@ type queryer interface {
 	QueryRow(context.Context, string, ...any) pgx.Row
 }
 
-func newID() (string, error) {
-	id, err := uuid.NewV7()
-	if err != nil {
-		return "", fmt.Errorf("generate UUID: %w", err)
-	}
-	return id.String(), nil
-}
-
 func purchaseReference(id string) string {
 	return "CL-" + strings.ToUpper(strings.ReplaceAll(id, "-", "")[:12])
 }
 
 func insertOutbox(ctx context.Context, tx pgx.Tx, aggregateID, eventType string, payload any, now time.Time) error {
-	id, err := newID()
+	id, err := database.NewID()
 	if err != nil {
 		return err
 	}
@@ -76,22 +68,5 @@ func purchaseRecipients(ctx context.Context, tx pgx.Tx, purchaseID string) ([]st
 }
 
 func insertAudit(ctx context.Context, tx pgx.Tx, actorID, action, resourceType, resourceID string, data any, now time.Time) error {
-	id, err := newID()
-	if err != nil {
-		return err
-	}
-	raw, err := json.Marshal(data)
-	if err != nil {
-		return fmt.Errorf("encode audit event: %w", err)
-	}
-	if _, err := tx.Exec(ctx, `INSERT INTO audit_log (id,actor_id,action,resource_type,resource_id,metadata,created_at)
-		VALUES ($1,$2,$3,$4,$5,$6,$7)`, id, actorID, action, resourceType, resourceID, raw, now); err != nil {
-		return fmt.Errorf("insert audit event: %w", err)
-	}
-	return nil
-}
-
-func isUniqueViolation(err error) bool {
-	var pgErr interface{ SQLState() string }
-	return errors.As(err, &pgErr) && pgErr.SQLState() == "23505"
+	return database.InsertAudit(ctx, tx, database.AuditEntry{ActorID: actorID, Action: action, ResourceType: resourceType, ResourceID: resourceID, Metadata: data, At: now})
 }

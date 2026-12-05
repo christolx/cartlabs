@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/christolx/cartlabs/internal/database"
+
 	"github.com/christolx/cartlabs/internal/domain"
 	"github.com/jackc/pgx/v5"
 )
@@ -210,14 +212,8 @@ func releaseOrderInventory(ctx context.Context, tx pgx.Tx, orderID, purchaseID, 
 		if _, err := tx.Exec(ctx, `UPDATE inventory_reservations SET status='released',resolved_at=$2 WHERE id=$1`, current.reservationID, now); err != nil {
 			return fmt.Errorf("release cancelled reservation: %w", err)
 		}
-		ledgerID, err := newID()
-		if err != nil {
-			return err
-		}
-		if _, err := tx.Exec(ctx, `
-			INSERT INTO inventory_ledger (id,variant_id,actor_id,delta,resulting_stock,reason,created_at)
-			VALUES ($1,$2,$3,$4,$5,$6,$7)`, ledgerID, current.variantID, actorID, current.quantity, stock,
-			"order cancelled: "+reason, now); err != nil {
+		if err := database.InsertInventoryLedger(ctx, tx, database.LedgerEntry{VariantID: current.variantID, ActorID: actorID,
+			Delta: current.quantity, ResultingStock: stock, Reason: "order cancelled: " + reason, At: now}); err != nil {
 			return fmt.Errorf("record cancelled inventory: %w", err)
 		}
 	}
