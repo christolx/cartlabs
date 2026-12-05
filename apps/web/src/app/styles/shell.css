@@ -491,14 +491,6 @@ body {
   width: 100%;
 }
 
-.route-masthead-compact .route-index {
-  min-height: 94px;
-}
-
-.route-masthead-compact .route-masthead-main {
-  padding-block: 15px;
-}
-
 .text-link {
   color: var(--color-action);
   font-family: var(--font-data), monospace;

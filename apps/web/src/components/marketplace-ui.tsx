@@ -8,7 +8,6 @@ export function PageHeading({
   family = "WORKSPACE",
   index = "01",
   meta,
-  compact = false,
 }: {
   title: string;
   description: string;
@@ -16,12 +15,9 @@ export function PageHeading({
   family?: string;
   index?: string;
   meta?: ReactNode;
-  compact?: boolean;
 }) {
   return (
-    <div
-      className={`page-heading route-masthead${compact ? " route-masthead-compact" : ""}`}
-    >
+    <div className="page-heading route-masthead">
       <span className="route-index" aria-hidden="true">
         {index}
       </span>
