@@ -75,10 +75,10 @@ and realistic traffic mixes remain outside this measurement.
 
 API and web responses set content, framing, referrer, and content-type policies.
 Web proxy forwards only allowlisted headers, caps body size, and applies an
-upstream deadline. Runtime images use an unprivileged user. CI runs
-`govulncheck`, `pnpm audit`, repository secret/misconfiguration scanning, and
-HIGH/CRITICAL Trivy scans for every runtime image. Local dependency gate is
-`make security`.
+upstream deadline. Runtime images use an unprivileged user. PRs run
+repository secret/misconfiguration scanning. The nightly `vulns.yml` workflow,
+which also gates every release, runs `govulncheck`, `pnpm audit`, and
+HIGH/CRITICAL Trivy image scans. Local dependency gate is `make security`.
 
 ## Demo reset
 
