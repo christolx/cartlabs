@@ -1,37 +1,31 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import type { components } from "@/lib/api/schema";
 import { RequireRole } from "@/components/require-role";
 import { useSession } from "@/components/session-provider";
 import { EmptyState, ErrorState, LoadingState } from "@/components/async-state";
 import { PageHeading } from "@/components/marketplace-ui";
-import { errorMessage } from "@/lib/api/browser";
+import { useResource } from "@/lib/use-resource";
 import { formatDate, humanize } from "@/lib/format";
 
 type AuditEvent = components["schemas"]["AuditEvent"];
 
 function AuditContent() {
   const { request } = useSession();
-  const [items, setItems] = useState<AuditEvent[] | null>(null);
   const [actorRole, setActorRole] = useState("");
   const [resourceType, setResourceType] = useState("");
   const [action, setAction] = useState("");
-  const [error, setError] = useState("");
-  const load = useCallback(async () => {
-    setError("");
-    try {
-      setItems(
-        (await request<{ items: AuditEvent[] }>("/admin/audit-events")).items,
-      );
-    } catch (cause) {
-      setError(errorMessage(cause, "Audit history unavailable."));
-    }
-  }, [request]);
-  useEffect(() => {
-    const timer = window.setTimeout(() => void load(), 0);
-    return () => window.clearTimeout(timer);
-  }, [load]);
+  const fetchItems = useCallback(
+    async () =>
+      (await request<{ items: AuditEvent[] }>("/admin/audit-events")).items,
+    [request],
+  );
+  const {
+    data: items,
+    error,
+    reload: load,
+  } = useResource(fetchItems, "Audit history unavailable.");
   const filtered = (items ?? []).filter(
     (item) =>
       (!actorRole || item.actorRole === actorRole) &&

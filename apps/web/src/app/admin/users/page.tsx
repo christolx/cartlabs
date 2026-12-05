@@ -1,18 +1,13 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-  type FormEvent,
-} from "react";
+import { useCallback, useMemo, useState, type FormEvent } from "react";
 import type { components } from "@/lib/api/schema";
 import { RequireRole } from "@/components/require-role";
 import { useSession } from "@/components/session-provider";
 import { EmptyState, ErrorState, LoadingState } from "@/components/async-state";
 import { PageHeading, Status } from "@/components/marketplace-ui";
 import { errorMessage } from "@/lib/api/browser";
+import { useResource } from "@/lib/use-resource";
 import { formatDate } from "@/lib/format";
 
 type AdminUser = components["schemas"]["AdminUser"];
@@ -20,25 +15,21 @@ type UserStatus = components["schemas"]["UserStatus"];
 
 function UserManagementContent() {
   const { user, request } = useSession();
-  const [items, setItems] = useState<AdminUser[] | null>(null);
   const [query, setQuery] = useState("");
   const [role, setRole] = useState("");
   const [status, setStatus] = useState("");
-  const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState("");
-  const load = useCallback(async () => {
-    setError("");
-    try {
-      setItems((await request<{ items: AdminUser[] }>("/admin/users")).items);
-    } catch (cause) {
-      setError(errorMessage(cause, "User management unavailable."));
-    }
-  }, [request]);
-  useEffect(() => {
-    const timer = window.setTimeout(() => void load(), 0);
-    return () => window.clearTimeout(timer);
-  }, [load]);
+  const fetchItems = useCallback(
+    async () => (await request<{ items: AdminUser[] }>("/admin/users")).items,
+    [request],
+  );
+  const {
+    data: items,
+    setData: setItems,
+    error,
+    reload: load,
+  } = useResource(fetchItems, "User management unavailable.");
   const filtered = useMemo(
     () =>
       (items ?? []).filter((item) => {

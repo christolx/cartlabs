@@ -1,32 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
 import type { components } from "@/lib/api/schema";
 import { RequireRole } from "@/components/require-role";
 import { useSession } from "@/components/session-provider";
 import { ErrorState, LoadingState } from "@/components/async-state";
 import { Money, PageHeading } from "@/components/marketplace-ui";
-import { errorMessage } from "@/lib/api/browser";
+import { useResource } from "@/lib/use-resource";
 
 type Overview = components["schemas"]["AdminOverview"];
 
 function AdminOverviewContent() {
   const { request } = useSession();
-  const [overview, setOverview] = useState<Overview | null>(null);
-  const [error, setError] = useState("");
-  const load = useCallback(async () => {
-    setError("");
-    try {
-      setOverview(await request<Overview>("/admin/overview"));
-    } catch (cause) {
-      setError(errorMessage(cause, "Marketplace overview unavailable."));
-    }
-  }, [request]);
-  useEffect(() => {
-    const timer = window.setTimeout(() => void load(), 0);
-    return () => window.clearTimeout(timer);
-  }, [load]);
+  const fetchOverview = useCallback(
+    () => request<Overview>("/admin/overview"),
+    [request],
+  );
+  const {
+    data: overview,
+    error,
+    reload: load,
+  } = useResource(fetchOverview, "Marketplace overview unavailable.");
   if (error)
     return (
       <ErrorState
