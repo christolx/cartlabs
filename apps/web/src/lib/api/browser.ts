@@ -1,6 +1,6 @@
 import type { components } from "./schema";
 
-export type Problem = components["schemas"]["Problem"];
+type Problem = components["schemas"]["Problem"];
 
 export class BrowserAPIError extends Error {
   constructor(

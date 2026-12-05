@@ -1,21 +1,23 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { cache } from "react";
 import { notFound } from "next/navigation";
 import { AddToCart } from "@/components/add-to-cart";
 import { BackToCatalog } from "@/components/back-to-catalog";
-import { formatDate } from "@/components/marketplace-ui";
-import {
-  APIError,
-  apiGet,
-  formatMoney,
-  type ProductDetail,
-} from "@/lib/api/client";
+import { APIError, apiGet, type ProductDetail } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
+import { formatDate, formatMoney, plural } from "@/lib/format";
+import { totalStock } from "@/lib/products";
 
 type ReviewSummary = components["schemas"]["ReviewSummary"];
 
 type Search = { returnTo?: string };
+
+// Shared by generateMetadata and the page so each view fetches once.
+const getProduct = cache((slug: string) =>
+  apiGet<ProductDetail>(`/catalog/products/${encodeURIComponent(slug)}`),
+);
 
 function catalogReturnHref(value: string | undefined) {
   if (!value) return "/#catalog";
@@ -36,9 +38,7 @@ export async function generateMetadata({
 }: PageProps<"/products/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   try {
-    const product = await apiGet<ProductDetail>(
-      `/catalog/products/${encodeURIComponent(slug)}`,
-    );
+    const product = await getProduct(slug);
     return {
       title: product.name,
       description: product.description.slice(0, 155),
@@ -57,7 +57,7 @@ export default async function ProductPage({
   let reviews: ReviewSummary;
   try {
     [product, reviews] = await Promise.all([
-      apiGet<ProductDetail>(`/catalog/products/${encodeURIComponent(slug)}`),
+      getProduct(slug),
       apiGet<ReviewSummary>(
         `/catalog/products/${encodeURIComponent(slug)}/reviews`,
       ),
@@ -68,10 +68,7 @@ export default async function ProductPage({
   }
   const firstVariant = product.variants[0];
   const firstImage = product.images[0];
-  const totalStock = product.variants.reduce(
-    (total, variant) => total + variant.stock,
-    0,
-  );
+  const unitsInStock = totalStock(product);
 
   return (
     <main className="product-page shell">
@@ -94,8 +91,8 @@ export default async function ProductPage({
               <div className="image-fallback">Image pending</div>
             )}
             <span className="media-count">
-              {product.images.length || 0} image
-              {product.images.length === 1 ? "" : "s"}
+              {product.images.length || 0}{" "}
+              {plural(product.images.length, "image")}
             </span>
           </div>
           {product.images.length > 1 ? (
@@ -132,7 +129,7 @@ export default async function ProductPage({
             </div>
             <div>
               <dt>Stock</dt>
-              <dd>{totalStock} units</dd>
+              <dd>{unitsInStock} units</dd>
             </div>
           </dl>
           <p className="detail-description">{product.description}</p>
@@ -207,7 +204,7 @@ export default async function ProductPage({
               {reviews.count ? reviews.average.toFixed(1) : "No score"}
             </strong>
             <span>
-              {reviews.count} {reviews.count === 1 ? "review" : "reviews"}
+              {reviews.count} {plural(reviews.count, "review")}
             </span>
           </div>
         </div>

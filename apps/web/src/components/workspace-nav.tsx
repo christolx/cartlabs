@@ -4,34 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { components } from "@/lib/api/schema";
 import { actorHome } from "@/components/session-provider";
+import { workspaceNavLinks } from "@/lib/navigation";
 
 type Role = components["schemas"]["Role"];
 
-const links: Record<Role, readonly [string, string][]> = {
-  buyer: [
-    ["Cart", "/cart"],
-    ["Purchases", "/purchases"],
-    ["Notifications", "/notifications"],
-  ],
-  seller: [
-    ["Home", "/seller"],
-    ["Store", "/seller/store"],
-    ["Products", "/seller/products"],
-    ["Orders", "/seller/orders"],
-    ["Notifications", "/notifications"],
-  ],
-  admin: [
-    ["Overview", "/admin"],
-    ["Stores", "/admin/stores"],
-    ["Products", "/admin/products"],
-    ["Users", "/admin/users"],
-    ["Audit", "/admin/audit"],
-  ],
-};
-
 export function WorkspaceNav({ role }: { role: Role }) {
   const pathname = usePathname();
-  const roleLinks = links[role];
+  const roleLinks = workspaceNavLinks(role);
   return (
     <nav
       className="workspace-subnav"

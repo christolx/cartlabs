@@ -65,25 +65,3 @@ export function RequireRoles({
     </>
   );
 }
-
-export function RequireAuth({ children }: { children: ReactNode }) {
-  const { status, user } = useSession();
-  const router = useRouter();
-  const pathname = usePathname();
-
-  useEffect(() => {
-    if (status !== "anonymous") return;
-    const query = window.location.search.slice(1);
-    const intended = `${pathname}${query ? `?${query}` : ""}`;
-    router.replace(`/login?next=${encodeURIComponent(intended)}`);
-  }, [pathname, router, status]);
-
-  if (status !== "authenticated")
-    return <LoadingState label="Checking access" />;
-  return (
-    <>
-      {user ? <WorkspaceNav role={user.role} /> : null}
-      {children}
-    </>
-  );
-}

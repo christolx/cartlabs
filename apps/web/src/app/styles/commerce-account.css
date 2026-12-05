@@ -15,7 +15,7 @@
 .cart-store-section,
 .checkout-groups section,
 .purchase-order {
-  border-top: 1px solid var(--color-border);
+  border-top: var(--keyline);
 }
 .cart-store-heading,
 .purchase-order > header {
@@ -35,7 +35,7 @@
 
 .section-index {
   color: var(--color-action);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
 }
 .cart-line {
@@ -110,7 +110,7 @@
   position: sticky;
   top: 112px;
   padding: 26px;
-  border: 1px solid var(--color-border);
+  border: var(--keyline);
   border-radius: var(--radius-none);
   background: var(--color-surface-raised);
 }
@@ -164,34 +164,13 @@
   font-size: 12px;
 }
 .checkout-subtotal {
-  border-top: 1px solid var(--color-border);
+  border-top: var(--keyline);
 }
-.record-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-}
-.record-card {
-  padding: 24px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-none);
-  background: var(--color-surface-raised);
-}
-.record-card-heading,
-.record-card footer,
 .status-pair {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-}
-.record-card h2 {
-  margin: 0;
-  font-size: 20px;
-}
-.record-card time {
-  color: var(--color-ink-muted);
-  font-size: 11px;
 }
 .status-pair {
   justify-content: flex-start;
@@ -199,23 +178,6 @@
   margin-top: 18px;
   color: var(--color-ink-muted);
   font-size: 12px;
-}
-.compact-status-list {
-  display: grid;
-  gap: 10px;
-  margin: 20px 0;
-  padding: 0;
-  list-style: none;
-}
-.compact-status-list li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-}
-.record-card footer {
-  padding-top: 18px;
-  border-top: 1px solid var(--color-border);
 }
 .purchase-order > header span {
   color: var(--color-ink-muted);
@@ -234,7 +196,7 @@
   grid-template-columns: 88px minmax(0, 1fr);
   gap: 16px;
   padding: 18px 0;
-  border-top: 1px solid var(--color-border);
+  border-top: var(--keyline);
 }
 .purchase-item .line-image-fallback {
   width: 88px;
@@ -259,7 +221,7 @@ details summary {
 .cancel-disclosure {
   margin-top: 24px;
   padding-top: 20px;
-  border-top: 1px solid var(--color-border);
+  border-top: var(--keyline);
 }
 .button-danger {
   border-color: var(--color-danger);
@@ -273,7 +235,7 @@ details summary {
 }
 .notification-feed article {
   padding: 24px;
-  border: 1px solid var(--color-border);
+  border: var(--keyline);
   border-radius: var(--radius-none);
   background: var(--color-surface-raised);
 }
@@ -322,7 +284,7 @@ details summary {
 }
 .auth-panel {
   padding: clamp(24px, 4vw, 38px);
-  border: 1px solid var(--color-border);
+  border: var(--keyline);
   border-radius: var(--radius-none);
   background: var(--color-surface-raised);
 }
@@ -334,7 +296,7 @@ details summary {
 .demo-login {
   margin-top: 32px;
   padding-top: 28px;
-  border-top: 1px solid var(--color-border);
+  border-top: var(--keyline);
 }
 .demo-login p {
   color: var(--color-ink-muted);
@@ -419,12 +381,12 @@ details summary {
 .purchase-item p,
 .checkout-line span,
 .checkout-subtotal span {
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 11px;
 }
 
 .cart-line-actions {
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
 }
 
 .cart-line-actions input {
@@ -447,7 +409,7 @@ details summary {
 .order-summary dd,
 .order-summary dt,
 .order-summary p {
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
 }
 
 .checkout-steps {
@@ -464,7 +426,7 @@ details summary {
   gap: 10px;
   padding: 10px 14px;
   color: var(--color-ink-muted);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
@@ -496,7 +458,7 @@ details summary {
 
 .checkout-line {
   border-bottom: 1px solid var(--color-gray-300);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
 }
 
 .checkout-line.is-invalid {
@@ -512,7 +474,7 @@ details summary {
 }
 
 .checkout-subtotal {
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
 }
 
 .commerce-notice {
@@ -530,7 +492,7 @@ details summary {
 .ledger-count {
   margin: 0;
   color: var(--color-ink-muted);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 11px;
   text-transform: uppercase;
 }
@@ -549,7 +511,7 @@ details summary {
   padding: 0 14px;
   background: var(--color-canvas);
   color: var(--color-ink-muted);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -587,7 +549,7 @@ details summary {
 .purchase-ledger-header {
   color: var(--color-ink-muted);
   background: var(--color-surface);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -597,7 +559,7 @@ details summary {
 .purchase-ledger-row {
   min-height: 76px;
   background: var(--color-surface-raised);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 11px;
 }
 
@@ -629,7 +591,7 @@ details summary {
   align-items: center;
   margin-bottom: 12px;
   color: var(--color-action);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
@@ -665,7 +627,7 @@ details summary {
   position: relative;
   padding-left: 15px;
   color: var(--color-ink-muted);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
 }
 
@@ -699,7 +661,7 @@ details summary {
   border-bottom: var(--keyline);
   background: var(--color-black);
   color: var(--color-white);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -726,7 +688,7 @@ details summary {
 .notification-feed article > div {
   display: block;
   color: var(--color-ink-muted);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
   text-transform: uppercase;
 }
@@ -744,13 +706,13 @@ details summary {
 }
 
 .notification-feed p {
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 12px;
 }
 
 .notification-read-state {
   color: var(--color-success);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
   text-transform: uppercase;
 }
@@ -793,7 +755,7 @@ details summary {
   place-items: center;
   background: var(--color-black);
   color: var(--color-white);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
 }
 
@@ -871,7 +833,7 @@ details summary {
   overflow: hidden;
   background: var(--color-surface);
   color: var(--color-ink-muted);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 9px;
   text-align: center;
   text-transform: uppercase;
@@ -896,7 +858,7 @@ details summary {
   align-items: center;
   margin-top: 12px;
   color: var(--color-action);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;

@@ -2,44 +2,34 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import type { components } from "@/lib/api/schema";
 import { RequireRole } from "@/components/require-role";
 import { useSession } from "@/components/session-provider";
 import { EmptyState, ErrorState, LoadingState } from "@/components/async-state";
 import { Money, PageHeading } from "@/components/marketplace-ui";
 import { errorMessage } from "@/lib/api/browser";
+import { useResource } from "@/lib/use-resource";
+import { plural } from "@/lib/format";
+import { announceCartQuantity } from "@/lib/cart-events";
 
 type Cart = components["schemas"]["Cart"];
 
 function announceCart(cart: Cart) {
-  window.dispatchEvent(
-    new CustomEvent("cart:updated", {
-      detail: { quantity: cart.totalQuantity },
-    }),
-  );
+  announceCartQuantity(cart.totalQuantity);
 }
 
 function CartContent() {
   const { request } = useSession();
-  const [cart, setCart] = useState<Cart | null>(null);
-  const [error, setError] = useState("");
   const [busyId, setBusyId] = useState("");
   const [message, setMessage] = useState("");
-  const load = useCallback(async () => {
-    setError("");
-    try {
-      const next = await request<Cart>("/cart");
-      setCart(next);
-      announceCart(next);
-    } catch (cause) {
-      setError(errorMessage(cause, "Cart unavailable."));
-    }
-  }, [request]);
-  useEffect(() => {
-    const timer = window.setTimeout(() => void load(), 0);
-    return () => window.clearTimeout(timer);
-  }, [load]);
+  const fetchCart = useCallback(() => request<Cart>("/cart"), [request]);
+  const {
+    data: cart,
+    setData: setCart,
+    error,
+    reload: load,
+  } = useResource(fetchCart, "Cart unavailable.", announceCart);
 
   async function update(variantId: string, quantity: number) {
     setBusyId(variantId);
@@ -80,10 +70,10 @@ function CartContent() {
         meta={
           <>
             <span>
-              {cart.totalQuantity} item{cart.totalQuantity === 1 ? "" : "s"}
+              {cart.totalQuantity} {plural(cart.totalQuantity, "item")}
             </span>
             <span>
-              {cart.stores.length} seller{cart.stores.length === 1 ? "" : "s"}
+              {cart.stores.length} {plural(cart.stores.length, "seller")}
             </span>
           </>
         }

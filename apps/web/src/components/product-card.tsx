@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { catalogNavigationKey } from "@/components/catalog-navigation";
 import type { components } from "@/lib/api/schema";
-import { formatMoney } from "@/lib/api/client";
+import { formatMoney } from "@/lib/format";
 
 type Product = components["schemas"]["ProductSummary"];
 

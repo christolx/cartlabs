@@ -1,13 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
 import type { components } from "@/lib/api/schema";
 import { RequireRole } from "@/components/require-role";
 import { useSession } from "@/components/session-provider";
 import { ErrorState, LoadingState } from "@/components/async-state";
 import { Money, PageHeading, Status } from "@/components/marketplace-ui";
-import { BrowserAPIError, errorMessage } from "@/lib/api/browser";
+import { BrowserAPIError } from "@/lib/api/browser";
+import { useResource } from "@/lib/use-resource";
+import { humanize, plural } from "@/lib/format";
+import { needsSellerAction } from "@/lib/orders";
+import { countByStatus, hasSellableVariant } from "@/lib/products";
 
 type Store = components["schemas"]["Store"];
 type Product = components["schemas"]["ProductDetail"];
@@ -15,33 +19,23 @@ type Order = components["schemas"]["SellerOrder"];
 
 function SellerHomeContent() {
   const { request } = useSession();
-  const [data, setData] = useState<{
-    store: Store | null;
-    products: Product[];
-    orders: Order[];
-  } | null>(null);
-  const [error, setError] = useState("");
-  const load = useCallback(async () => {
-    setError("");
-    try {
-      const [store, products, orders] = await Promise.all([
-        request<Store>("/seller/store").catch((cause) =>
-          cause instanceof BrowserAPIError && cause.status === 404
-            ? null
-            : Promise.reject(cause),
-        ),
-        request<{ items: Product[] }>("/seller/products"),
-        request<{ items: Order[] }>("/seller/orders"),
-      ]);
-      setData({ store, products: products.items, orders: orders.items });
-    } catch (cause) {
-      setError(errorMessage(cause, "Seller workspace unavailable."));
-    }
+  const fetchWorkspace = useCallback(async () => {
+    const [store, products, orders] = await Promise.all([
+      request<Store>("/seller/store").catch((cause) =>
+        cause instanceof BrowserAPIError && cause.status === 404
+          ? null
+          : Promise.reject(cause),
+      ),
+      request<{ items: Product[] }>("/seller/products"),
+      request<{ items: Order[] }>("/seller/orders"),
+    ]);
+    return { store, products: products.items, orders: orders.items };
   }, [request]);
-  useEffect(() => {
-    const timer = window.setTimeout(() => void load(), 0);
-    return () => window.clearTimeout(timer);
-  }, [load]);
+  const {
+    data,
+    error,
+    reload: load,
+  } = useResource(fetchWorkspace, "Seller workspace unavailable.");
   if (error)
     return (
       <ErrorState
@@ -51,36 +45,24 @@ function SellerHomeContent() {
       />
     );
   if (!data) return <LoadingState label="Loading seller workspace" />;
-  const lifecycle = data.products.reduce<Record<string, number>>(
-    (totals, product) => ({
-      ...totals,
-      [product.status]: (totals[product.status] ?? 0) + 1,
-    }),
-    {},
-  );
-  const actionable = data.orders.filter((order) =>
-    ["paid", "processing", "shipped"].includes(order.status),
-  );
+  const lifecycle = countByStatus(data.products);
+  const actionable = data.orders.filter(needsSellerAction);
   const readiness = [
     {
       label: "Store approved",
       complete: data.store?.status === "approved",
       href: "/seller/store",
-      note: data.store
-        ? data.store.status.replaceAll("_", " ")
-        : "Create store",
+      note: data.store ? humanize(data.store.status) : "Create store",
     },
     {
       label: "Product identity",
       complete: data.products.length > 0,
       href: "/seller/products",
-      note: `${data.products.length} product${data.products.length === 1 ? "" : "s"}`,
+      note: `${data.products.length} ${plural(data.products.length, "product")}`,
     },
     {
       label: "Variant and stock",
-      complete: data.products.some((product) =>
-        product.variants.some((variant) => variant.active && variant.stock > 0),
-      ),
+      complete: data.products.some(hasSellableVariant),
       href: "/seller/products",
       note: "Active inventory",
     },
@@ -106,8 +88,8 @@ function SellerHomeContent() {
         index="01"
         meta={
           <span>
-            {actionable.length} order{actionable.length === 1 ? "" : "s"}{" "}
-            needing action
+            {actionable.length} {plural(actionable.length, "order")} needing
+            action
           </span>
         }
       />

@@ -2,17 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { RequireRole } from "@/components/require-role";
 import { useSession } from "@/components/session-provider";
 import { EmptyState, ErrorState, LoadingState } from "@/components/async-state";
-import {
-  formatDate,
-  Money,
-  PageHeading,
-  Status,
-} from "@/components/marketplace-ui";
-import { errorMessage } from "@/lib/api/browser";
+import { Money, PageHeading, Status } from "@/components/marketplace-ui";
+import { useResource } from "@/lib/use-resource";
 import {
   fulfillmentLabel,
   itemCount,
@@ -23,25 +18,21 @@ import {
   type Purchase,
   type PurchaseFilter,
 } from "@/lib/purchase-filters";
+import { formatDate, plural } from "@/lib/format";
 
 function PurchasesContent() {
   const { request } = useSession();
-  const [items, setItems] = useState<Purchase[] | null>(null);
   const [filter, setFilter] = useState<PurchaseFilter>("all");
   const [query, setQuery] = useState("");
-  const [error, setError] = useState("");
-  const load = useCallback(async () => {
-    setError("");
-    try {
-      setItems((await request<{ items: Purchase[] }>("/purchases")).items);
-    } catch (cause) {
-      setError(errorMessage(cause, "Purchase history unavailable."));
-    }
-  }, [request]);
-  useEffect(() => {
-    const timer = window.setTimeout(() => void load(), 0);
-    return () => window.clearTimeout(timer);
-  }, [load]);
+  const fetchItems = useCallback(
+    async () => (await request<{ items: Purchase[] }>("/purchases")).items,
+    [request],
+  );
+  const {
+    data: items,
+    error,
+    reload: load,
+  } = useResource(fetchItems, "Purchase history unavailable.");
   const filtered = useMemo(
     () =>
       (items ?? []).filter(
@@ -109,8 +100,8 @@ function PurchasesContent() {
               ))}
             </div>
             <p className="ledger-count">
-              {filtered.length} of {items.length} purchase
-              {items.length === 1 ? "" : "s"}
+              {filtered.length} of {items.length}{" "}
+              {plural(items.length, "purchase")}
             </p>
           </div>
           <div className="workspace-filter-band purchase-filter-band">
@@ -161,8 +152,8 @@ function PurchasesContent() {
                   <div role="cell">
                     <strong>{purchase.reference}</strong>
                     <small>
-                      {purchase.sellerOrders.length} seller order
-                      {purchase.sellerOrders.length === 1 ? "" : "s"}
+                      {purchase.sellerOrders.length} seller{" "}
+                      {plural(purchase.sellerOrders.length, "order")}
                     </small>
                   </div>
                   <time role="cell" dateTime={purchase.createdAt}>
@@ -193,8 +184,8 @@ function PurchasesContent() {
                           "No item details"}
                       </strong>
                       <small>
-                        {itemCount(purchase)} item
-                        {itemCount(purchase) === 1 ? "" : "s"}
+                        {itemCount(purchase)}{" "}
+                        {plural(itemCount(purchase), "item")}
                         {purchaseItems(purchase).length > 1
                           ? ` / +${purchaseItems(purchase).length - 1} more`
                           : ""}

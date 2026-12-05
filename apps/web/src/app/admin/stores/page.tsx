@@ -1,18 +1,14 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-  type FormEvent,
-} from "react";
+import { useCallback, useMemo, useState, type FormEvent } from "react";
 import type { components } from "@/lib/api/schema";
 import { RequireRole } from "@/components/require-role";
 import { useSession } from "@/components/session-provider";
 import { EmptyState, ErrorState, LoadingState } from "@/components/async-state";
-import { formatDate, PageHeading, Status } from "@/components/marketplace-ui";
+import { PageHeading, Status } from "@/components/marketplace-ui";
 import { errorMessage } from "@/lib/api/browser";
+import { useResource } from "@/lib/use-resource";
+import { formatDate } from "@/lib/format";
 
 type Store = components["schemas"]["Store"];
 type ModerationStatus = "approved" | "rejected";
@@ -20,24 +16,20 @@ type StoreStatusFilter = "all" | Store["status"];
 
 function StoreModerationContent() {
   const { request } = useSession();
-  const [items, setItems] = useState<Store[] | null>(null);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StoreStatusFilter>("all");
-  const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState("");
-  const load = useCallback(async () => {
-    setError("");
-    try {
-      setItems((await request<{ items: Store[] }>("/admin/stores")).items);
-    } catch (cause) {
-      setError(errorMessage(cause, "Store verification unavailable."));
-    }
-  }, [request]);
-  useEffect(() => {
-    const timer = window.setTimeout(() => void load(), 0);
-    return () => window.clearTimeout(timer);
-  }, [load]);
+  const fetchItems = useCallback(
+    async () => (await request<{ items: Store[] }>("/admin/stores")).items,
+    [request],
+  );
+  const {
+    data: items,
+    setData: setItems,
+    error,
+    reload: load,
+  } = useResource(fetchItems, "Store verification unavailable.");
   const sorted = useMemo(
     () =>
       [...(items ?? [])].sort(

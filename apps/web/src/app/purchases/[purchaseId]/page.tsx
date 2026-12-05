@@ -2,19 +2,16 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useState, type FormEvent } from "react";
 import { useParams } from "next/navigation";
 import type { components } from "@/lib/api/schema";
 import { RequireRole } from "@/components/require-role";
 import { useSession } from "@/components/session-provider";
 import { ErrorState, LoadingState } from "@/components/async-state";
-import {
-  formatDate,
-  Money,
-  PageHeading,
-  Status,
-} from "@/components/marketplace-ui";
+import { Money, PageHeading, Status } from "@/components/marketplace-ui";
 import { BrowserAPIError, errorMessage } from "@/lib/api/browser";
+import { useResource } from "@/lib/use-resource";
+import { formatDate, plural } from "@/lib/format";
 
 type Purchase = components["schemas"]["Purchase"];
 type Review = components["schemas"]["Review"];
@@ -22,24 +19,18 @@ type Review = components["schemas"]["Review"];
 function PurchaseContent() {
   const { purchaseId } = useParams<{ purchaseId: string }>();
   const { demoEnabled, request } = useSession();
-  const [purchase, setPurchase] = useState<Purchase | null>(null);
-  const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState("");
-  const load = useCallback(async () => {
-    setError("");
-    try {
-      setPurchase(
-        await request<Purchase>(`/purchases/${encodeURIComponent(purchaseId)}`),
-      );
-    } catch (cause) {
-      setError(errorMessage(cause, "Purchase unavailable."));
-    }
-  }, [purchaseId, request]);
-  useEffect(() => {
-    const timer = window.setTimeout(() => void load(), 0);
-    return () => window.clearTimeout(timer);
-  }, [load]);
+  const fetchPurchase = useCallback(
+    () => request<Purchase>(`/purchases/${encodeURIComponent(purchaseId)}`),
+    [purchaseId, request],
+  );
+  const {
+    data: purchase,
+    setData: setPurchase,
+    error,
+    reload: load,
+  } = useResource(fetchPurchase, "Purchase unavailable.");
 
   async function mutate(label: string, path: string, body: object) {
     setBusy(label);
@@ -136,8 +127,8 @@ function PurchaseContent() {
           <>
             <span>Payment intent {purchase.paymentIntentId}</span>
             <span>
-              {purchase.sellerOrders.length} seller order
-              {purchase.sellerOrders.length === 1 ? "" : "s"}
+              {purchase.sellerOrders.length} seller{" "}
+              {plural(purchase.sellerOrders.length, "order")}
             </span>
           </>
         }

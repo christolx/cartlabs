@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { formatMoney } from "@/lib/api/client";
+import { formatMoney, humanize } from "@/lib/format";
 
 export function PageHeading({
   title,
@@ -8,7 +8,6 @@ export function PageHeading({
   family = "WORKSPACE",
   index = "01",
   meta,
-  compact = false,
 }: {
   title: string;
   description: string;
@@ -16,12 +15,9 @@ export function PageHeading({
   family?: string;
   index?: string;
   meta?: ReactNode;
-  compact?: boolean;
 }) {
   return (
-    <div
-      className={`page-heading route-masthead${compact ? " route-masthead-compact" : ""}`}
-    >
+    <div className="page-heading route-masthead">
       <span className="route-index" aria-hidden="true">
         {index}
       </span>
@@ -41,7 +37,7 @@ export function Status({ value }: { value: string }) {
   return (
     <span className="status-label" data-status={normalized}>
       <i aria-hidden="true" />
-      {normalized.replaceAll("_", " ")}
+      {humanize(normalized)}
     </span>
   );
 }
@@ -54,14 +50,4 @@ export function Money({
   currency?: string;
 }) {
   return <>{formatMoney(value, currency)}</>;
-}
-
-export function formatDate(
-  value: string,
-  precision: "date" | "datetime" = "datetime",
-) {
-  return new Intl.DateTimeFormat("id-ID", {
-    dateStyle: "medium",
-    ...(precision === "datetime" ? { timeStyle: "short" } : {}),
-  }).format(new Date(value));
 }

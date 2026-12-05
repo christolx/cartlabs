@@ -2,34 +2,30 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import type { components } from "@/lib/api/schema";
 import { RequireRole } from "@/components/require-role";
 import { useSession } from "@/components/session-provider";
 import { EmptyState, ErrorState, LoadingState } from "@/components/async-state";
 import { Money, PageHeading, Status } from "@/components/marketplace-ui";
-import { errorMessage } from "@/lib/api/browser";
+import { useResource } from "@/lib/use-resource";
+import { countByStatus, lowestPrice, totalStock } from "@/lib/products";
 
 type Product = components["schemas"]["ProductDetail"];
 
 function ProductsContent() {
   const { request } = useSession();
-  const [items, setItems] = useState<Product[] | null>(null);
   const [filter, setFilter] = useState("all");
   const [query, setQuery] = useState("");
-  const [error, setError] = useState("");
-  const load = useCallback(async () => {
-    setError("");
-    try {
-      setItems((await request<{ items: Product[] }>("/seller/products")).items);
-    } catch (cause) {
-      setError(errorMessage(cause, "Products unavailable."));
-    }
-  }, [request]);
-  useEffect(() => {
-    const timer = window.setTimeout(() => void load(), 0);
-    return () => window.clearTimeout(timer);
-  }, [load]);
+  const fetchItems = useCallback(
+    async () => (await request<{ items: Product[] }>("/seller/products")).items,
+    [request],
+  );
+  const {
+    data: items,
+    error,
+    reload: load,
+  } = useResource(fetchItems, "Products unavailable.");
   const filtered = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase();
     return (items ?? []).filter(
@@ -41,13 +37,7 @@ function ProductsContent() {
             .includes(normalized)),
     );
   }, [filter, items, query]);
-  const lifecycle = (items ?? []).reduce<Record<string, number>>(
-    (totals, product) => ({
-      ...totals,
-      [product.status]: (totals[product.status] ?? 0) + 1,
-    }),
-    {},
-  );
+  const lifecycle = countByStatus(items ?? []);
   if (error)
     return (
       <ErrorState
@@ -129,17 +119,8 @@ function ProductsContent() {
           ) : (
             <div className="seller-product-list">
               {filtered.map((product) => {
-                const stock = product.variants.reduce(
-                  (total, variant) => total + variant.stock,
-                  0,
-                );
-                const lowest = product.variants.reduce<number | null>(
-                  (value, variant) =>
-                    value === null || variant.priceMinor < value
-                      ? variant.priceMinor
-                      : value,
-                  null,
-                );
+                const stock = totalStock(product);
+                const lowest = lowestPrice(product);
                 return (
                   <article key={product.id}>
                     {product.images[0] ? (

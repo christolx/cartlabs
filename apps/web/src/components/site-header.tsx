@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useSession } from "@/components/session-provider";
+import { roleNavLinks } from "@/lib/navigation";
+import { subscribeCartQuantity } from "@/lib/cart-events";
 
 const publicLinks = [
   ["Home", "/"],
@@ -11,40 +13,13 @@ const publicLinks = [
   ["Docs", "/docs"],
 ] as const;
 
-const roleLinks = {
-  buyer: [
-    ["Cart", "/cart"],
-    ["Purchases", "/purchases"],
-    ["Notifications", "/notifications"],
-  ],
-  seller: [
-    ["Dashboard", "/seller"],
-    ["Store", "/seller/store"],
-    ["Products", "/seller/products"],
-    ["Orders", "/seller/orders"],
-    ["Notifications", "/notifications"],
-  ],
-  admin: [
-    ["Overview", "/admin"],
-    ["Stores", "/admin/stores"],
-    ["Products", "/admin/products"],
-    ["Users", "/admin/users"],
-    ["Audit", "/admin/audit"],
-  ],
-} as const;
-
 export function SiteHeader() {
   const { status, user, logout, request } = useSession();
   const pathname = usePathname();
   const [cartQuantity, setCartQuantity] = useState<number | null>(null);
   useEffect(() => {
     let active = true;
-    const onCartUpdate = (event: Event) => {
-      const quantity = (event as CustomEvent<{ quantity?: number }>).detail
-        ?.quantity;
-      if (typeof quantity === "number") setCartQuantity(quantity);
-    };
-    window.addEventListener("cart:updated", onCartUpdate);
+    const unsubscribe = subscribeCartQuantity(setCartQuantity);
     if (status === "authenticated" && user?.role === "buyer") {
       void request<{ totalQuantity: number }>("/cart")
         .then((cart) => {
@@ -60,12 +35,12 @@ export function SiteHeader() {
       return () => {
         active = false;
         window.clearTimeout(resetTimer);
-        window.removeEventListener("cart:updated", onCartUpdate);
+        unsubscribe();
       };
     }
     return () => {
       active = false;
-      window.removeEventListener("cart:updated", onCartUpdate);
+      unsubscribe();
     };
   }, [request, status, user?.role]);
   function renderNavLink(
@@ -109,7 +84,7 @@ export function SiteHeader() {
               aria-label={`${user.role} workspace`}
             >
               <span className="nav-role-label">{user.role}</span>
-              {roleLinks[user.role].map((link, index) =>
+              {roleNavLinks[user.role].map((link, index) =>
                 renderNavLink(link, index > 0),
               )}
             </div>

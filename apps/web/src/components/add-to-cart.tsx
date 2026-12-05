@@ -6,15 +6,16 @@ import { usePathname, useRouter } from "next/navigation";
 import type { components } from "@/lib/api/schema";
 import { errorMessage } from "@/lib/api/browser";
 import { useSession } from "@/components/session-provider";
-import { formatMoney } from "@/lib/api/client";
+import { formatMoney, plural } from "@/lib/format";
+import { isSellableVariant } from "@/lib/products";
+import { announceCartQuantity } from "@/lib/cart-events";
 
 type Product = components["schemas"]["ProductDetail"];
 type Cart = components["schemas"]["Cart"];
 
 export function AddToCart({ product }: { product: Product }) {
   const available = useMemo(
-    () =>
-      product.variants.filter((variant) => variant.active && variant.stock > 0),
+    () => product.variants.filter(isSellableVariant),
     [product.variants],
   );
   const [variantId, setVariantId] = useState(available[0]?.id ?? "");
@@ -50,13 +51,9 @@ export function AddToCart({ product }: { product: Product }) {
         method: "PUT",
         body: JSON.stringify({ quantity }),
       });
-      window.dispatchEvent(
-        new CustomEvent("cart:updated", {
-          detail: { quantity: cart.totalQuantity },
-        }),
-      );
+      announceCartQuantity(cart.totalQuantity);
       setAdded(true);
-      setMessage(`${quantity} item${quantity === 1 ? "" : "s"} added to cart.`);
+      setMessage(`${quantity} ${plural(quantity, "item")} added to cart.`);
     } catch (error) {
       setMessage(errorMessage(error, "Cart update failed."));
     } finally {

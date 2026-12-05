@@ -1,35 +1,36 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useState, type FormEvent } from "react";
 import type { components } from "@/lib/api/schema";
 import { RequireRole } from "@/components/require-role";
 import { useSession } from "@/components/session-provider";
 import { ErrorState, LoadingState } from "@/components/async-state";
 import { PageHeading, Status } from "@/components/marketplace-ui";
 import { BrowserAPIError, errorMessage } from "@/lib/api/browser";
+import { useResource } from "@/lib/use-resource";
 
 type Store = components["schemas"]["Store"];
 
 function StoreContent() {
   const { request } = useSession();
-  const [store, setStore] = useState<Store | null | undefined>(undefined);
-  const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
-  const load = useCallback(async () => {
-    setError("");
-    try {
-      setStore(await request<Store>("/seller/store"));
-    } catch (cause) {
-      if (cause instanceof BrowserAPIError && cause.status === 404)
-        setStore(null);
-      else setError(errorMessage(cause, "Store unavailable."));
-    }
-  }, [request]);
-  useEffect(() => {
-    const timer = window.setTimeout(() => void load(), 0);
-    return () => window.clearTimeout(timer);
-  }, [load]);
+  const fetchStore = useCallback(
+    () =>
+      request<Store>("/seller/store").catch((cause) => {
+        if (cause instanceof BrowserAPIError && cause.status === 404)
+          return null;
+        throw cause;
+      }),
+    [request],
+  );
+  const {
+    data: store,
+    setData: setStore,
+    error,
+    loaded,
+    reload: load,
+  } = useResource(fetchStore, "Store unavailable.");
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -65,7 +66,7 @@ function StoreContent() {
         retry={() => void load()}
       />
     );
-  if (store === undefined) return <LoadingState label="Loading store" />;
+  if (!loaded) return <LoadingState label="Loading store" />;
   return (
     <>
       <PageHeading
