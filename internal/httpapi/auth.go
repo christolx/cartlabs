@@ -43,15 +43,7 @@ func (a *api) checkAuthLimit(r *http.Request, subject string) error {
 	if a.config.rateLimiter == nil {
 		return nil
 	}
-	host := a.clientIP(r)
-	allowed, err := a.config.rateLimiter.Allow(r.Context(), identity.RateLimitKey(host, subject), 10, time.Minute)
-	if err != nil {
-		return domain.ErrUnavailable
-	}
-	if !allowed {
-		return domain.ErrRateLimited
-	}
-	return nil
+	return a.allow(r, identity.RateLimitKey(a.clientIP(r), subject), 10)
 }
 
 func (a *api) clientIP(r *http.Request) string {
@@ -74,7 +66,12 @@ func (a *api) checkMutationLimit(r *http.Request, principal identity.Principal) 
 	if a.config.rateLimiter == nil || r.Method == http.MethodGet || r.Method == http.MethodHead || r.Method == http.MethodOptions {
 		return nil
 	}
-	allowed, err := a.config.rateLimiter.Allow(r.Context(), "mutation:"+principal.UserID, 120, time.Minute)
+	return a.allow(r, "mutation:"+principal.UserID, 120)
+}
+
+// allow spends one request of a per-minute budget for key.
+func (a *api) allow(r *http.Request, key string, perMinute int) error {
+	allowed, err := a.config.rateLimiter.Allow(r.Context(), key, perMinute, time.Minute)
 	if err != nil {
 		return domain.ErrUnavailable
 	}
