@@ -9,6 +9,7 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/async-state";
 import { Money, PageHeading } from "@/components/marketplace-ui";
 import { errorMessage } from "@/lib/api/browser";
 import { useResource } from "@/lib/use-resource";
+import { announceCartQuantity } from "@/lib/cart-events";
 
 type Cart = components["schemas"]["Cart"];
 type Purchase = components["schemas"]["Purchase"];
@@ -36,9 +37,7 @@ function CheckoutContent() {
         method: "POST",
         headers: { "Idempotency-Key": keyRef.current },
       });
-      window.dispatchEvent(
-        new CustomEvent("cart:updated", { detail: { quantity: 0 } }),
-      );
+      announceCartQuantity(0);
       router.replace(`/purchases/${purchase.id}`);
     } catch (cause) {
       setMessage(

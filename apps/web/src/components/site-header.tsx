@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useSession } from "@/components/session-provider";
 import { roleNavLinks } from "@/lib/navigation";
+import { subscribeCartQuantity } from "@/lib/cart-events";
 
 const publicLinks = [
   ["Home", "/"],
@@ -18,12 +19,7 @@ export function SiteHeader() {
   const [cartQuantity, setCartQuantity] = useState<number | null>(null);
   useEffect(() => {
     let active = true;
-    const onCartUpdate = (event: Event) => {
-      const quantity = (event as CustomEvent<{ quantity?: number }>).detail
-        ?.quantity;
-      if (typeof quantity === "number") setCartQuantity(quantity);
-    };
-    window.addEventListener("cart:updated", onCartUpdate);
+    const unsubscribe = subscribeCartQuantity(setCartQuantity);
     if (status === "authenticated" && user?.role === "buyer") {
       void request<{ totalQuantity: number }>("/cart")
         .then((cart) => {
@@ -39,12 +35,12 @@ export function SiteHeader() {
       return () => {
         active = false;
         window.clearTimeout(resetTimer);
-        window.removeEventListener("cart:updated", onCartUpdate);
+        unsubscribe();
       };
     }
     return () => {
       active = false;
-      window.removeEventListener("cart:updated", onCartUpdate);
+      unsubscribe();
     };
   }, [request, status, user?.role]);
   function renderNavLink(

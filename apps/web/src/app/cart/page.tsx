@@ -11,15 +11,12 @@ import { Money, PageHeading } from "@/components/marketplace-ui";
 import { errorMessage } from "@/lib/api/browser";
 import { useResource } from "@/lib/use-resource";
 import { plural } from "@/lib/format";
+import { announceCartQuantity } from "@/lib/cart-events";
 
 type Cart = components["schemas"]["Cart"];
 
 function announceCart(cart: Cart) {
-  window.dispatchEvent(
-    new CustomEvent("cart:updated", {
-      detail: { quantity: cart.totalQuantity },
-    }),
-  );
+  announceCartQuantity(cart.totalQuantity);
 }
 
 function CartContent() {

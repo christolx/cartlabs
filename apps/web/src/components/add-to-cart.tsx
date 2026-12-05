@@ -8,6 +8,7 @@ import { errorMessage } from "@/lib/api/browser";
 import { useSession } from "@/components/session-provider";
 import { formatMoney, plural } from "@/lib/format";
 import { isSellableVariant } from "@/lib/products";
+import { announceCartQuantity } from "@/lib/cart-events";
 
 type Product = components["schemas"]["ProductDetail"];
 type Cart = components["schemas"]["Cart"];
@@ -50,11 +51,7 @@ export function AddToCart({ product }: { product: Product }) {
         method: "PUT",
         body: JSON.stringify({ quantity }),
       });
-      window.dispatchEvent(
-        new CustomEvent("cart:updated", {
-          detail: { quantity: cart.totalQuantity },
-        }),
-      );
+      announceCartQuantity(cart.totalQuantity);
       setAdded(true);
       setMessage(`${quantity} ${plural(quantity, "item")} added to cart.`);
     } catch (error) {
