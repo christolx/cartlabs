@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import { ProductCard } from "@/components/product-card";
 import {
   APIError,
@@ -19,14 +20,17 @@ import { formatDate, formatMoney } from "@/lib/format";
 
 type Store = components["schemas"]["StoreProfile"];
 
+// Shared by generateMetadata and the page so each view fetches once.
+const getStore = cache((slug: string) =>
+  apiGet<Store>(`/catalog/stores/${encodeURIComponent(slug)}`),
+);
+
 export async function generateMetadata({
   params,
 }: PageProps<"/stores/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   try {
-    const store = await apiGet<Store>(
-      `/catalog/stores/${encodeURIComponent(slug)}`,
-    );
+    const store = await getStore(slug);
     return { title: store.name, description: store.description.slice(0, 155) };
   } catch {
     return { title: "Store | Cartlabs" };
@@ -48,7 +52,7 @@ export default async function StorePage({
   const [{ slug }, filters] = await Promise.all([params, searchParams]);
   let store: Store;
   try {
-    store = await apiGet<Store>(`/catalog/stores/${encodeURIComponent(slug)}`);
+    store = await getStore(slug);
   } catch (error) {
     if (error instanceof APIError && error.status === 404) notFound();
     throw error;

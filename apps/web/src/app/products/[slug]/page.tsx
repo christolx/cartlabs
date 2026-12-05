@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { cache } from "react";
 import { notFound } from "next/navigation";
 import { AddToCart } from "@/components/add-to-cart";
 import { BackToCatalog } from "@/components/back-to-catalog";
@@ -12,6 +13,11 @@ import { totalStock } from "@/lib/products";
 type ReviewSummary = components["schemas"]["ReviewSummary"];
 
 type Search = { returnTo?: string };
+
+// Shared by generateMetadata and the page so each view fetches once.
+const getProduct = cache((slug: string) =>
+  apiGet<ProductDetail>(`/catalog/products/${encodeURIComponent(slug)}`),
+);
 
 function catalogReturnHref(value: string | undefined) {
   if (!value) return "/#catalog";
@@ -32,9 +38,7 @@ export async function generateMetadata({
 }: PageProps<"/products/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   try {
-    const product = await apiGet<ProductDetail>(
-      `/catalog/products/${encodeURIComponent(slug)}`,
-    );
+    const product = await getProduct(slug);
     return {
       title: product.name,
       description: product.description.slice(0, 155),
@@ -53,7 +57,7 @@ export default async function ProductPage({
   let reviews: ReviewSummary;
   try {
     [product, reviews] = await Promise.all([
-      apiGet<ProductDetail>(`/catalog/products/${encodeURIComponent(slug)}`),
+      getProduct(slug),
       apiGet<ReviewSummary>(
         `/catalog/products/${encodeURIComponent(slug)}/reviews`,
       ),
