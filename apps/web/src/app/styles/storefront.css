@@ -50,13 +50,6 @@
 .detail-media img {
   object-fit: cover;
 }
-.detail-copy h1 {
-  margin: 0;
-  font-size: clamp(38px, 5vw, 62px);
-  font-weight: 640;
-  letter-spacing: -0.06em;
-  line-height: 1;
-}
 
 .detail-facts {
   display: grid;
@@ -99,11 +92,6 @@
 }
 .variant-row > div:last-child {
   text-align: right;
-}
-.variant-row span {
-  color: var(--color-ink-muted);
-  font-family: var(--font-ui);
-  font-size: 12px;
 }
 .purchase-box label {
   display: flex;
@@ -243,7 +231,7 @@
 }
 
 .detail-copy h1 {
-  margin-top: 0;
+  margin-block: 0;
   font-family: var(--font-heading);
   font-size: clamp(42px, 5.2vw, 72px);
   font-weight: 400;
@@ -297,6 +285,7 @@
 }
 
 .variant-row span {
+  color: var(--color-ink-muted);
   font-size: 10px;
 }
 
