@@ -333,7 +333,7 @@
 /* Workspace records and moderation index */
 .metric-row,
 .admin-metrics {
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
 }
 
 .metric-row strong,
@@ -369,7 +369,7 @@
   align-items: center;
   min-height: 44px;
   border-bottom: 1px solid var(--color-gray-300);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 11px;
 }
 
@@ -428,7 +428,7 @@
 }
 
 .seller-product-copy > p {
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 11px;
 }
 
@@ -447,7 +447,7 @@
   gap: 7px;
   padding-inline: 14px;
   border-right: var(--keyline);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
@@ -460,7 +460,7 @@
   padding-inline: 14px;
   background: var(--color-canvas);
   color: var(--color-ink-muted);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -524,7 +524,7 @@
 
 .order-items {
   margin-block: 14px;
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
 }
 
 .order-items strong {
@@ -561,7 +561,7 @@
 .audit-timeline article p,
 .audit-timeline details,
 .audit-timeline pre {
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
 }
 
@@ -608,7 +608,7 @@
 
 .audit-filter-band label span {
   color: var(--color-ink-muted);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
@@ -647,7 +647,7 @@
 }
 
 .moderation-list article > p {
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 11px;
 }
 
@@ -674,14 +674,14 @@
 .filter-summary {
   margin: 10px 0 16px;
   color: var(--color-ink-muted);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
   text-transform: uppercase;
 }
 
 .user-table {
   border: var(--keyline);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
 }
 
 .user-table-head {
@@ -740,7 +740,7 @@
 
 .admin-queue-grid span {
   color: var(--color-ink-muted);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
 }
 
@@ -765,7 +765,7 @@
 
 .moderation-filter-band label span {
   color: var(--color-ink-muted);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
@@ -791,7 +791,7 @@
   padding: 0 14px;
   background: var(--color-black);
   color: var(--color-white);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -811,7 +811,7 @@
   padding: 10px 14px;
   list-style: none;
   cursor: pointer;
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
 }
 
@@ -887,14 +887,14 @@
 
 .admin-product-detail-copy p {
   margin: 0 0 8px;
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 11px;
   line-height: 1.6;
 }
 
 .admin-product-detail-copy > small {
   color: var(--color-ink-muted);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
 }
 
@@ -927,7 +927,7 @@
   padding-inline: 10px;
   border-right: 1px solid var(--color-gray-300);
   color: var(--color-ink-muted);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 9px;
   font-weight: 700;
   text-transform: uppercase;
@@ -973,7 +973,7 @@
   margin-left: -34px;
   color: var(--color-action);
   content: counter(next-step, decimal-leading-zero);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
   font-weight: 700;
 }
@@ -987,7 +987,7 @@
 
 .next-steps-list li span {
   color: var(--color-ink-muted);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
 }
 
@@ -1007,7 +1007,7 @@
   padding-inline: 16px;
   border-bottom: var(--keyline);
   color: var(--color-ink-muted);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
@@ -1044,7 +1044,7 @@
 .product-editor-heading p {
   margin: 12px 0 0;
   color: var(--color-ink-muted);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
   text-transform: uppercase;
 }
@@ -1105,7 +1105,7 @@
   display: block;
   margin-bottom: 5px;
   color: var(--color-action);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 9px;
   font-weight: 700;
   text-transform: uppercase;
@@ -1121,7 +1121,7 @@
 }
 
 .editor-sidebar-heading > strong {
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 11px;
   white-space: nowrap;
 }
@@ -1156,7 +1156,7 @@
   place-items: center;
   background: var(--color-danger);
   color: var(--color-white);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
   font-style: normal;
   font-weight: 700;
@@ -1173,7 +1173,7 @@
 
 .editor-readiness-list strong,
 .editor-readiness-list small {
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
 }
 
 .editor-readiness-list strong {
@@ -1195,7 +1195,7 @@
 .editor-publication-action > p {
   margin: 0 0 14px;
   color: var(--color-ink-muted);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
   line-height: 1.55;
 }
@@ -1215,7 +1215,7 @@
   border-left: 3px solid var(--color-warning);
   background: var(--color-surface);
   color: var(--color-ink-muted);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
 }
 
@@ -1252,7 +1252,7 @@
 .variant-record-title span,
 .variant-record-copy p {
   color: var(--color-ink-muted);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 9px;
 }
 
@@ -1280,7 +1280,7 @@
 
 .variant-record-metrics dt {
   color: var(--color-ink-muted);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 8px;
   font-weight: 700;
   text-transform: uppercase;
@@ -1288,7 +1288,7 @@
 
 .variant-record-metrics dd {
   margin: 0;
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
@@ -1304,7 +1304,7 @@
 .management-disclosure summary {
   min-height: 36px;
   color: var(--color-action);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
@@ -1358,7 +1358,7 @@
   margin: 0;
   padding: 9px 12px;
   border-bottom: 1px solid var(--color-gray-300);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 9px;
 }
 
@@ -1384,7 +1384,7 @@
 
 .image-record > label > span {
   color: var(--color-ink-muted);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 9px;
 }
 
@@ -1417,7 +1417,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 9px;
   text-transform: uppercase;
 }
@@ -1439,7 +1439,7 @@
 
 .image-drop-zone p {
   max-width: none;
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
   line-height: 1.5;
 }
@@ -1467,7 +1467,7 @@
   max-width: 100%;
   overflow: hidden;
   color: var(--color-ink-muted);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 9px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1556,7 +1556,7 @@
   padding-inline: 10px;
   background: var(--color-black);
   color: var(--color-white);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
   font-weight: 700;
 }
@@ -1568,7 +1568,7 @@
 
 .store-preview-panel p {
   color: var(--color-ink-muted);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 11px;
   line-height: 1.6;
 }
@@ -1594,7 +1594,7 @@
 
 .store-preview-panel dt,
 .store-preview-panel dd {
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
   text-transform: uppercase;
 }
@@ -1841,7 +1841,7 @@
 
 .workspace-filter-band label span {
   color: var(--color-ink-muted);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
@@ -1866,7 +1866,7 @@
 .ledger-tab b,
 .product-status-tabs b {
   color: var(--color-action);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
   font-weight: 700;
 }

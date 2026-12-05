@@ -24,7 +24,7 @@
   bottom: 12px;
   padding: 7px 9px;
   background: var(--color-white);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
@@ -59,7 +59,7 @@
   padding: 4px 6px;
   background: var(--color-black);
   color: var(--color-white);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 9px;
 }
 .detail-media {
@@ -105,7 +105,7 @@
 .detail-facts dt,
 .detail-facts dd {
   overflow: hidden;
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
   text-overflow: ellipsis;
   text-transform: uppercase;
@@ -257,7 +257,7 @@
   align-items: center;
   margin-bottom: 18px;
   color: var(--color-action);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -287,7 +287,7 @@
   background: var(--color-black);
   color: var(--color-white);
   content: "01";
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 11px;
   font-weight: 700;
 }
@@ -313,7 +313,7 @@
 .detail-copy > .product-store {
   margin-top: 20px;
   margin-bottom: 10px;
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.07em;
@@ -339,7 +339,7 @@
 .detail-price {
   margin-top: 20px;
   margin-bottom: 18px;
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 18px;
   font-weight: 700;
 }
@@ -362,7 +362,7 @@
 
 .variant-row strong,
 .variant-row span {
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
 }
 
 .variant-row strong {
@@ -383,7 +383,7 @@
 }
 
 .purchase-box label span {
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
   text-transform: uppercase;
 }
@@ -399,7 +399,7 @@
   margin: 0 22px 22px;
   padding-top: 14px;
   border-top: 1px solid var(--color-gray-300);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
   text-transform: uppercase;
 }
@@ -466,7 +466,7 @@
 
 .review-score span {
   color: var(--color-white);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
   text-transform: uppercase;
 }
@@ -477,7 +477,7 @@
 
 .public-review-list article p,
 .public-review-list footer {
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 11px;
 }
 
@@ -537,7 +537,7 @@
   max-width: 38ch;
   margin: 0 0 18px;
   color: var(--color-ink-muted);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 12px;
   line-height: 1.55;
 }
@@ -554,7 +554,7 @@
   padding: 0 0 7px;
   border-bottom: 2px solid var(--color-action);
   color: var(--color-action);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
@@ -605,7 +605,7 @@
 
 .store-profile-feature-meta > span {
   color: var(--color-ink-muted);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -629,7 +629,7 @@
 
 .store-profile-feature-meta strong {
   color: var(--color-action);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 12px;
 }
 
@@ -658,7 +658,7 @@
 
 .store-profile dt,
 .store-profile dd {
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
   text-transform: uppercase;
 }
@@ -719,7 +719,7 @@
   background: var(--color-border);
 }
 .hero-kicker b {
-  font-family: var(--font-ui), monospace;
+  font-family: var(--font-data);
   font-size: 13px;
 }
 .hero-copy {
@@ -744,7 +744,7 @@
   left: 50%;
   bottom: 38px;
   margin: 0;
-  font-family: var(--font-ui), monospace;
+  font-family: var(--font-data);
   font-size: 12px;
   font-weight: 700;
   line-height: 1.45;
@@ -776,7 +776,7 @@
   gap: 32px;
   background: var(--color-black);
   color: var(--color-white);
-  font-family: var(--font-ui), monospace;
+  font-family: var(--font-data);
   font-size: 14px;
   font-weight: 700;
 }
@@ -820,7 +820,7 @@
   border-radius: var(--radius-none);
   background: var(--color-white);
   color: var(--color-ink);
-  font-family: var(--font-ui), monospace;
+  font-family: var(--font-data);
   font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
@@ -856,7 +856,7 @@
   justify-content: center;
   min-height: 44px;
   color: var(--color-ink);
-  font-family: var(--font-ui), monospace;
+  font-family: var(--font-data);
   font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
@@ -876,7 +876,7 @@
 .home-catalog .button {
   min-height: 44px;
   border-radius: var(--radius-none);
-  font-family: var(--font-ui), monospace;
+  font-family: var(--font-data);
   font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
@@ -921,7 +921,7 @@
   padding: 8px 10px;
   background: var(--color-black);
   color: var(--color-white);
-  font-family: var(--font-ui), monospace;
+  font-family: var(--font-data);
   font-size: 14px;
   font-weight: 700;
   line-height: 1;
@@ -946,13 +946,13 @@
 .editorial-card .product-store {
   margin: 6px 0 0;
   color: var(--color-ink);
-  font-family: var(--font-ui), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
 }
 .editorial-card .product-meta {
   margin-top: 5px;
   color: var(--color-ink);
-  font-family: var(--font-ui), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;

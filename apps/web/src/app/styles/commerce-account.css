@@ -35,7 +35,7 @@
 
 .section-index {
   color: var(--color-action);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
 }
 .cart-line {
@@ -381,12 +381,12 @@ details summary {
 .purchase-item p,
 .checkout-line span,
 .checkout-subtotal span {
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 11px;
 }
 
 .cart-line-actions {
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
 }
 
 .cart-line-actions input {
@@ -409,7 +409,7 @@ details summary {
 .order-summary dd,
 .order-summary dt,
 .order-summary p {
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
 }
 
 .checkout-steps {
@@ -426,7 +426,7 @@ details summary {
   gap: 10px;
   padding: 10px 14px;
   color: var(--color-ink-muted);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
@@ -458,7 +458,7 @@ details summary {
 
 .checkout-line {
   border-bottom: 1px solid var(--color-gray-300);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
 }
 
 .checkout-line.is-invalid {
@@ -474,7 +474,7 @@ details summary {
 }
 
 .checkout-subtotal {
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
 }
 
 .commerce-notice {
@@ -492,7 +492,7 @@ details summary {
 .ledger-count {
   margin: 0;
   color: var(--color-ink-muted);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 11px;
   text-transform: uppercase;
 }
@@ -511,7 +511,7 @@ details summary {
   padding: 0 14px;
   background: var(--color-canvas);
   color: var(--color-ink-muted);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -549,7 +549,7 @@ details summary {
 .purchase-ledger-header {
   color: var(--color-ink-muted);
   background: var(--color-surface);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -559,7 +559,7 @@ details summary {
 .purchase-ledger-row {
   min-height: 76px;
   background: var(--color-surface-raised);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 11px;
 }
 
@@ -591,7 +591,7 @@ details summary {
   align-items: center;
   margin-bottom: 12px;
   color: var(--color-action);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
@@ -627,7 +627,7 @@ details summary {
   position: relative;
   padding-left: 15px;
   color: var(--color-ink-muted);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
 }
 
@@ -661,7 +661,7 @@ details summary {
   border-bottom: var(--keyline);
   background: var(--color-black);
   color: var(--color-white);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -688,7 +688,7 @@ details summary {
 .notification-feed article > div {
   display: block;
   color: var(--color-ink-muted);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
   text-transform: uppercase;
 }
@@ -706,13 +706,13 @@ details summary {
 }
 
 .notification-feed p {
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 12px;
 }
 
 .notification-read-state {
   color: var(--color-success);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
   text-transform: uppercase;
 }
@@ -755,7 +755,7 @@ details summary {
   place-items: center;
   background: var(--color-black);
   color: var(--color-white);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
 }
 
@@ -833,7 +833,7 @@ details summary {
   overflow: hidden;
   background: var(--color-surface);
   color: var(--color-ink-muted);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 9px;
   text-align: center;
   text-transform: uppercase;
@@ -858,7 +858,7 @@ details summary {
   align-items: center;
   margin-top: 12px;
   color: var(--color-action);
-  font-family: var(--font-data), monospace;
+  font-family: var(--font-data);
   font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;

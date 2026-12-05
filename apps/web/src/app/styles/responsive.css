@@ -369,7 +369,7 @@
     overflow: hidden;
     border-top: var(--keyline);
     padding: 0;
-    font-family: var(--font-ui), monospace;
+    font-family: var(--font-data);
     font-size: var(--text-ui);
     font-weight: 700;
     letter-spacing: 0.04em;
@@ -445,7 +445,7 @@
     height: 56px;
     border-left: var(--keyline);
     padding: 0 20px;
-    font-family: var(--font-ui), monospace;
+    font-family: var(--font-data);
     font-size: var(--text-ui);
   }
 
@@ -493,7 +493,7 @@
     overflow: hidden;
     border-top: var(--keyline);
     padding: 0;
-    font-family: var(--font-ui), monospace;
+    font-family: var(--font-data);
     font-size: var(--text-ui);
     font-weight: 700;
     letter-spacing: 0.04em;
@@ -559,7 +559,7 @@
     height: 56px;
     border-left: var(--keyline);
     padding: 0;
-    font-family: var(--font-ui), monospace;
+    font-family: var(--font-data);
     font-size: var(--text-ui);
   }
   .session-nav .text-button,
@@ -1392,7 +1392,7 @@
     display: block;
     margin: -8px 0 16px;
     color: var(--color-ink-muted);
-    font-family: var(--font-data), monospace;
+    font-family: var(--font-data);
     font-size: 9px;
     letter-spacing: 0.05em;
     text-align: right;

@@ -15,7 +15,7 @@
   border: 1px solid transparent;
   border-radius: var(--radius-none);
   padding: 0 18px;
-  font-family: var(--font-ui), monospace;
+  font-family: var(--font-data);
   font-weight: 650;
   line-height: 1;
   white-space: nowrap;
