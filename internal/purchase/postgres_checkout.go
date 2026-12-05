@@ -68,7 +68,7 @@ func (r *PostgresRepository) Checkout(ctx context.Context, buyerID, idempotencyK
 			return Purchase{}, false, fmt.Errorf("scan checkout item: %w", err)
 		}
 		if !active || productStatus != "published" || storeStatus != "approved" ||
-			item.Currency != "IDR" || item.Quantity > item.AvailableStock {
+			item.Currency != domain.Currency || item.Quantity > item.AvailableStock {
 			rows.Close()
 			return Purchase{}, false, domain.ErrConflict
 		}
@@ -166,7 +166,7 @@ func (r *PostgresRepository) Checkout(ctx context.Context, buyerID, idempotencyK
 		return Purchase{}, false, fmt.Errorf("touch checked out cart: %w", err)
 	}
 	if err := insertOutbox(ctx, tx, purchaseID, "purchase.created", map[string]any{
-		"purchaseId": purchaseID, "reference": reference, "status": "pending_payment", "recipientIds": []string{buyerID},
+		"purchaseId": purchaseID, "reference": reference, "status": StatusPendingPayment, "recipientIds": []string{buyerID},
 	}, now); err != nil {
 		return Purchase{}, false, err
 	}

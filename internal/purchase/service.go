@@ -12,6 +12,19 @@ import (
 	"github.com/google/uuid"
 )
 
+// Purchase and seller-order states, as stored in the purchase_status and
+// seller_order_status enums.
+const (
+	StatusPendingPayment = "pending_payment"
+	StatusPaid           = "paid"
+	StatusPaymentFailed  = "payment_failed"
+	StatusExpired        = "expired"
+	StatusProcessing     = "processing"
+	StatusShipped        = "shipped"
+	StatusDelivered      = "delivered"
+	StatusCancelled      = "cancelled"
+)
+
 type Repository interface {
 	Cart(ctx context.Context, buyerID string) (Cart, error)
 	SetCartItem(ctx context.Context, buyerID, variantID string, quantity int, now time.Time) (Cart, error)
@@ -172,7 +185,7 @@ func (s *Service) ConfirmPayment(ctx context.Context, principal identity.Princip
 	if err != nil {
 		return Purchase{}, err
 	}
-	if current.Status != "pending_payment" || current.PaymentIntentID == "" {
+	if current.Status != StatusPendingPayment || current.PaymentIntentID == "" {
 		return Purchase{}, domain.ErrConflict
 	}
 	if s.provider == nil {
@@ -193,7 +206,7 @@ func (s *Service) HandleWebhook(ctx context.Context, payload []byte, signature s
 	decoderErr := json.Unmarshal(payload, &event)
 	event.Payload = append([]byte(nil), payload...)
 	if decoderErr != nil || event.ID == "" || event.Data.IntentID == "" || event.Data.Reference == "" ||
-		event.Data.AmountMinor < 0 || event.Data.Currency != "IDR" ||
+		event.Data.AmountMinor < 0 || event.Data.Currency != domain.Currency ||
 		event.Type != "payment.succeeded" && event.Type != "payment.failed" || event.CreatedAt.IsZero() {
 		return domain.ErrInvalid
 	}
@@ -218,10 +231,10 @@ func (s *Service) UpdateSellerOrder(ctx context.Context, principal identity.Prin
 	}
 	status = strings.ToLower(strings.TrimSpace(status))
 	reason = strings.TrimSpace(reason)
-	if _, err := uuid.Parse(orderID); err != nil || status != "processing" && status != "shipped" && status != "delivered" && status != "cancelled" || len(reason) > 500 {
+	if _, err := uuid.Parse(orderID); err != nil || status != StatusProcessing && status != StatusShipped && status != StatusDelivered && status != StatusCancelled || len(reason) > 500 {
 		return SellerOrder{}, domain.ErrInvalid
 	}
-	if status == "cancelled" && reason == "" {
+	if status == StatusCancelled && reason == "" {
 		return SellerOrder{}, domain.ErrInvalid
 	}
 	return s.repository.UpdateSellerOrder(ctx, principal.UserID, orderID, status, reason, s.now().UTC())

@@ -101,9 +101,9 @@ type pendingEnd struct {
 }
 
 var (
-	endPaymentSetupFailed = pendingEnd{status: "payment_failed", paymentStatus: "failed", resolution: "released", reason: "payment setup failed"}
-	endPaymentFailed      = pendingEnd{status: "payment_failed", paymentStatus: "failed", resolution: "released", reason: "payment failed"}
-	endReservationExpired = pendingEnd{status: "expired", paymentStatus: "expired", resolution: "expired", reason: "reservation expired"}
+	endPaymentSetupFailed = pendingEnd{status: StatusPaymentFailed, paymentStatus: "failed", resolution: "released", reason: "payment setup failed"}
+	endPaymentFailed      = pendingEnd{status: StatusPaymentFailed, paymentStatus: "failed", resolution: "released", reason: "payment failed"}
+	endReservationExpired = pendingEnd{status: StatusExpired, paymentStatus: "expired", resolution: "expired", reason: "reservation expired"}
 )
 
 // endPendingPurchase returns a pending purchase's reserved stock, marks the

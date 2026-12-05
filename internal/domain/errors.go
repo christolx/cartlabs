@@ -11,3 +11,6 @@ var (
 	ErrRateLimited  = errors.New("rate limited")
 	ErrUnavailable  = errors.New("unavailable")
 )
+
+// Currency is the only currency the marketplace prices and settles in.
+const Currency = "IDR"

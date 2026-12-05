@@ -38,7 +38,7 @@ func (r *PostgresRepository) FailPaymentSetup(ctx context.Context, purchaseID st
 	if err != nil {
 		return fmt.Errorf("lock failed purchase: %w", err)
 	}
-	if status != "pending_payment" {
+	if status != StatusPendingPayment {
 		return nil
 	}
 	if err := endPendingPurchase(ctx, tx, purchaseID, buyerID, reference, []string{buyerID}, endPaymentSetupFailed, now); err != nil {
@@ -74,7 +74,7 @@ func (r *PostgresRepository) HandlePaymentEvent(ctx context.Context, event Payme
 	if err != nil {
 		return Purchase{}, fmt.Errorf("record payment event: %w", err)
 	}
-	if tag.RowsAffected() == 0 || status != "pending_payment" {
+	if tag.RowsAffected() == 0 || status != StatusPendingPayment {
 		result, loadErr := loadPurchase(ctx, tx, purchaseID)
 		if loadErr != nil {
 			return Purchase{}, loadErr
@@ -99,7 +99,7 @@ func (r *PostgresRepository) HandlePaymentEvent(ctx context.Context, event Payme
 			return Purchase{}, fmt.Errorf("convert reservations: %w", err)
 		}
 		if err := insertOutbox(ctx, tx, purchaseID, "purchase.paid", map[string]any{
-			"purchaseId": purchaseID, "reference": reference, "status": "paid", "recipientIds": recipients,
+			"purchaseId": purchaseID, "reference": reference, "status": StatusPaid, "recipientIds": recipients,
 		}, now); err != nil {
 			return Purchase{}, err
 		}

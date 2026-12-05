@@ -11,6 +11,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/christolx/cartlabs/internal/domain"
 	"github.com/christolx/cartlabs/internal/purchase"
 	"github.com/google/uuid"
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
@@ -82,7 +83,7 @@ func (s *Server) auth(next http.HandlerFunc) http.HandlerFunc {
 func (s *Server) createIntent(w http.ResponseWriter, r *http.Request) {
 	var input purchase.PaymentIntentRequest
 	if err := decodeJSON(w, r, &input); err != nil || input.Reference == "" || input.AmountMinor < 0 ||
-		input.Currency != "IDR" || !strings.HasPrefix(input.WebhookURL, "http://") && !strings.HasPrefix(input.WebhookURL, "https://") {
+		input.Currency != domain.Currency || !strings.HasPrefix(input.WebhookURL, "http://") && !strings.HasPrefix(input.WebhookURL, "https://") {
 		writeProblem(w, http.StatusBadRequest, "request is invalid")
 		return
 	}
