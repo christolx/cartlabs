@@ -19,7 +19,9 @@ values + sealed Secrets from `homelab-gitops`. CI bumps chart SHA and
 
 ## Release flow
 
-1. `delivery.yml` `publish` builds and pushes every runtime image.
+1. On push to `master`, `delivery.yml` first runs the reusable `checks.yml`
+   and `vulns.yml` workflows; nothing publishes unless both pass. Docs-only
+   pushes skip delivery. `publish` then builds and pushes every runtime image.
 2. `promote` (master only) checks out `homelab-gitops` with the
    `GITOPS_DEPLOY_KEY` deploy key (write access to that repo only), bumps both
    SHAs, commits `chore(cartlabs): promote <sha>`, pushes.

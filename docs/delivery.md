@@ -59,12 +59,17 @@ Required verification before merge:
 ```bash
 make check
 make web-e2e
-make security
 make platform-check
+make integration-test   # after make compose-up migrate seed
 ```
 
-CI also runs Compose-backed API workflows, integration tests, runtime image
-builds/scans, and repository/manifest scanning.
+CI workflows:
+
+| Workflow | Runs on | What |
+| --- | --- | --- |
+| `checks.yml` | PRs; called by delivery | Lint, unit tests, build, codegen drift, Hurl API workflows, integration tests, Playwright, Dockerfile builds (api, web), Helm/Ansible checks, Trivy secret/misconfig scan. Docs-only PRs skip the heavy jobs. The `ok` job is the required status check on `master`. |
+| `vulns.yml` | Nightly, manual; called by delivery | `make security` (govulncheck, `pnpm audit` at critical) and HIGH/CRITICAL Trivy image scans for api and web. Kept off PRs so a new advisory doesn't block unrelated work. |
+| `delivery.yml` | Push to `master`, `v*` tags | `checks` + `vulns` -> publish images -> promote via GitOps. |
 
 See [local k3s setup](./k3s-setup.md) for installation and deployment commands.
 See [platform runbook](./platform.md) for proxy trust, rollback, and recovery
