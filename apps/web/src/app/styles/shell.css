@@ -14,12 +14,6 @@
   align-items: center;
   gap: 28px;
 }
-.wordmark {
-  font-size: 18px;
-  font-weight: 720;
-  letter-spacing: -0.04em;
-  white-space: nowrap;
-}
 .wordmark span {
   color: var(--color-action);
 }
@@ -35,9 +29,6 @@
 }
 .site-header nav a {
   transition: color 160ms ease;
-}
-.site-header nav a:hover {
-  color: var(--color-ink);
 }
 .session-nav {
   display: flex;
@@ -98,6 +89,7 @@
   gap: 0;
 }
 .wordmark {
+  white-space: nowrap;
   align-self: stretch;
   display: flex;
   align-items: center;
@@ -116,20 +108,17 @@
   transform: scaleX(1.28);
   transform-origin: left center;
 }
+.site-header nav a:hover {
+  color: var(--color-action);
+}
 .site-header nav {
   justify-content: flex-start;
-  gap: 38px;
   padding: 0 28px;
   color: var(--color-ink);
   font-family: var(--font-heading);
   font-size: 17px;
   letter-spacing: 0.035em;
   text-transform: uppercase;
-}
-.site-header nav a:hover {
-  color: var(--color-action);
-}
-.site-header nav {
   gap: 0;
 }
 .nav-global,

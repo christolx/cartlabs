@@ -30,14 +30,14 @@ func (r *PostgresRepository) UpdateSellerOrder(ctx context.Context, sellerID, or
 		return SellerOrder{}, fmt.Errorf("lock seller order: %w", err)
 	}
 	allowed := map[string]map[string]bool{
-		"paid":       {"processing": true, "cancelled": true},
-		"processing": {"shipped": true, "cancelled": true},
-		"shipped":    {"delivered": true},
+		StatusPaid:       {StatusProcessing: true, StatusCancelled: true},
+		StatusProcessing: {StatusShipped: true, StatusCancelled: true},
+		StatusShipped:    {StatusDelivered: true},
 	}
 	if !allowed[current][target] {
 		return SellerOrder{}, domain.ErrConflict
 	}
-	if target == "cancelled" {
+	if target == StatusCancelled {
 		if err := releaseOrderInventory(ctx, tx, orderID, purchaseID, sellerID, reason, now); err != nil {
 			return SellerOrder{}, err
 		}
@@ -53,7 +53,7 @@ func (r *PostgresRepository) UpdateSellerOrder(ctx context.Context, sellerID, or
 	if err != nil {
 		return SellerOrder{}, fmt.Errorf("update seller order: %w", err)
 	}
-	if target == "cancelled" {
+	if target == StatusCancelled {
 		var remaining int
 		if err := tx.QueryRow(ctx, `SELECT count(*) FROM seller_orders WHERE purchase_id=$1 AND status <> 'cancelled'`, purchaseID).Scan(&remaining); err != nil {
 			return SellerOrder{}, fmt.Errorf("count active seller orders: %w", err)
@@ -109,7 +109,7 @@ func (r *PostgresRepository) CancelPurchase(ctx context.Context, buyerID, purcha
 	if err != nil {
 		return Purchase{}, fmt.Errorf("lock purchase cancellation: %w", err)
 	}
-	if status != "pending_payment" && status != "paid" {
+	if status != StatusPendingPayment && status != StatusPaid {
 		return Purchase{}, domain.ErrConflict
 	}
 	rows, err := tx.Query(ctx, `SELECT id::text,status::text FROM seller_orders WHERE purchase_id=$1 ORDER BY id FOR UPDATE`, purchaseID)
@@ -124,7 +124,7 @@ func (r *PostgresRepository) CancelPurchase(ctx context.Context, buyerID, purcha
 			rows.Close()
 			return Purchase{}, fmt.Errorf("scan cancellation order: %w", err)
 		}
-		if order.status != "pending_payment" && order.status != "paid" {
+		if order.status != StatusPendingPayment && order.status != StatusPaid {
 			rows.Close()
 			return Purchase{}, domain.ErrConflict
 		}
@@ -144,7 +144,7 @@ func (r *PostgresRepository) CancelPurchase(ctx context.Context, buyerID, purcha
 		purchaseID, now, reason); err != nil {
 		return Purchase{}, fmt.Errorf("cancel purchase seller orders: %w", err)
 	}
-	if status == "pending_payment" {
+	if status == StatusPendingPayment {
 		paymentStatus = "cancelled"
 	}
 	if _, err := tx.Exec(ctx, `UPDATE purchases SET status='cancelled',payment_status=$2,updated_at=$3 WHERE id=$1`, purchaseID, paymentStatus, now); err != nil {
@@ -159,7 +159,7 @@ func (r *PostgresRepository) CancelPurchase(ctx context.Context, buyerID, purcha
 		return Purchase{}, err
 	}
 	if err := insertOutbox(ctx, tx, purchaseID, "purchase.cancelled", map[string]any{
-		"purchaseId": purchaseID, "reference": reference, "status": "cancelled", "recipientIds": recipients,
+		"purchaseId": purchaseID, "reference": reference, "status": StatusCancelled, "recipientIds": recipients,
 	}, now); err != nil {
 		return Purchase{}, err
 	}

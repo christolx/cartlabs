@@ -2,8 +2,22 @@ SHELL := /bin/sh
 
 COMPOSE ?= docker compose
 COMPOSE_FILE := deploy/compose/compose.yml
+COMPOSE_RUN = $(COMPOSE) -f $(COMPOSE_FILE)
 E2E_API_URL ?= http://localhost:8080/api/v1
 HURL ?= hurl
+
+# Prefix for recipes that need local settings: exports .env when present.
+LOAD_ENV := set -a; [ ! -f .env ] || . ./.env; set +a;
+
+CHART := deploy/helm
+KUBECONFORM := kubeconform -strict -summary -kubernetes-version 1.36.0 -ignore-missing-schemas
+# Value combinations every chart change must lint and render cleanly.
+HELM_VARIANTS := \
+	"--values $(CHART)/values-local.yaml" \
+	"--values $(CHART)/values-k3s.yaml" \
+	"--values $(CHART)/values-k3s.yaml --set syntheticTraffic.enabled=true" \
+	"--values $(CHART)/values-k3s.yaml --set-string hooks.mode=argocd --set syntheticTraffic.enabled=true" \
+	"--values $(CHART)/values-k3s.yaml --set web.enabled=false --set-string ingress.target=api"
 
 .DEFAULT_GOAL := help
 
@@ -25,10 +39,7 @@ DEMO_MODE ?= true
 export DEMO_MODE
 
 dev: ## Run web, API, worker, search, and mock payment locally
-	@set -a; \
-	if [ -f .env ]; then . ./.env || exit 1; fi; \
-	set +a; \
-	exec $(MAKE) -j5 web-dev api-dev worker-dev search-dev payment-dev
+	@$(LOAD_ENV) exec $(MAKE) -j5 web-dev api-dev worker-dev search-dev payment-dev
 
 web-dev: ## Run Next.js development server
 	pnpm web:dev
@@ -46,38 +57,38 @@ search-dev: ## Run search gRPC service
 	go run ./apps/search
 
 compose-up: ## Start local infrastructure dependencies
-	$(COMPOSE) -f $(COMPOSE_FILE) up -d
+	$(COMPOSE_RUN) up -d
 
 compose-full: ## Build and start complete containerized stack
-	$(COMPOSE) -f $(COMPOSE_FILE) --profile full up -d --build
+	$(COMPOSE_RUN) --profile full up -d --build
 
 compose-down: ## Stop complete stack, preserving volumes
-	$(COMPOSE) -f $(COMPOSE_FILE) --profile full down
+	$(COMPOSE_RUN) --profile full down
 
 compose-logs: ## Follow complete stack logs
-	$(COMPOSE) -f $(COMPOSE_FILE) --profile full logs -f
+	$(COMPOSE_RUN) --profile full logs -f
 
 migrate: ## Apply pending PostgreSQL migrations
-	@set -a; [ ! -f .env ] || . ./.env; set +a; go run ./apps/migrate && go run ./apps/search-migrate
+	@$(LOAD_ENV) go run ./apps/migrate && go run ./apps/search-migrate
 
 search-migrate: ## Create and migrate search-owned database
-	@set -a; [ ! -f .env ] || . ./.env; set +a; go run ./apps/search-migrate
+	@$(LOAD_ENV) go run ./apps/search-migrate
 
 search-reindex: ## Rebuild search documents from authoritative catalog
-	@set -a; [ ! -f .env ] || . ./.env; set +a; go run ./apps/search-reindex
+	@$(LOAD_ENV) go run ./apps/search-reindex
 
 seed: ## Apply deterministic demo seed
-	@set -a; [ ! -f .env ] || . ./.env; set +a; go run ./apps/seed && \
+	@$(LOAD_ENV) go run ./apps/seed && \
 		{ [ -z "$$SEARCH_GRPC_ADDR" ] || go run ./apps/search-reindex; }
 
 reset: ## Rebuild local/demo database from migrations and seed
-	@set -a; [ ! -f .env ] || . ./.env; set +a; go run ./apps/reset
+	@$(LOAD_ENV) go run ./apps/reset
 
 demo-reset: ## Run recoverable demo reset job through Compose
-	$(COMPOSE) -f $(COMPOSE_FILE) --profile full --profile ops run --rm reset
+	$(COMPOSE_RUN) --profile full --profile ops run --rm reset
 
 replay: ## Replay bounded SQL and RabbitMQ dead letters
-	$(COMPOSE) -f $(COMPOSE_FILE) --profile full --profile ops run --rm replay
+	$(COMPOSE_RUN) --profile full --profile ops run --rm replay
 
 generate: ## Generate Go and TypeScript code from OpenAPI and protobuf contracts
 	go tool oapi-codegen -config api/openapi/oapi-codegen.yaml api/openapi/openapi.yaml
@@ -141,25 +152,11 @@ k3s-reset-regression: ## Exercise guarded k3s reset behavior with fake cluster c
 	sh tests/deployment/k3s-reset-regression.sh
 
 helm-check: helm-regression k3s-reset-regression ## Lint and render the k3s Helm chart
-	helm lint deploy/helm --values deploy/helm/values-local.yaml
-	helm lint deploy/helm --values deploy/helm/values-k3s.yaml \
-		--set-string hooks.mode=argocd --set syntheticTraffic.enabled=true
-	helm lint deploy/helm --values deploy/helm/values-k3s.yaml
-	helm lint deploy/helm --values deploy/helm/values-k3s.yaml \
-		--set web.enabled=false --set-string ingress.target=api
-	helm template cartlabs deploy/helm --namespace cartlabs --values deploy/helm/values-local.yaml | \
-		kubeconform -strict -summary -kubernetes-version 1.36.0 -ignore-missing-schemas
-	helm template cartlabs deploy/helm --namespace cartlabs --values deploy/helm/values-k3s.yaml \
-		--set syntheticTraffic.enabled=true | \
-		kubeconform -strict -summary -kubernetes-version 1.36.0 -ignore-missing-schemas
-	helm template cartlabs deploy/helm --namespace cartlabs --values deploy/helm/values-k3s.yaml | \
-		kubeconform -strict -summary -kubernetes-version 1.36.0 -ignore-missing-schemas
-	helm template cartlabs deploy/helm --namespace cartlabs --values deploy/helm/values-k3s.yaml \
-		--set-string hooks.mode=argocd --set syntheticTraffic.enabled=true | \
-		kubeconform -strict -summary -kubernetes-version 1.36.0 -ignore-missing-schemas
-	helm template cartlabs deploy/helm --namespace cartlabs --values deploy/helm/values-k3s.yaml \
-		--set web.enabled=false --set-string ingress.target=api | \
-		kubeconform -strict -summary -kubernetes-version 1.36.0 -ignore-missing-schemas
+	@for variant in $(HELM_VARIANTS); do \
+		echo "==> helm $$variant"; \
+		helm lint $(CHART) $$variant && \
+		helm template cartlabs $(CHART) --namespace cartlabs $$variant | $(KUBECONFORM) || exit 1; \
+	done
 
 infra-check: ## Validate Debian home-server Ansible
 	cd infra/ansible && ansible-lint playbook.yml

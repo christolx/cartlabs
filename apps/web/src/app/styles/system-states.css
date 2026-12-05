@@ -37,9 +37,6 @@
   background: var(--color-surface);
   animation: pulse 1.4s ease-in-out infinite alternate;
 }
-.forbidden-state {
-  margin-block: clamp(48px, 8vw, 100px);
-}
 
 /* State contract: solid geometry preserves page rhythm. */
 .state-panel {

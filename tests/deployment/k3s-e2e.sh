@@ -1,6 +1,11 @@
 #!/bin/sh
 set -eu
 
+fail() {
+  echo "$1" >&2
+  exit 1
+}
+
 namespace=${K3S_NAMESPACE:-cartlabs-e2e}
 release=cartlabs
 chart=deploy/helm
@@ -25,15 +30,13 @@ esac
 
 for command_name in docker kubectl helm openssl; do
   command -v "$command_name" >/dev/null 2>&1 || {
-    echo "missing command: $command_name" >&2
-    exit 1
+    fail "missing command: $command_name"
   }
 done
 [ -x "$k3s_bin" ] || { echo "missing k3s binary: $k3s_bin" >&2; exit 1; }
 
 if kubectl get namespace "$namespace" >/dev/null 2>&1; then
-  echo "namespace already exists; refusing destructive reuse: $namespace" >&2
-  exit 1
+  fail "namespace already exists; refusing destructive reuse: $namespace"
 fi
 
 go_apps='api worker mock-payment migrate seed reset search search-migrate search-reindex synthetic-traffic'
@@ -62,8 +65,7 @@ if "$k3s_bin" ctr images list >/dev/null 2>&1; then
   "$k3s_bin" ctr images import "$image_archive"
 else
   command -v pkexec >/dev/null 2>&1 || {
-    echo 'k3s containerd needs root; install pkexec or run with permitted K3S_BIN' >&2
-    exit 1
+    fail 'k3s containerd needs root; install pkexec or run with permitted K3S_BIN'
   }
   pkexec "$k3s_bin" ctr images import "$image_archive"
 fi
@@ -115,12 +117,10 @@ helm upgrade "$release" "$chart" \
 kubectl --namespace "$namespace" wait \
   --for=condition=available deployment --all --timeout=5m
 [ "$(kubectl --namespace "$namespace" get deployment/cartlabs-web --ignore-not-found -o name)" = "" ] || {
-  echo 'backend upgrade retained web Deployment' >&2
-  exit 1
+  fail 'backend upgrade retained web Deployment'
 }
 [ "$(kubectl --namespace "$namespace" get service/cartlabs-web --ignore-not-found -o name)" = "" ] || {
-  echo 'backend upgrade retained web Service' >&2
-  exit 1
+  fail 'backend upgrade retained web Service'
 }
 helm test "$release" --namespace "$namespace" --logs --timeout 3m
 
@@ -156,8 +156,7 @@ kubectl --namespace "$namespace" run "$check_pod" \
       sleep 2
     done
     echo "Prometheus response: $prometheus" >&2
-    echo "Tempo response: $tempo" >&2
-    exit 1
+    fail "Tempo response: $tempo"
   '
 if ! kubectl --namespace "$namespace" wait --for=jsonpath='{.status.phase}'=Succeeded "pod/$check_pod" --timeout=2m; then
   kubectl --namespace "$namespace" logs "$check_pod" >&2 || true

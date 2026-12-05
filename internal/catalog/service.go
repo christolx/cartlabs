@@ -314,7 +314,7 @@ func validateVariant(input VariantInput) (VariantInput, error) {
 	if input.Attributes == nil {
 		input.Attributes = map[string]string{}
 	}
-	if len(input.SKU) < 2 || len(input.SKU) > 64 || len(input.Name) < 1 || len(input.Name) > 120 || input.Currency != "IDR" || input.PriceMinor < 0 || input.Stock < 0 {
+	if len(input.SKU) < 2 || len(input.SKU) > 64 || len(input.Name) < 1 || len(input.Name) > 120 || input.Currency != domain.Currency || input.PriceMinor < 0 || input.Stock < 0 {
 		return VariantInput{}, domain.ErrInvalid
 	}
 	for key, value := range input.Attributes {

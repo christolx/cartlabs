@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+
+	"github.com/christolx/cartlabs/internal/domain"
 )
 
 func (r *PostgresRepository) AdminOverview(ctx context.Context) (AdminOverview, error) {
@@ -19,7 +21,7 @@ func (r *PostgresRepository) AdminOverview(ctx context.Context) (AdminOverview, 
 	if err != nil {
 		return AdminOverview{}, fmt.Errorf("load admin overview: %w", err)
 	}
-	result.Currency = "IDR"
+	result.Currency = domain.Currency
 	return result, nil
 }
 
