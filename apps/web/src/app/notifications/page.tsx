@@ -8,7 +8,7 @@ import { useSession } from "@/components/session-provider";
 import { EmptyState, ErrorState, LoadingState } from "@/components/async-state";
 import { PageHeading } from "@/components/marketplace-ui";
 import { errorMessage } from "@/lib/api/browser";
-import { formatDate } from "@/lib/format";
+import { formatDate, humanize } from "@/lib/format";
 
 type Notification = components["schemas"]["Notification"];
 
@@ -65,7 +65,7 @@ function NotificationsContent() {
           {items.map((item) => (
             <article className={item.readAt ? "" : "is-unread"} key={item.id}>
               <div className="notification-meta">
-                <span>{item.kind.replaceAll("_", " ")}</span>
+                <span>{humanize(item.kind)}</span>
                 <time dateTime={item.createdAt}>
                   {formatDate(item.createdAt)}
                 </time>

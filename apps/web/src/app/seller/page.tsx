@@ -8,6 +8,7 @@ import { useSession } from "@/components/session-provider";
 import { ErrorState, LoadingState } from "@/components/async-state";
 import { Money, PageHeading, Status } from "@/components/marketplace-ui";
 import { BrowserAPIError, errorMessage } from "@/lib/api/browser";
+import { humanize } from "@/lib/format";
 
 type Store = components["schemas"]["Store"];
 type Product = components["schemas"]["ProductDetail"];
@@ -66,9 +67,7 @@ function SellerHomeContent() {
       label: "Store approved",
       complete: data.store?.status === "approved",
       href: "/seller/store",
-      note: data.store
-        ? data.store.status.replaceAll("_", " ")
-        : "Create store",
+      note: data.store ? humanize(data.store.status) : "Create store",
     },
     {
       label: "Product identity",

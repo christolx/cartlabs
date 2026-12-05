@@ -7,7 +7,7 @@ import { useSession } from "@/components/session-provider";
 import { EmptyState, ErrorState, LoadingState } from "@/components/async-state";
 import { PageHeading } from "@/components/marketplace-ui";
 import { errorMessage } from "@/lib/api/browser";
-import { formatDate } from "@/lib/format";
+import { formatDate, humanize } from "@/lib/format";
 
 type AuditEvent = components["schemas"]["AuditEvent"];
 
@@ -119,13 +119,13 @@ function AuditContent() {
           {filtered.map((item) => (
             <article key={item.id}>
               <div className="audit-marker">
-                <span>{item.resourceType.replaceAll("_", " ")}</span>
+                <span>{humanize(item.resourceType)}</span>
                 <time dateTime={item.createdAt}>
                   {formatDate(item.createdAt)}
                 </time>
               </div>
               <div>
-                <h2>{item.action.replaceAll("_", " ")}</h2>
+                <h2>{humanize(item.action)}</h2>
                 <p>
                   {item.actorName || "System"} ({item.actorRole}) acted on{" "}
                   {item.resourceType} {item.resourceId}.

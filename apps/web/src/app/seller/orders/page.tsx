@@ -7,7 +7,7 @@ import { useSession } from "@/components/session-provider";
 import { EmptyState, ErrorState, LoadingState } from "@/components/async-state";
 import { Money, PageHeading, Status } from "@/components/marketplace-ui";
 import { errorMessage } from "@/lib/api/browser";
-import { formatDate } from "@/lib/format";
+import { formatDate, humanize } from "@/lib/format";
 
 type Order = components["schemas"]["SellerOrder"];
 type NextStatus = "processing" | "shipped" | "delivered" | "cancelled";
@@ -105,7 +105,7 @@ function OrdersContent() {
           current?.map((order) => (order.id === next.id ? next : order)) ??
           null,
       );
-      setMessage(`Order moved to ${next.status.replaceAll("_", " ")}.`);
+      setMessage(`Order moved to ${humanize(next.status)}.`);
     } catch (cause) {
       setMessage(
         errorMessage(cause, "Order changed elsewhere. Server state refreshed."),

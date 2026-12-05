@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { formatMoney } from "@/lib/format";
+import { formatMoney, humanize } from "@/lib/format";
 
 export function PageHeading({
   title,
@@ -41,7 +41,7 @@ export function Status({ value }: { value: string }) {
   return (
     <span className="status-label" data-status={normalized}>
       <i aria-hidden="true" />
-      {normalized.replaceAll("_", " ")}
+      {humanize(normalized)}
     </span>
   );
 }

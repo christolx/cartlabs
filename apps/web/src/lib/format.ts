@@ -15,3 +15,8 @@ export function formatDate(
     ...(precision === "datetime" ? { timeStyle: "short" } : {}),
   }).format(new Date(value));
 }
+
+/** Turns API enum values such as `ready_to_ship` into `ready to ship`. */
+export function humanize(value: string) {
+  return value.replaceAll("_", " ");
+}

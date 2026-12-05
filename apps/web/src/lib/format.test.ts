@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, formatMoney } from "./format";
+import { formatDate, formatMoney, humanize } from "./format";
 
 describe("formatMoney", () => {
   it("formats whole currency amounts with the id-ID locale", () => {
@@ -21,5 +21,12 @@ describe("formatDate", () => {
 
   it("formats date only when requested", () => {
     expect(formatDate(value, "date")).toBe("31 Agu 2026");
+  });
+});
+
+describe("humanize", () => {
+  it("replaces every underscore with a space", () => {
+    expect(humanize("ready_to_ship")).toBe("ready to ship");
+    expect(humanize("paid")).toBe("paid");
   });
 });
