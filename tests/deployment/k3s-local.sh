@@ -3,6 +3,11 @@
 # Deploys happen through homelab-gitops; this script never installs or upgrades.
 set -eu
 
+fail() {
+  echo "$1" >&2
+  exit 1
+}
+
 action=${1:-}
 namespace=${K3S_NAMESPACE:-cartlabs}
 release=${K3S_RELEASE:-cartlabs}
@@ -22,8 +27,7 @@ acquire_mutation_lock() {
   lock_file=$state_dir/k3s-$namespace-$release.lock
   exec 9>"$lock_file"
   flock -n 9 || {
-    echo "another k3s mutation is running for $namespace/$release" >&2
-    exit 1
+    fail "another k3s mutation is running for $namespace/$release"
   }
 }
 
@@ -84,8 +88,7 @@ reset_cluster() {
       fi
     fi
     restore_replicas "$replicas_file" || {
-      echo "replica recovery failed; retained $replicas_file" >&2
-      exit 1
+      fail "replica recovery failed; retained $replicas_file"
     }
     rm -f "$replicas_file"
     resume_gitops || { echo "failed to resume Argo CD reconcile for $argocd_app" >&2; exit 1; }
@@ -102,14 +105,12 @@ reset_cluster() {
     -o name)
   set -- $cronjobs
   [ "$#" -eq 1 ] || {
-    echo "expected one reset CronJob for $namespace/$release; found $#" >&2
-    exit 1
+    fail "expected one reset CronJob for $namespace/$release; found $#"
   }
   reset_cronjob=$1
   reset_cronjob_name=${reset_cronjob#*/}
   [ "$(kubectl -n "$namespace" get "$reset_cronjob" -o jsonpath='{.spec.suspend}')" = true ] || {
-    echo "reset CronJob must be suspended: $reset_cronjob" >&2
-    exit 1
+    fail "reset CronJob must be suspended: $reset_cronjob"
   }
 
   replicas_tmp=$replicas_file.tmp.$$
@@ -123,13 +124,11 @@ reset_cluster() {
       api:1|worker:1|web:0|web:1|synthetic-traffic:0|synthetic-traffic:1) ;;
       api:0|worker:0)
         rm -f "$replicas_tmp"
-        echo "missing required $component Deployment for $namespace/$release" >&2
-        exit 1
+        fail "missing required $component Deployment for $namespace/$release"
         ;;
       *)
         rm -f "$replicas_tmp"
-        echo "expected at most one $component Deployment for $namespace/$release; found $#" >&2
-        exit 1
+        fail "expected at most one $component Deployment for $namespace/$release; found $#"
         ;;
     esac
     if [ "$#" -eq 1 ]; then
@@ -176,8 +175,7 @@ reset_cluster() {
   kubectl -n "$namespace" wait --for=delete pod -l "$pod_selector" --timeout=3m
   remaining=$(kubectl -n "$namespace" get pod -l "$pod_selector" --no-headers | wc -l | tr -d ' ')
   [ "$remaining" -eq 0 ] || {
-    echo "application pods still running after scale-down: $remaining" >&2
-    exit 1
+    fail "application pods still running after scale-down: $remaining"
   }
 
   reset_job=cartlabs-reset-$(date +%s)-$$
@@ -200,8 +198,7 @@ valid_name() {
 
 need_command() {
   command -v "$1" >/dev/null 2>&1 || {
-    echo "missing command: $1" >&2
-    exit 1
+    fail "missing command: $1"
   }
 }
 

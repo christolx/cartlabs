@@ -1,6 +1,11 @@
 #!/bin/sh
 set -eu
 
+fail() {
+  echo "$1" >&2
+  exit 1
+}
+
 work_dir=$(mktemp -d)
 trap 'rm -rf "$work_dir"' EXIT HUP INT TERM
 mkdir -p "$work_dir/bin" "$work_dir/state"
@@ -49,8 +54,7 @@ case "$args" in
     [ "${FAKE_FAIL_JOB:-0}" != 1 ]
     ;;
   *)
-    echo "unexpected kubectl call: $args" >&2
-    exit 1
+    fail "unexpected kubectl call: $args"
     ;;
 esac
 EOF
@@ -79,22 +83,19 @@ first_scale=$(grep -n '^scale ' "$work_dir/kubectl.log" | head -1 | cut -d: -f1)
 last_scale=$(grep -n '^scale ' "$work_dir/kubectl.log" | tail -1 | cut -d: -f1)
 if [ -z "$pause_line" ] || [ -z "$resume_line" ] || \
     [ "$pause_line" -gt "$first_scale" ] || [ "$resume_line" -lt "$last_scale" ]; then
-  echo 'reset must pause Argo CD reconcile around scale-down and restore' >&2
-  exit 1
+  fail 'reset must pause Argo CD reconcile around scale-down and restore'
 fi
 [ ! -e "$work_dir/kubectl.log.paused" ]
 
 : > "$work_dir/kubectl.log"
 run_reset env FAKE_NO_ARGOCD=1
 if grep -q 'skip-reconcile' "$work_dir/kubectl.log"; then
-  echo 'reset without Argo CD Application must not annotate' >&2
-  exit 1
+  fail 'reset without Argo CD Application must not annotate'
 fi
 
 : > "$work_dir/kubectl.log"
 if run_reset env FAKE_FAIL_JOB=1 >"$work_dir/job-failure.log" 2>&1; then
-  echo 'failed reset Job must fail command' >&2
-  exit 1
+  fail 'failed reset Job must fail command'
 fi
 grep -q '^logs job/cartlabs-reset-' "$work_dir/kubectl.log"
 grep -q '^scale deployment.apps/cartlabs-worker --replicas=1$' "$work_dir/kubectl.log"
@@ -110,22 +111,19 @@ run_reset
 grep -q '^wait --for=condition=Complete job/cartlabs-reset-stale --timeout=6m$' "$work_dir/kubectl.log"
 grep -q '^scale deployment.apps/cartlabs-api --replicas=2$' "$work_dir/kubectl.log"
 if grep -q '^create job ' "$work_dir/kubectl.log"; then
-  echo 'recovery must not start another reset' >&2
-  exit 1
+  fail 'recovery must not start another reset'
 fi
 [ ! -e "$work_dir/state/k3s-cartlabs-cartlabs-reset-replicas" ]
 [ ! -e "$work_dir/state/k3s-cartlabs-cartlabs-reset-replicas-job" ]
 
 if run_reset env FAKE_MISSING_CRONJOB=1 >"$work_dir/missing-cronjob.log" 2>&1; then
-  echo 'missing reset CronJob must fail command' >&2
-  exit 1
+  fail 'missing reset CronJob must fail command'
 fi
 
 exec 8>"$work_dir/state/k3s-cartlabs-cartlabs.lock"
 flock -n 8
 if run_reset >"$work_dir/lock-contention.log" 2>&1; then
-  echo 'concurrent reset must fail command' >&2
-  exit 1
+  fail 'concurrent reset must fail command'
 fi
 flock -u 8
 exec 8>&-
