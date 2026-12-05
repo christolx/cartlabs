@@ -134,6 +134,10 @@ func TestConcurrentCheckoutPreventsOversell(t *testing.T) {
 	if _, err := repository.SetCartItem(ctx, expiryBuyer, expiryVariant, 1, time.Now().UTC()); err != nil {
 		t.Fatal(err)
 	}
+	var stockBefore int
+	if err := pool.QueryRow(ctx, `SELECT stock FROM product_variants WHERE id=$1`, expiryVariant).Scan(&stockBefore); err != nil {
+		t.Fatal(err)
+	}
 	expiring, created, err := repository.Checkout(ctx, expiryBuyer, "expiry-checkout-key", time.Now().UTC(), time.Now().UTC().Add(-time.Minute))
 	if err != nil || !created {
 		t.Fatalf("expiring checkout=%#v created=%v err=%v", expiring, created, err)
@@ -149,8 +153,8 @@ func TestConcurrentCheckoutPreventsOversell(t *testing.T) {
 	if err := pool.QueryRow(ctx, `SELECT stock FROM product_variants WHERE id=$1`, expiryVariant).Scan(&stock); err != nil {
 		t.Fatal(err)
 	}
-	if stock != 18 {
-		t.Fatalf("released stock=%d", stock)
+	if stock != stockBefore {
+		t.Fatalf("released stock=%d want %d", stock, stockBefore)
 	}
 }
 
