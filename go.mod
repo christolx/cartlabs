@@ -1,6 +1,6 @@
 module github.com/christolx/cartlabs
 
-go 1.26.6
+go 1.26.11
 
 require (
 	github.com/felixge/httpsnoop v1.1.0
