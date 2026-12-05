@@ -1,9 +1,11 @@
 name: delivery
 
+# Only path to the cluster: checks -> publish images -> promote via GitOps.
 on:
   push:
-    branches: [main, master]
+    branches: [master]
     tags: ["v*"]
+    paths-ignore: ["docs/**", "**.md"]
   workflow_dispatch:
 
 permissions:
@@ -14,7 +16,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  checks:
+    uses: ./.github/workflows/checks.yml
+    secrets: inherit
+
   publish:
+    needs: checks
     runs-on: ubuntu-latest
     permissions:
       contents: read

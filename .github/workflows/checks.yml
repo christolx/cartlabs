@@ -1,16 +1,16 @@
 name: checks
 
+# PR gate, also reused by delivery before anything is published.
 on:
   pull_request:
-  push:
-    branches: [master, main]
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: checks-${{ github.ref }}
-  cancel-in-progress: true
+  group: checks-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   quality:
