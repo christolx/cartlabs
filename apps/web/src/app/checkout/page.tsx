@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { components } from "@/lib/api/schema";
 import { RequireRole } from "@/components/require-role";
@@ -8,6 +8,7 @@ import { useSession } from "@/components/session-provider";
 import { EmptyState, ErrorState, LoadingState } from "@/components/async-state";
 import { Money, PageHeading } from "@/components/marketplace-ui";
 import { errorMessage } from "@/lib/api/browser";
+import { useResource } from "@/lib/use-resource";
 
 type Cart = components["schemas"]["Cart"];
 type Purchase = components["schemas"]["Purchase"];
@@ -16,22 +17,14 @@ function CheckoutContent() {
   const { request } = useSession();
   const router = useRouter();
   const keyRef = useRef("");
-  const [cart, setCart] = useState<Cart | null>(null);
-  const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const load = useCallback(async () => {
-    setError("");
-    try {
-      setCart(await request<Cart>("/cart"));
-    } catch (cause) {
-      setError(errorMessage(cause, "Checkout unavailable."));
-    }
-  }, [request]);
-  useEffect(() => {
-    const timer = window.setTimeout(() => void load(), 0);
-    return () => window.clearTimeout(timer);
-  }, [load]);
+  const fetchCart = useCallback(() => request<Cart>("/cart"), [request]);
+  const {
+    data: cart,
+    error,
+    reload: load,
+  } = useResource(fetchCart, "Checkout unavailable.");
 
   async function submit() {
     if (busy) return;

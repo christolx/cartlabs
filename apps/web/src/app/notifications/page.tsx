@@ -1,35 +1,29 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
 import type { components } from "@/lib/api/schema";
 import { RequireRoles } from "@/components/require-role";
 import { useSession } from "@/components/session-provider";
 import { EmptyState, ErrorState, LoadingState } from "@/components/async-state";
 import { PageHeading } from "@/components/marketplace-ui";
-import { errorMessage } from "@/lib/api/browser";
+import { useResource } from "@/lib/use-resource";
 import { formatDate, humanize, plural } from "@/lib/format";
 
 type Notification = components["schemas"]["Notification"];
 
 function NotificationsContent() {
   const { request, user } = useSession();
-  const [items, setItems] = useState<Notification[] | null>(null);
-  const [error, setError] = useState("");
-  const load = useCallback(async () => {
-    setError("");
-    try {
-      setItems(
-        (await request<{ items: Notification[] }>("/notifications")).items,
-      );
-    } catch (cause) {
-      setError(errorMessage(cause, "Notifications unavailable."));
-    }
-  }, [request]);
-  useEffect(() => {
-    const timer = window.setTimeout(() => void load(), 0);
-    return () => window.clearTimeout(timer);
-  }, [load]);
+  const fetchItems = useCallback(
+    async () =>
+      (await request<{ items: Notification[] }>("/notifications")).items,
+    [request],
+  );
+  const {
+    data: items,
+    error,
+    reload: load,
+  } = useResource(fetchItems, "Notifications unavailable.");
   if (error)
     return (
       <ErrorState

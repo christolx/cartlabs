@@ -2,12 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { RequireRole } from "@/components/require-role";
 import { useSession } from "@/components/session-provider";
 import { EmptyState, ErrorState, LoadingState } from "@/components/async-state";
 import { Money, PageHeading, Status } from "@/components/marketplace-ui";
-import { errorMessage } from "@/lib/api/browser";
+import { useResource } from "@/lib/use-resource";
 import {
   fulfillmentLabel,
   itemCount,
@@ -22,22 +22,17 @@ import { formatDate, plural } from "@/lib/format";
 
 function PurchasesContent() {
   const { request } = useSession();
-  const [items, setItems] = useState<Purchase[] | null>(null);
   const [filter, setFilter] = useState<PurchaseFilter>("all");
   const [query, setQuery] = useState("");
-  const [error, setError] = useState("");
-  const load = useCallback(async () => {
-    setError("");
-    try {
-      setItems((await request<{ items: Purchase[] }>("/purchases")).items);
-    } catch (cause) {
-      setError(errorMessage(cause, "Purchase history unavailable."));
-    }
-  }, [request]);
-  useEffect(() => {
-    const timer = window.setTimeout(() => void load(), 0);
-    return () => window.clearTimeout(timer);
-  }, [load]);
+  const fetchItems = useCallback(
+    async () => (await request<{ items: Purchase[] }>("/purchases")).items,
+    [request],
+  );
+  const {
+    data: items,
+    error,
+    reload: load,
+  } = useResource(fetchItems, "Purchase history unavailable.");
   const filtered = useMemo(
     () =>
       (items ?? []).filter(
