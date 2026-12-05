@@ -6,9 +6,14 @@ compose_file="$repo_dir/deploy/compose/compose.yml"
 api_url=${E2E_API_URL:-http://localhost:8080/api/v1}
 tmp_dir=$(mktemp -d)
 
+compose() { docker compose -f "$compose_file" --profile full "$@" >/dev/null; }
+api() { curl --fail --silent --show-error "$@"; }
+# status_of <curl args...>: HTTP status only, never fails.
+status_of() { curl --silent --output "$tmp_dir/body" --write-out '%{http_code}' --max-time 15 "$@" || true; }
+
 restore() {
-  docker compose -f "$compose_file" --profile full start redis rabbitmq mock-payment >/dev/null 2>&1 || true
-  docker compose -f "$compose_file" --profile full up -d worker >/dev/null 2>&1 || true
+  compose start redis rabbitmq mock-payment 2>/dev/null || true
+  compose up -d worker 2>/dev/null || true
   rm -rf "$tmp_dir"
 }
 trap restore EXIT
@@ -28,53 +33,47 @@ wait_status() {
 cd "$repo_dir"
 make reset >/dev/null
 
-buyer_token=$(curl --fail --silent --show-error "$api_url/auth/demo-login" \
+buyer_token=$(api "$api_url/auth/demo-login" \
   -H 'Content-Type: application/json' -d '{"role":"buyer"}' | jq -r .accessToken)
 auth_header="Authorization: Bearer $buyer_token"
 
-curl --fail --silent --show-error -X PUT "$api_url/cart/items/01989f00-0000-7000-8000-000000000401" \
+api -X PUT "$api_url/cart/items/01989f00-0000-7000-8000-000000000401" \
   -H "$auth_header" -H 'Content-Type: application/json' -d '{"quantity":1}' >/dev/null
 
-docker compose -f "$compose_file" --profile full stop rabbitmq >/dev/null
+compose stop rabbitmq
 wait_status "$api_url/health/ready" 503
 wait_status "$api_url/health/live" 200
 
-purchase=$(curl --fail --silent --show-error -X POST "$api_url/checkout" \
+purchase=$(api -X POST "$api_url/checkout" \
   -H "$auth_header" -H "Idempotency-Key: outage-rabbit-$(date +%s)")
 purchase_id=$(jq -r .id <<<"$purchase")
-curl --fail --silent --show-error -X POST "$api_url/purchases/$purchase_id/pay" \
+api -X POST "$api_url/purchases/$purchase_id/pay" \
   -H "$auth_header" -H 'Content-Type: application/json' -d '{"outcome":"succeeded"}' >/dev/null
 
-docker compose -f "$compose_file" --profile full start rabbitmq >/dev/null
-docker compose -f "$compose_file" --profile full up -d worker >/dev/null
+compose start rabbitmq
+compose up -d worker
 wait_status "$api_url/health/ready" 200
-for _ in $(seq 1 30); do
-  if curl --fail --silent --show-error "$api_url/notifications" -H "$auth_header" | jq -e '.items | any(.kind == "purchase.paid")' >/dev/null; then
-    break
-  fi
-  sleep 1
-done
-curl --fail --silent --show-error "$api_url/notifications" -H "$auth_header" | jq -e '.items | any(.kind == "purchase.paid")' >/dev/null
+paid_notification() { api "$api_url/notifications" -H "$auth_header" | jq -e '.items | any(.kind == "purchase.paid")' >/dev/null; }
+for _ in $(seq 1 30); do paid_notification && break; sleep 1; done
+paid_notification
 
-docker compose -f "$compose_file" --profile full stop redis >/dev/null
+compose stop redis
 wait_status "$api_url/health/ready" 503
-curl --fail --silent --show-error "$api_url/cart" -H "$auth_header" >/dev/null
-login_status=$(curl --silent --output "$tmp_dir/login.json" --write-out '%{http_code}' --max-time 15 \
-  -X POST "$api_url/auth/demo-login" -H 'Content-Type: application/json' -d '{"role":"buyer"}' || true)
+api "$api_url/cart" -H "$auth_header" >/dev/null
+login_status=$(status_of -X POST "$api_url/auth/demo-login" -H 'Content-Type: application/json' -d '{"role":"buyer"}')
 [[ "$login_status" == 503 ]]
-docker compose -f "$compose_file" --profile full start redis >/dev/null
+compose start redis
 wait_status "$api_url/health/ready" 200
 
-curl --fail --silent --show-error -X PUT "$api_url/cart/items/01989f00-0000-7000-8000-000000000402" \
+api -X PUT "$api_url/cart/items/01989f00-0000-7000-8000-000000000402" \
   -H "$auth_header" -H 'Content-Type: application/json' -d '{"quantity":1}' >/dev/null
-stock_before=$(curl --fail --silent --show-error "$api_url/catalog/products/indigo-utility-tray" | jq '.variants[0].stock')
-docker compose -f "$compose_file" --profile full stop mock-payment >/dev/null
-checkout_status=$(curl --silent --output "$tmp_dir/checkout.json" --write-out '%{http_code}' --max-time 15 \
-  -X POST "$api_url/checkout" -H "$auth_header" -H "Idempotency-Key: outage-payment-$(date +%s)" || true)
+stock_before=$(api "$api_url/catalog/products/indigo-utility-tray" | jq '.variants[0].stock')
+compose stop mock-payment
+checkout_status=$(status_of -X POST "$api_url/checkout" -H "$auth_header" -H "Idempotency-Key: outage-payment-$(date +%s)")
 [[ "$checkout_status" == 503 ]]
-stock_after=$(curl --fail --silent --show-error "$api_url/catalog/products/indigo-utility-tray" | jq '.variants[0].stock')
+stock_after=$(api "$api_url/catalog/products/indigo-utility-tray" | jq '.variants[0].stock')
 [[ "$stock_before" == "$stock_after" ]]
-docker compose -f "$compose_file" --profile full start mock-payment >/dev/null
+compose start mock-payment
 wait_status http://localhost:8081/health/live 200
 
 echo "outage recovery checks passed"
