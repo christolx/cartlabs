@@ -21,12 +21,7 @@ spec:
       restartPolicy: Never
       {{- include "cartlabs.podSecurity" . | nindent 6 }}
       initContainers:
-        - name: wait-postgresql
-          image: {{ .Values.postgresql.image }}
-          command: ["sh", "-ec", "until pg_isready -d \"$DATABASE_URL\"; do sleep 2; done"]
-          envFrom:
-            - secretRef: { name: {{ .Values.global.existingSecret }} }
-          securityContext: {{- include "cartlabs.containerSecurityContext" . | nindent 12 }}
+        {{- include "cartlabs.waitForPostgres" (dict "root" . "urlVar" "DATABASE_URL") | nindent 8 }}
       containers:
         - name: migrate
           image: {{ include "cartlabs.image" (list . .Values.images.migrate) }}

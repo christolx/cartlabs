@@ -107,3 +107,13 @@ securityContext:
 imagePullSecrets: {{ toYaml . | nindent 2 }}
 {{- end }}
 {{- end -}}
+
+{{/* Init container that blocks until the PostgreSQL URL in env var .urlVar accepts connections. */}}
+{{- define "cartlabs.waitForPostgres" -}}
+- name: wait-postgresql
+  image: {{ .root.Values.postgresql.image }}
+  command: ["sh", "-ec", "until pg_isready -d \"${{ .urlVar }}\"; do sleep 2; done"]
+  envFrom:
+    - secretRef: { name: {{ .root.Values.global.existingSecret }} }
+  securityContext: {{- include "cartlabs.containerSecurityContext" . | nindent 4 }}
+{{- end -}}

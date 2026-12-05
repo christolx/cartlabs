@@ -31,12 +31,7 @@ spec:
     spec:
       {{- include "cartlabs.podSecurity" . | nindent 6 }}
       initContainers:
-        - name: wait-postgresql
-          image: {{ .Values.postgresql.image }}
-          command: ["sh", "-ec", "until pg_isready -d \"$DATABASE_URL\"; do sleep 2; done"]
-          envFrom:
-            - secretRef: { name: {{ $secret }} }
-          securityContext: {{- include "cartlabs.containerSecurityContext" . | nindent 12 }}
+        {{- include "cartlabs.waitForPostgres" (dict "root" . "urlVar" "DATABASE_URL") | nindent 8 }}
         - name: migrate
           image: {{ include "cartlabs.image" (list . .Values.images.migrate) }}
           imagePullPolicy: {{ .Values.global.imagePullPolicy }}
@@ -109,12 +104,7 @@ spec:
     spec:
       {{- include "cartlabs.podSecurity" . | nindent 6 }}
       initContainers:
-        - name: wait-postgresql
-          image: {{ .Values.postgresql.image }}
-          command: ["sh", "-ec", "until pg_isready -d \"$DATABASE_URL\"; do sleep 2; done"]
-          envFrom:
-            - secretRef: { name: {{ $secret }} }
-          securityContext: {{- include "cartlabs.containerSecurityContext" . | nindent 12 }}
+        {{- include "cartlabs.waitForPostgres" (dict "root" . "urlVar" "DATABASE_URL") | nindent 8 }}
         - name: migrate
           image: {{ include "cartlabs.image" (list . .Values.images.migrate) }}
           imagePullPolicy: {{ .Values.global.imagePullPolicy }}
