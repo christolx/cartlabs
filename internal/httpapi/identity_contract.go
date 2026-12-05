@@ -65,13 +65,5 @@ func toContractAdminUser(value identity.AdminUser) (contract.AdminUser, error) {
 }
 
 func toContractAdminUsers(values []identity.AdminUser) ([]contract.AdminUser, error) {
-	result := make([]contract.AdminUser, len(values))
-	for i := range values {
-		mapped, err := toContractAdminUser(values[i])
-		if err != nil {
-			return nil, err
-		}
-		result[i] = mapped
-	}
-	return result, nil
+	return mapSlice(values, toContractAdminUser)
 }

@@ -49,13 +49,5 @@ func toContractStoreProfile(value marketstore.Profile) (contract.StoreProfile, e
 }
 
 func toContractStores(values []marketstore.Store) ([]contract.Store, error) {
-	result := make([]contract.Store, len(values))
-	for i := range values {
-		mapped, err := toContractStore(values[i])
-		if err != nil {
-			return nil, err
-		}
-		result[i] = mapped
-	}
-	return result, nil
+	return mapSlice(values, toContractStore)
 }
