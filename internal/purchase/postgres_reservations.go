@@ -82,18 +82,7 @@ func (r *PostgresRepository) ExpireReservations(ctx context.Context, now time.Ti
 	}
 	rows.Close()
 	for _, item := range items {
-		if err := releaseReservationRows(ctx, tx, item.id, item.buyerID, "expired", "reservation expired", now); err != nil {
-			return 0, err
-		}
-		if _, err := tx.Exec(ctx, `UPDATE purchases SET status='expired',payment_status='expired',updated_at=$2 WHERE id=$1`, item.id, now); err != nil {
-			return 0, fmt.Errorf("expire purchase: %w", err)
-		}
-		if _, err := tx.Exec(ctx, `UPDATE seller_orders SET status='cancelled',updated_at=$2 WHERE purchase_id=$1`, item.id, now); err != nil {
-			return 0, fmt.Errorf("cancel expired seller orders: %w", err)
-		}
-		if err := insertOutbox(ctx, tx, item.id, "purchase.expired", map[string]any{
-			"purchaseId": item.id, "reference": item.reference, "status": "expired", "recipientIds": []string{item.buyerID},
-		}, now); err != nil {
+		if err := endPendingPurchase(ctx, tx, item.id, item.buyerID, item.reference, []string{item.buyerID}, endReservationExpired, now); err != nil {
 			return 0, err
 		}
 	}
@@ -101,4 +90,37 @@ func (r *PostgresRepository) ExpireReservations(ctx context.Context, now time.Ti
 		return 0, fmt.Errorf("commit reservation expiry: %w", err)
 	}
 	return len(items), nil
+}
+
+// pendingEnd is how a pending purchase ends without payment.
+type pendingEnd struct {
+	status        string // purchases.status; also names the outbox event
+	paymentStatus string
+	resolution    string // inventory_reservations.status for released rows
+	reason        string // inventory ledger reason
+}
+
+var (
+	endPaymentSetupFailed = pendingEnd{status: "payment_failed", paymentStatus: "failed", resolution: "released", reason: "payment setup failed"}
+	endPaymentFailed      = pendingEnd{status: "payment_failed", paymentStatus: "failed", resolution: "released", reason: "payment failed"}
+	endReservationExpired = pendingEnd{status: "expired", paymentStatus: "expired", resolution: "expired", reason: "reservation expired"}
+)
+
+// endPendingPurchase returns a pending purchase's reserved stock, marks the
+// purchase and its seller orders terminal, and queues purchase.<status> for
+// recipients.
+func endPendingPurchase(ctx context.Context, tx pgx.Tx, purchaseID, buyerID, reference string, recipients []string, end pendingEnd, now time.Time) error {
+	if err := releaseReservationRows(ctx, tx, purchaseID, buyerID, end.resolution, end.reason, now); err != nil {
+		return err
+	}
+	if _, err := tx.Exec(ctx, `UPDATE purchases SET status=$2::purchase_status,payment_status=$3::payment_status,updated_at=$4 WHERE id=$1`,
+		purchaseID, end.status, end.paymentStatus, now); err != nil {
+		return fmt.Errorf("mark purchase %s: %w", end.status, err)
+	}
+	if _, err := tx.Exec(ctx, `UPDATE seller_orders SET status='cancelled',updated_at=$2 WHERE purchase_id=$1`, purchaseID, now); err != nil {
+		return fmt.Errorf("cancel seller orders: %w", err)
+	}
+	return insertOutbox(ctx, tx, purchaseID, "purchase."+end.status, map[string]any{
+		"purchaseId": purchaseID, "reference": reference, "status": end.status, "recipientIds": recipients,
+	}, now)
 }

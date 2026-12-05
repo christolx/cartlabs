@@ -41,18 +41,7 @@ func (r *PostgresRepository) FailPaymentSetup(ctx context.Context, purchaseID st
 	if status != "pending_payment" {
 		return nil
 	}
-	if err := releaseReservationRows(ctx, tx, purchaseID, buyerID, "released", "payment setup failed", now); err != nil {
-		return err
-	}
-	if _, err := tx.Exec(ctx, `UPDATE purchases SET status='payment_failed',payment_status='failed',updated_at=$2 WHERE id=$1`, purchaseID, now); err != nil {
-		return fmt.Errorf("fail purchase payment setup: %w", err)
-	}
-	if _, err := tx.Exec(ctx, `UPDATE seller_orders SET status='cancelled',updated_at=$2 WHERE purchase_id=$1`, purchaseID, now); err != nil {
-		return fmt.Errorf("cancel seller orders: %w", err)
-	}
-	if err := insertOutbox(ctx, tx, purchaseID, "purchase.payment_failed", map[string]any{
-		"purchaseId": purchaseID, "reference": reference, "status": "payment_failed", "recipientIds": []string{buyerID},
-	}, now); err != nil {
+	if err := endPendingPurchase(ctx, tx, purchaseID, buyerID, reference, []string{buyerID}, endPaymentSetupFailed, now); err != nil {
 		return err
 	}
 	return tx.Commit(ctx)
@@ -115,18 +104,7 @@ func (r *PostgresRepository) HandlePaymentEvent(ctx context.Context, event Payme
 			return Purchase{}, err
 		}
 	} else {
-		if err := releaseReservationRows(ctx, tx, purchaseID, buyerID, "released", "payment failed", now); err != nil {
-			return Purchase{}, err
-		}
-		if _, err := tx.Exec(ctx, `UPDATE purchases SET status='payment_failed',payment_status='failed',updated_at=$2 WHERE id=$1`, purchaseID, now); err != nil {
-			return Purchase{}, fmt.Errorf("mark purchase payment failed: %w", err)
-		}
-		if _, err := tx.Exec(ctx, `UPDATE seller_orders SET status='cancelled',updated_at=$2 WHERE purchase_id=$1`, purchaseID, now); err != nil {
-			return Purchase{}, fmt.Errorf("cancel failed seller orders: %w", err)
-		}
-		if err := insertOutbox(ctx, tx, purchaseID, "purchase.payment_failed", map[string]any{
-			"purchaseId": purchaseID, "reference": reference, "status": "payment_failed", "recipientIds": recipients,
-		}, now); err != nil {
+		if err := endPendingPurchase(ctx, tx, purchaseID, buyerID, reference, recipients, endPaymentFailed, now); err != nil {
 			return Purchase{}, err
 		}
 	}
