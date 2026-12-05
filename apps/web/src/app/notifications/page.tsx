@@ -8,7 +8,7 @@ import { useSession } from "@/components/session-provider";
 import { EmptyState, ErrorState, LoadingState } from "@/components/async-state";
 import { PageHeading } from "@/components/marketplace-ui";
 import { errorMessage } from "@/lib/api/browser";
-import { formatDate, humanize } from "@/lib/format";
+import { formatDate, humanize, plural } from "@/lib/format";
 
 type Notification = components["schemas"]["Notification"];
 
@@ -48,7 +48,7 @@ function NotificationsContent() {
         index="01"
         meta={
           <span>
-            {items.length} event{items.length === 1 ? "" : "s"}
+            {items.length} {plural(items.length, "event")}
           </span>
         }
       />
@@ -60,7 +60,7 @@ function NotificationsContent() {
       ) : (
         <div className="notification-feed">
           <h2 className="notification-day">
-            Newest first / {items.length} event{items.length === 1 ? "" : "s"}
+            Newest first / {items.length} {plural(items.length, "event")}
           </h2>
           {items.map((item) => (
             <article className={item.readAt ? "" : "is-unread"} key={item.id}>

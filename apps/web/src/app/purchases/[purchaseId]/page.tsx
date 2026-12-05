@@ -10,7 +10,7 @@ import { useSession } from "@/components/session-provider";
 import { ErrorState, LoadingState } from "@/components/async-state";
 import { Money, PageHeading, Status } from "@/components/marketplace-ui";
 import { BrowserAPIError, errorMessage } from "@/lib/api/browser";
-import { formatDate } from "@/lib/format";
+import { formatDate, plural } from "@/lib/format";
 
 type Purchase = components["schemas"]["Purchase"];
 type Review = components["schemas"]["Review"];
@@ -132,8 +132,8 @@ function PurchaseContent() {
           <>
             <span>Payment intent {purchase.paymentIntentId}</span>
             <span>
-              {purchase.sellerOrders.length} seller order
-              {purchase.sellerOrders.length === 1 ? "" : "s"}
+              {purchase.sellerOrders.length} seller{" "}
+              {plural(purchase.sellerOrders.length, "order")}
             </span>
           </>
         }

@@ -6,7 +6,7 @@ import { AddToCart } from "@/components/add-to-cart";
 import { BackToCatalog } from "@/components/back-to-catalog";
 import { APIError, apiGet, type ProductDetail } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
-import { formatDate, formatMoney } from "@/lib/format";
+import { formatDate, formatMoney, plural } from "@/lib/format";
 
 type ReviewSummary = components["schemas"]["ReviewSummary"];
 
@@ -89,8 +89,8 @@ export default async function ProductPage({
               <div className="image-fallback">Image pending</div>
             )}
             <span className="media-count">
-              {product.images.length || 0} image
-              {product.images.length === 1 ? "" : "s"}
+              {product.images.length || 0}{" "}
+              {plural(product.images.length, "image")}
             </span>
           </div>
           {product.images.length > 1 ? (
@@ -202,7 +202,7 @@ export default async function ProductPage({
               {reviews.count ? reviews.average.toFixed(1) : "No score"}
             </strong>
             <span>
-              {reviews.count} {reviews.count === 1 ? "review" : "reviews"}
+              {reviews.count} {plural(reviews.count, "review")}
             </span>
           </div>
         </div>

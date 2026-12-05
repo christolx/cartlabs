@@ -18,7 +18,7 @@ import {
   type Purchase,
   type PurchaseFilter,
 } from "@/lib/purchase-filters";
-import { formatDate } from "@/lib/format";
+import { formatDate, plural } from "@/lib/format";
 
 function PurchasesContent() {
   const { request } = useSession();
@@ -105,8 +105,8 @@ function PurchasesContent() {
               ))}
             </div>
             <p className="ledger-count">
-              {filtered.length} of {items.length} purchase
-              {items.length === 1 ? "" : "s"}
+              {filtered.length} of {items.length}{" "}
+              {plural(items.length, "purchase")}
             </p>
           </div>
           <div className="workspace-filter-band purchase-filter-band">
@@ -157,8 +157,8 @@ function PurchasesContent() {
                   <div role="cell">
                     <strong>{purchase.reference}</strong>
                     <small>
-                      {purchase.sellerOrders.length} seller order
-                      {purchase.sellerOrders.length === 1 ? "" : "s"}
+                      {purchase.sellerOrders.length} seller{" "}
+                      {plural(purchase.sellerOrders.length, "order")}
                     </small>
                   </div>
                   <time role="cell" dateTime={purchase.createdAt}>
@@ -189,8 +189,8 @@ function PurchasesContent() {
                           "No item details"}
                       </strong>
                       <small>
-                        {itemCount(purchase)} item
-                        {itemCount(purchase) === 1 ? "" : "s"}
+                        {itemCount(purchase)}{" "}
+                        {plural(itemCount(purchase), "item")}
                         {purchaseItems(purchase).length > 1
                           ? ` / +${purchaseItems(purchase).length - 1} more`
                           : ""}

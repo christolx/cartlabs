@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, formatMoney, humanize } from "./format";
+import { formatDate, formatMoney, humanize, plural } from "./format";
 
 describe("formatMoney", () => {
   it("formats whole currency amounts with the id-ID locale", () => {
@@ -28,5 +28,18 @@ describe("humanize", () => {
   it("replaces every underscore with a space", () => {
     expect(humanize("ready_to_ship")).toBe("ready to ship");
     expect(humanize("paid")).toBe("paid");
+  });
+});
+
+describe("plural", () => {
+  it("uses the singular form only for exactly one", () => {
+    expect(plural(1, "item")).toBe("item");
+    expect(plural(0, "item")).toBe("items");
+    expect(plural(2, "item")).toBe("items");
+  });
+
+  it("accepts an explicit plural form", () => {
+    expect(plural(2, "category", "categories")).toBe("categories");
+    expect(plural(1, "category", "categories")).toBe("category");
   });
 });

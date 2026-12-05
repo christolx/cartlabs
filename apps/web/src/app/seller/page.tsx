@@ -8,7 +8,7 @@ import { useSession } from "@/components/session-provider";
 import { ErrorState, LoadingState } from "@/components/async-state";
 import { Money, PageHeading, Status } from "@/components/marketplace-ui";
 import { BrowserAPIError, errorMessage } from "@/lib/api/browser";
-import { humanize } from "@/lib/format";
+import { humanize, plural } from "@/lib/format";
 
 type Store = components["schemas"]["Store"];
 type Product = components["schemas"]["ProductDetail"];
@@ -73,7 +73,7 @@ function SellerHomeContent() {
       label: "Product identity",
       complete: data.products.length > 0,
       href: "/seller/products",
-      note: `${data.products.length} product${data.products.length === 1 ? "" : "s"}`,
+      note: `${data.products.length} ${plural(data.products.length, "product")}`,
     },
     {
       label: "Variant and stock",
@@ -105,8 +105,8 @@ function SellerHomeContent() {
         index="01"
         meta={
           <span>
-            {actionable.length} order{actionable.length === 1 ? "" : "s"}{" "}
-            needing action
+            {actionable.length} {plural(actionable.length, "order")} needing
+            action
           </span>
         }
       />

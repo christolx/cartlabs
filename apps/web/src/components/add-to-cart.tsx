@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import type { components } from "@/lib/api/schema";
 import { errorMessage } from "@/lib/api/browser";
 import { useSession } from "@/components/session-provider";
-import { formatMoney } from "@/lib/format";
+import { formatMoney, plural } from "@/lib/format";
 
 type Product = components["schemas"]["ProductDetail"];
 type Cart = components["schemas"]["Cart"];
@@ -56,7 +56,7 @@ export function AddToCart({ product }: { product: Product }) {
         }),
       );
       setAdded(true);
-      setMessage(`${quantity} item${quantity === 1 ? "" : "s"} added to cart.`);
+      setMessage(`${quantity} ${plural(quantity, "item")} added to cart.`);
     } catch (error) {
       setMessage(errorMessage(error, "Cart update failed."));
     } finally {

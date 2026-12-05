@@ -10,7 +10,7 @@ import { ErrorState, LoadingState } from "@/components/async-state";
 import { Money, Status } from "@/components/marketplace-ui";
 import { ProductImageManager } from "@/components/product-image-manager";
 import { errorMessage } from "@/lib/api/browser";
-import { formatDate } from "@/lib/format";
+import { formatDate, plural } from "@/lib/format";
 
 type Product = components["schemas"]["ProductDetail"];
 type Category = components["schemas"]["Category"];
@@ -210,7 +210,7 @@ function ProductManagementContent() {
       href: "#variants",
       label: "In-stock variant",
       detail: hasStock
-        ? `${product.variants.length} variant${product.variants.length === 1 ? "" : "s"} ready`
+        ? `${product.variants.length} ${plural(product.variants.length, "variant")} ready`
         : "Add active stock before publishing",
       complete: hasStock,
     },

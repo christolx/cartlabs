@@ -9,6 +9,7 @@ import { useSession } from "@/components/session-provider";
 import { EmptyState, ErrorState, LoadingState } from "@/components/async-state";
 import { Money, PageHeading } from "@/components/marketplace-ui";
 import { errorMessage } from "@/lib/api/browser";
+import { plural } from "@/lib/format";
 
 type Cart = components["schemas"]["Cart"];
 
@@ -80,10 +81,10 @@ function CartContent() {
         meta={
           <>
             <span>
-              {cart.totalQuantity} item{cart.totalQuantity === 1 ? "" : "s"}
+              {cart.totalQuantity} {plural(cart.totalQuantity, "item")}
             </span>
             <span>
-              {cart.stores.length} seller{cart.stores.length === 1 ? "" : "s"}
+              {cart.stores.length} {plural(cart.stores.length, "seller")}
             </span>
           </>
         }

@@ -20,3 +20,12 @@ export function formatDate(
 export function humanize(value: string) {
   return value.replaceAll("_", " ");
 }
+
+/** Picks the singular or plural form of a word for a count. */
+export function plural(
+  count: number,
+  singular: string,
+  pluralForm = `${singular}s`,
+) {
+  return count === 1 ? singular : pluralForm;
+}
