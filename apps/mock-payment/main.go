@@ -9,6 +9,8 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/christolx/cartlabs/internal/config"
+
 	"github.com/christolx/cartlabs/internal/mockpayment"
 	"github.com/christolx/cartlabs/internal/observability"
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
@@ -37,11 +39,11 @@ func main() {
 
 	apiKey := os.Getenv("MOCK_PAYMENT_API_KEY")
 	if apiKey == "" {
-		apiKey = "cartlabs-local-payment-api-key"
+		apiKey = config.LocalMockPaymentAPIKey
 	}
 	webhookSecret := os.Getenv("PAYMENT_WEBHOOK_SECRET")
 	if webhookSecret == "" {
-		webhookSecret = "cartlabs-local-webhook-secret-change-me"
+		webhookSecret = config.LocalPaymentWebhookSecret
 	}
 	application, err := mockpayment.New(mockpayment.Config{APIKey: apiKey, WebhookSecret: []byte(webhookSecret)})
 	if err != nil {
