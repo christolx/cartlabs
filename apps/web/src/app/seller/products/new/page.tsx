@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { components } from "@/lib/api/schema";
 import { RequireRole } from "@/components/require-role";
@@ -8,6 +8,7 @@ import { useSession } from "@/components/session-provider";
 import { ErrorState, LoadingState } from "@/components/async-state";
 import { PageHeading } from "@/components/marketplace-ui";
 import { errorMessage } from "@/lib/api/browser";
+import { useResource } from "@/lib/use-resource";
 
 type Category = components["schemas"]["Category"];
 type Product = components["schemas"]["ProductDetail"];
@@ -15,24 +16,17 @@ type Product = components["schemas"]["ProductDetail"];
 function NewProductContent() {
   const { request } = useSession();
   const router = useRouter();
-  const [categories, setCategories] = useState<Category[] | null>(null);
-  const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
-  const load = useCallback(async () => {
-    setError("");
-    try {
-      setCategories(
-        (await request<{ items: Category[] }>("/categories")).items,
-      );
-    } catch (cause) {
-      setError(errorMessage(cause, "Categories unavailable."));
-    }
-  }, [request]);
-  useEffect(() => {
-    const timer = window.setTimeout(() => void load(), 0);
-    return () => window.clearTimeout(timer);
-  }, [load]);
+  const fetchCategories = useCallback(
+    async () => (await request<{ items: Category[] }>("/categories")).items,
+    [request],
+  );
+  const {
+    data: categories,
+    error,
+    reload: load,
+  } = useResource(fetchCategories, "Categories unavailable.");
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
