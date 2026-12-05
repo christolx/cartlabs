@@ -4,34 +4,13 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useSession } from "@/components/session-provider";
+import { roleNavLinks } from "@/lib/navigation";
 
 const publicLinks = [
   ["Home", "/"],
   ["About", "/about"],
   ["Docs", "/docs"],
 ] as const;
-
-const roleLinks = {
-  buyer: [
-    ["Cart", "/cart"],
-    ["Purchases", "/purchases"],
-    ["Notifications", "/notifications"],
-  ],
-  seller: [
-    ["Dashboard", "/seller"],
-    ["Store", "/seller/store"],
-    ["Products", "/seller/products"],
-    ["Orders", "/seller/orders"],
-    ["Notifications", "/notifications"],
-  ],
-  admin: [
-    ["Overview", "/admin"],
-    ["Stores", "/admin/stores"],
-    ["Products", "/admin/products"],
-    ["Users", "/admin/users"],
-    ["Audit", "/admin/audit"],
-  ],
-} as const;
 
 export function SiteHeader() {
   const { status, user, logout, request } = useSession();
@@ -109,7 +88,7 @@ export function SiteHeader() {
               aria-label={`${user.role} workspace`}
             >
               <span className="nav-role-label">{user.role}</span>
-              {roleLinks[user.role].map((link, index) =>
+              {roleNavLinks[user.role].map((link, index) =>
                 renderNavLink(link, index > 0),
               )}
             </div>
