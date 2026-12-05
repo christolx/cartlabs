@@ -29,8 +29,9 @@ spec:
             {{- include "cartlabs.waitForPostgres" (dict "root" . "urlVar" "DATABASE_URL") | nindent 12 }}
           containers:
             - name: reset
-              image: {{ include "cartlabs.image" (list . .Values.images.reset) }}
+              image: {{ include "cartlabs.image" (list . .Values.images.api) }}
               imagePullPolicy: {{ .Values.global.imagePullPolicy }}
+              command: ["/usr/local/bin/reset"]
               env:
                 - { name: APP_ENV, value: demo }
                 - { name: SEARCH_GRPC_ADDR, value: {{ printf "%s-search:9092" (include "cartlabs.fullname" .) | quote }} }

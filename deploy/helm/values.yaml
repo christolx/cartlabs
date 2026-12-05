@@ -9,17 +9,15 @@ global:
   secretRevision: local
   storageClass: ""
 
+# One image per deployed service. One-shot tools ship inside the image of the
+# service that owns their data: migrate/seed/reset in api, replay in worker,
+# search-migrate/search-reindex in search.
 images:
   api: cartlabs-api
   worker: cartlabs-worker
   web: cartlabs-web
   mockPayment: cartlabs-mock-payment
-  migrate: cartlabs-migrate
-  seed: cartlabs-seed
-  reset: cartlabs-reset
   search: cartlabs-search
-  searchMigrate: cartlabs-search-migrate
-  searchReindex: cartlabs-search-reindex
   syntheticTraffic: cartlabs-synthetic-traffic
 
 replicas:

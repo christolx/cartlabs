@@ -33,8 +33,9 @@ spec:
       initContainers:
         {{- include "cartlabs.waitForPostgres" (dict "root" . "urlVar" "DATABASE_URL") | nindent 8 }}
         - name: migrate
-          image: {{ include "cartlabs.image" (list . .Values.images.migrate) }}
+          image: {{ include "cartlabs.image" (list . .Values.images.api) }}
           imagePullPolicy: {{ .Values.global.imagePullPolicy }}
+          command: ["/usr/local/bin/migrate"]
           env:
             - { name: APP_ENV, value: {{ .Values.global.environment | quote }} }
           envFrom:
@@ -106,8 +107,9 @@ spec:
       initContainers:
         {{- include "cartlabs.waitForPostgres" (dict "root" . "urlVar" "DATABASE_URL") | nindent 8 }}
         - name: migrate
-          image: {{ include "cartlabs.image" (list . .Values.images.migrate) }}
+          image: {{ include "cartlabs.image" (list . .Values.images.api) }}
           imagePullPolicy: {{ .Values.global.imagePullPolicy }}
+          command: ["/usr/local/bin/migrate"]
           env:
             - { name: APP_ENV, value: {{ .Values.global.environment | quote }} }
           envFrom:
@@ -177,8 +179,9 @@ spec:
       {{- include "cartlabs.podSecurity" . | nindent 6 }}
       initContainers:
         - name: search-migrate
-          image: {{ include "cartlabs.image" (list . .Values.images.searchMigrate) }}
+          image: {{ include "cartlabs.image" (list . .Values.images.search) }}
           imagePullPolicy: {{ .Values.global.imagePullPolicy }}
+          command: ["/usr/local/bin/search-migrate"]
           env:
             - { name: APP_ENV, value: {{ .Values.global.environment | quote }} }
           envFrom:

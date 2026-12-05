@@ -19,6 +19,13 @@ and publishes immutable full-SHA GHCR tags with SBOM/provenance. On `master`,
 the node pulls and syncs. CI has no cluster credentials. See
 [GitOps delivery](./gitops.md).
 
+There is one image per deployed service: `api`, `worker`, `search`,
+`mock-payment`, `synthetic-traffic` and `web`. One-shot tools ship inside the
+image of the service that owns their data and run by overriding the command:
+`migrate`, `seed` and `reset` in `api`, `replay` in `worker`, and
+`search-migrate` and `search-reindex` in `search`, which stays its own image as
+an extracted microservice.
+
 Secrets live sealed in `homelab-gitops`; plain values never enter Git or CI.
 Rotate: re-seal, bump `global.secretRevision` to roll affected Pods, commit.
 

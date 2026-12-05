@@ -39,12 +39,17 @@ if kubectl get namespace "$namespace" >/dev/null 2>&1; then
   fail "namespace already exists; refusing destructive reuse: $namespace"
 fi
 
-go_apps='api worker mock-payment migrate seed reset search search-migrate search-reindex synthetic-traffic'
+# service[:tool,...] - one-shot tools ship in the image of the service owning their data.
+go_images='api:migrate,seed,reset worker:replay search:search-migrate,search-reindex mock-payment synthetic-traffic'
 images=''
-for app in $go_apps; do
+for spec in $go_images; do
+  app=${spec%%:*}
+  extras=''
+  case $spec in *:*) extras=$(printf '%s' "${spec#*:}" | tr ',' ' ') ;; esac
   image_name="cartlabs-$app:local"
   if [ "$build_images" -eq 1 ]; then
-    docker build --file deploy/docker/go.Dockerfile --build-arg "APP=$app" --tag "$image_name" .
+    docker build --file deploy/docker/go.Dockerfile --build-arg "APP=$app" \
+      --build-arg "EXTRA_APPS=$extras" --tag "$image_name" .
   else
     docker image inspect "$image_name" >/dev/null
   fi

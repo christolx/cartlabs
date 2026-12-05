@@ -24,8 +24,9 @@ spec:
         {{- include "cartlabs.waitForPostgres" (dict "root" . "urlVar" "DATABASE_URL") | nindent 8 }}
       containers:
         - name: migrate
-          image: {{ include "cartlabs.image" (list . .Values.images.migrate) }}
+          image: {{ include "cartlabs.image" (list . .Values.images.api) }}
           imagePullPolicy: {{ .Values.global.imagePullPolicy }}
+          command: ["/usr/local/bin/migrate"]
           env:
             - { name: APP_ENV, value: {{ .Values.global.environment | quote }} }
           envFrom:
