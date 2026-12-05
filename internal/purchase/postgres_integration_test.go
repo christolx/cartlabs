@@ -28,6 +28,9 @@ func TestConcurrentCheckoutPreventsOversell(t *testing.T) {
 	repository := NewPostgresRepository(pool)
 	variantID := "01989f00-0000-7000-8000-000000000402"
 	buyers := []string{"01989f00-0000-7000-8000-000000000001", "01989f00-0000-7000-8000-000000000005"}
+	if _, err := pool.Exec(ctx, `DELETE FROM cart_items WHERE cart_id IN (SELECT id FROM carts WHERE buyer_id=ANY($1::uuid[]))`, buyers); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := pool.Exec(ctx, `UPDATE product_variants SET stock=1 WHERE id=$1`, variantID); err != nil {
 		t.Fatal(err)
 	}
@@ -35,6 +38,11 @@ func TestConcurrentCheckoutPreventsOversell(t *testing.T) {
 		if _, err := repository.SetCartItem(ctx, buyerID, variantID, 1, time.Now().UTC()); err != nil {
 			t.Fatal(err)
 		}
+	}
+	// Seed data already contains purchases; assert on the delta.
+	var purchasesBefore int
+	if err := pool.QueryRow(ctx, `SELECT count(*) FROM purchases`).Scan(&purchasesBefore); err != nil {
+		t.Fatal(err)
 	}
 
 	type result struct {
@@ -87,7 +95,7 @@ func TestConcurrentCheckoutPreventsOversell(t *testing.T) {
 	if err := pool.QueryRow(ctx, `SELECT count(*) FROM purchases`).Scan(&purchaseCount); err != nil {
 		t.Fatal(err)
 	}
-	if stock != 0 || activeReservations != 1 || purchaseCount != 1 {
+	if stock != 0 || activeReservations != 1 || purchaseCount != purchasesBefore+1 {
 		t.Fatalf("stock=%d activeReservations=%d purchases=%d", stock, activeReservations, purchaseCount)
 	}
 	replayed, created, err := repository.Checkout(ctx, winner.buyerID, winner.key, time.Now().UTC(), time.Now().UTC().Add(15*time.Minute))
@@ -228,6 +236,11 @@ func TestFulfillmentCancellationAndVerifiedReviews(t *testing.T) {
 		t.Fatalf("delivered stock=%d cancelled stock=%d", firstStock, secondStock)
 	}
 
+	// Seed data already contains reviews for this product; assert on the delta.
+	summaryBefore, err := repository.ReviewsByProductSlug(ctx, "handwoven-market-basket")
+	if err != nil {
+		t.Fatal(err)
+	}
 	reviewInput := ReviewInput{PurchaseItemID: firstOrder.Items[0].ID, Rating: 5, Title: "Delivered safely", Body: "Verified purchase review."}
 	review, err := repository.CreateReview(ctx, buyerID, reviewInput, now)
 	if err != nil || review.Rating != 5 {
@@ -252,7 +265,7 @@ func TestFulfillmentCancellationAndVerifiedReviews(t *testing.T) {
 		t.Fatalf("cancelled order review error=%v", err)
 	}
 	summary, err := repository.ReviewsByProductSlug(ctx, "handwoven-market-basket")
-	if err != nil || summary.Count != 1 || summary.Average != 5 {
+	if err != nil || summary.Count != summaryBefore.Count+1 || !containsReview(summary.Items, review.ID) {
 		t.Fatalf("review summary=%#v err=%v", summary, err)
 	}
 
@@ -281,4 +294,13 @@ func TestFulfillmentCancellationAndVerifiedReviews(t *testing.T) {
 	if err != nil || len(audit) < 6 {
 		t.Fatalf("audit count=%d err=%v", len(audit), err)
 	}
+}
+
+func containsReview(reviews []Review, id string) bool {
+	for _, review := range reviews {
+		if review.ID == id {
+			return true
+		}
+	}
+	return false
 }
