@@ -10,6 +10,7 @@ import { Money, PageHeading, Status } from "@/components/marketplace-ui";
 import { BrowserAPIError } from "@/lib/api/browser";
 import { useResource } from "@/lib/use-resource";
 import { humanize, plural } from "@/lib/format";
+import { needsSellerAction } from "@/lib/orders";
 import { countByStatus, hasSellableVariant } from "@/lib/products";
 
 type Store = components["schemas"]["Store"];
@@ -45,9 +46,7 @@ function SellerHomeContent() {
     );
   if (!data) return <LoadingState label="Loading seller workspace" />;
   const lifecycle = countByStatus(data.products);
-  const actionable = data.orders.filter((order) =>
-    ["paid", "processing", "shipped"].includes(order.status),
-  );
+  const actionable = data.orders.filter(needsSellerAction);
   const readiness = [
     {
       label: "Store approved",

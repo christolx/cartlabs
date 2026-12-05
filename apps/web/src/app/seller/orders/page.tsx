@@ -9,6 +9,7 @@ import { Money, PageHeading, Status } from "@/components/marketplace-ui";
 import { errorMessage } from "@/lib/api/browser";
 import { useResource } from "@/lib/use-resource";
 import { formatDate, humanize } from "@/lib/format";
+import { needsSellerAction } from "@/lib/orders";
 
 type Order = components["schemas"]["SellerOrder"];
 type NextStatus = "processing" | "shipped" | "delivered" | "cancelled";
@@ -39,8 +40,7 @@ const nextStatus: Partial<Record<Order["status"], NextStatus>> = {
 
 function matchesOrderQueue(order: Order, queue: OrderQueue) {
   if (queue === "all") return true;
-  if (queue === "action")
-    return ["paid", "processing", "shipped"].includes(order.status);
+  if (queue === "action") return needsSellerAction(order);
   return order.status === queue;
 }
 
