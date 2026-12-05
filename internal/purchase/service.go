@@ -272,7 +272,3 @@ func (s *Service) AuditEvents(ctx context.Context, principal identity.Principal)
 	}
 	return s.repository.AuditEvents(ctx)
 }
-
-func IsTerminal(status string) bool {
-	return status == "payment_failed" || status == "expired" || status == "cancelled"
-}

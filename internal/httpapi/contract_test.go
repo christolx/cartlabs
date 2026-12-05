@@ -24,7 +24,7 @@ const (
 func validateContractComponent(t *testing.T, name string, value any) {
 	t.Helper()
 	_ = newOpenAPIRouter()
-	spec, err := contract.GetSwagger()
+	spec, err := contract.GetSpec()
 	if err != nil {
 		t.Fatal(err)
 	}

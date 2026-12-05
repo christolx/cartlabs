@@ -37,7 +37,7 @@ func TestRegisteredRoutesMatchOpenAPI(t *testing.T) {
 		return true
 	})
 
-	spec, err := contract.GetSwagger()
+	spec, err := contract.GetSpec()
 	if err != nil {
 		t.Fatal(err)
 	}
