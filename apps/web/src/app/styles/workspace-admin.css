@@ -129,15 +129,6 @@
   margin: 10px 0;
   color: var(--color-ink-muted);
 }
-.management-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-  align-items: start;
-}
-.management-grid .form-panel {
-  max-width: none;
-}
 .variant-management-list {
   display: grid;
   gap: 1px;
@@ -230,9 +221,6 @@
 .image-upload-form progress {
   width: 100%;
   accent-color: var(--color-action);
-}
-.submit-panel {
-  grid-column: 1 / -1;
 }
 .seller-order-cards {
   display: grid;
@@ -488,14 +476,6 @@
 
 .product-status-tabs b {
   color: var(--color-action);
-}
-
-.management-grid {
-  gap: 16px;
-}
-
-.management-grid .form-panel {
-  border-top: 3px solid var(--color-black);
 }
 
 .variant-management-list {

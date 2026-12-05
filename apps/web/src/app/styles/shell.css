@@ -82,19 +82,6 @@
 .site-footer {
   border-top: 1px solid var(--color-border);
 }
-.footer-inner {
-  display: flex;
-  min-height: 120px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  color: var(--color-ink-muted);
-  font-size: 14px;
-}
-.footer-inner a {
-  color: var(--color-ink);
-  font-weight: 650;
-}
 
 /* Editorial marketplace shell */
 .site-header {
@@ -564,7 +551,6 @@ body {
 
 .workspace-panel,
 .form-panel,
-.record-card,
 .order-summary,
 .purchase-order,
 .moderation-list > article {

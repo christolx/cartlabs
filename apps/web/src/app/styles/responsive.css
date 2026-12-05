@@ -59,12 +59,6 @@
   .order-summary {
     position: static;
   }
-  .management-grid {
-    grid-template-columns: 1fr;
-  }
-  .submit-panel {
-    grid-column: auto;
-  }
   .product-editor-layout {
     grid-template-columns: 1fr;
   }
@@ -112,16 +106,8 @@
   .session-user {
     display: none;
   }
-  .catalog-intro,
   .auth-page {
     grid-template-columns: 1fr;
-  }
-  .catalog-intro {
-    align-items: start;
-    padding-top: 48px;
-  }
-  .catalog-intro h1 {
-    font-size: clamp(42px, 13vw, 60px);
   }
   .auth-copy {
     position: static;
@@ -140,7 +126,6 @@
   .filter-actions .button {
     flex: 1;
   }
-  .filter-button,
   .form-wide {
     grid-column: auto;
   }
@@ -187,7 +172,6 @@
     grid-column: 2;
     justify-content: stretch;
   }
-  .record-grid,
   .notification-feed {
     grid-template-columns: 1fr;
   }
@@ -264,15 +248,6 @@
   }
   .public-review-list {
     grid-template-columns: 1fr;
-  }
-  .footer-inner {
-    align-items: flex-start;
-    flex-direction: column;
-    justify-content: center;
-    padding-block: 28px;
-  }
-  .footer-inner p {
-    margin: 0;
   }
 }
 
@@ -821,7 +796,6 @@
 
   .workspace-panel,
   .form-panel,
-  .record-card,
   .order-summary {
     padding: 18px;
   }
@@ -829,10 +803,6 @@
   .state-panel {
     min-height: 200px;
     padding: 24px 18px;
-  }
-
-  .center-state {
-    min-height: 400px;
   }
 }
 
