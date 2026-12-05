@@ -13,11 +13,11 @@ import (
 )
 
 func (r *PostgresRepository) ListForSeller(ctx context.Context, sellerID string) ([]Product, error) {
-	return r.listProducts(ctx, `SELECT `+productSelect+` FROM products p JOIN stores s ON s.id=p.store_id JOIN categories c ON c.id=p.category_id WHERE s.seller_id=$1 ORDER BY p.updated_at DESC`, sellerID)
+	return r.listProducts(ctx, `SELECT `+productSelect+` FROM products p `+productJoins+` WHERE s.seller_id=$1 ORDER BY p.updated_at DESC`, sellerID)
 }
 
 func (r *PostgresRepository) FindForSeller(ctx context.Context, sellerID, productID string) (Product, error) {
-	value, err := scanProduct(r.pool.QueryRow(ctx, `SELECT `+productSelect+` FROM products p JOIN stores s ON s.id=p.store_id JOIN categories c ON c.id=p.category_id WHERE s.seller_id=$1 AND p.id=$2`, sellerID, productID))
+	value, err := scanProduct(r.pool.QueryRow(ctx, `SELECT `+productSelect+` FROM products p `+productJoins+` WHERE s.seller_id=$1 AND p.id=$2`, sellerID, productID))
 	if err != nil {
 		return Product{}, err
 	}
@@ -36,7 +36,7 @@ func (r *PostgresRepository) Create(ctx context.Context, sellerID string, value 
 			SELECT $1,s.id,$3,$4,$5,$6,'draft',$7,$7 FROM stores s WHERE s.seller_id=$2 AND s.status='approved'
 			RETURNING *
 		)
-		SELECT `+productSelect+` FROM inserted p JOIN stores s ON s.id=p.store_id JOIN categories c ON c.id=p.category_id`,
+		SELECT `+productSelect+` FROM inserted p `+productJoins,
 		value.ID, sellerID, value.Category.ID, value.Name, value.Slug, value.Description, value.CreatedAt))
 	if errors.Is(err, domain.ErrNotFound) {
 		return Product{}, domain.ErrForbidden
@@ -67,7 +67,7 @@ func (r *PostgresRepository) Update(ctx context.Context, value Product, sellerID
 			UPDATE products p SET category_id=$3,name=$4,slug=$5,description=$6,updated_at=$7
 			FROM stores own WHERE p.id=$1 AND p.store_id=own.id AND own.seller_id=$2 RETURNING p.*
 		)
-		SELECT `+productSelect+` FROM changed p JOIN stores s ON s.id=p.store_id JOIN categories c ON c.id=p.category_id`,
+		SELECT `+productSelect+` FROM changed p `+productJoins,
 		value.ID, sellerID, value.Category.ID, value.Name, value.Slug, value.Description, value.UpdatedAt))
 	if err != nil {
 		return Product{}, mapWriteError(err)
@@ -146,7 +146,7 @@ func (r *PostgresRepository) Publish(ctx context.Context, productID, sellerID st
 			AND EXISTS (SELECT 1 FROM product_images i WHERE i.product_id=p.id)
 			RETURNING p.*
 		)
-		SELECT `+productSelect+` FROM changed p JOIN stores s ON s.id=p.store_id JOIN categories c ON c.id=p.category_id`, productID, now, sellerID))
+		SELECT `+productSelect+` FROM changed p `+productJoins, productID, now, sellerID))
 	if errors.Is(err, domain.ErrNotFound) {
 		return Product{}, domain.ErrConflict
 	}
@@ -179,7 +179,7 @@ func (r *PostgresRepository) Archive(ctx context.Context, productID, sellerID st
 			WHERE p.id=$1 AND p.store_id=own.id AND own.seller_id=$2 AND p.status='published'
 			RETURNING p.*
 		)
-		SELECT `+productSelect+` FROM changed p JOIN stores s ON s.id=p.store_id JOIN categories c ON c.id=p.category_id`,
+		SELECT `+productSelect+` FROM changed p `+productJoins,
 		productID, sellerID, now))
 	if errors.Is(err, domain.ErrNotFound) {
 		return Product{}, domain.ErrConflict

@@ -82,7 +82,7 @@ func (r *PostgresRepository) UpdateStatus(ctx context.Context, productID, status
 			))
 			RETURNING p.*
 		)
-		SELECT `+productSelect+` FROM changed p JOIN stores s ON s.id=p.store_id JOIN categories c ON c.id=p.category_id`, productID, status, now))
+		SELECT `+productSelect+` FROM changed p `+productJoins, productID, status, now))
 	if errors.Is(err, domain.ErrNotFound) {
 		return Product{}, domain.ErrConflict
 	}

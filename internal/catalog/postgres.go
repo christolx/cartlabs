@@ -23,6 +23,9 @@ func NewPostgresRepository(pool *pgxpool.Pool) *PostgresRepository {
 
 type rowScanner interface{ Scan(...any) error }
 
+// productJoins attaches the store and category every product row selects.
+const productJoins = `JOIN stores s ON s.id=p.store_id JOIN categories c ON c.id=p.category_id`
+
 const productSelect = `
 	p.id::text,p.store_id::text,s.name,s.slug,c.id::text,c.name,c.slug,p.name,p.slug,p.description,
 	p.status::text,p.created_at,p.updated_at`

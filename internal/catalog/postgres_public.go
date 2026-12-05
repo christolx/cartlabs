@@ -34,7 +34,7 @@ func (r *PostgresRepository) listPublic(ctx context.Context, filters Filters, ca
 	search, category, storeSlug := nullableText(filters.Search), nullableText(filters.CategorySlug), nullableText(filters.StoreSlug)
 	var total int
 	err := r.pool.QueryRow(ctx, `
-		SELECT count(*) FROM products p JOIN stores s ON s.id=p.store_id JOIN categories c ON c.id=p.category_id
+		SELECT count(*) FROM products p `+productJoins+`
 		JOIN LATERAL (SELECT min(price_minor) min_price,bool_or(stock>0) in_stock FROM product_variants WHERE product_id=p.id AND active) prices ON prices.min_price IS NOT NULL
 		WHERE p.status='published' AND s.status='approved'
 		AND ((NOT $6::boolean AND ($1::text IS NULL OR p.name ILIKE '%'||$1||'%' OR p.description ILIKE '%'||$1||'%'))
@@ -49,7 +49,7 @@ func (r *PostgresRepository) listPublic(ctx context.Context, filters Filters, ca
 	rows, err := r.pool.Query(ctx, `
 		SELECT p.id::text,p.name,p.slug,s.name,s.slug,c.id::text,c.name,c.slug,prices.min_price,prices.currency,prices.in_stock,
 		COALESCE((SELECT url FROM product_images WHERE product_id=p.id ORDER BY position LIMIT 1),'')
-		FROM products p JOIN stores s ON s.id=p.store_id JOIN categories c ON c.id=p.category_id
+		FROM products p `+productJoins+`
 		JOIN LATERAL (SELECT min(price_minor) min_price,min(currency) currency,bool_or(stock>0) in_stock FROM product_variants WHERE product_id=p.id AND active) prices ON prices.min_price IS NOT NULL
 		WHERE p.status='published' AND s.status='approved'
 		AND ((NOT $6::boolean AND ($1::text IS NULL OR p.name ILIKE '%'||$1||'%' OR p.description ILIKE '%'||$1||'%'))
@@ -76,7 +76,7 @@ func (r *PostgresRepository) listPublic(ctx context.Context, filters Filters, ca
 }
 
 func (r *PostgresRepository) FindPublic(ctx context.Context, slug string) (Product, error) {
-	value, err := scanProduct(r.pool.QueryRow(ctx, `SELECT `+productSelect+` FROM products p JOIN stores s ON s.id=p.store_id JOIN categories c ON c.id=p.category_id WHERE p.slug=$1 AND p.status='published' AND s.status='approved'`, slug))
+	value, err := scanProduct(r.pool.QueryRow(ctx, `SELECT `+productSelect+` FROM products p `+productJoins+` WHERE p.slug=$1 AND p.status='published' AND s.status='approved'`, slug))
 	if err != nil {
 		return Product{}, err
 	}
