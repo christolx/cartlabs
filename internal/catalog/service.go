@@ -16,23 +16,23 @@ import (
 var slugPattern = regexp.MustCompile(`^[a-z0-9]+(?:-[a-z0-9]+)*$`)
 
 type Repository interface {
-	Categories(context.Context) ([]Category, error)
-	ListForSeller(context.Context, string) ([]Product, error)
-	FindForSeller(context.Context, string, string) (Product, error)
-	Create(context.Context, string, Product, string) (Product, error)
-	Update(context.Context, Product, string, string) (Product, error)
-	AddVariant(context.Context, string, Variant, string) (Variant, error)
-	AddImage(context.Context, string, string, ProductImage, string) (ProductImage, error)
-	ReplaceImage(context.Context, string, string, string, ProductImage, string) (ProductImage, error)
-	DeleteImage(context.Context, string, string, string, string) error
-	Publish(context.Context, string, string, time.Time) (Product, error)
-	Archive(context.Context, string, string, time.Time) (Product, error)
-	AdjustInventory(context.Context, string, string, int, string, string, time.Time) (Variant, error)
-	ListForAdmin(context.Context) ([]Product, error)
-	UpdateStatus(context.Context, string, string, string, string, time.Time) (Product, error)
-	ListPublic(context.Context, Filters) (Page, error)
-	ListPublicCandidates(context.Context, Filters, []string) (Page, error)
-	FindPublic(context.Context, string) (Product, error)
+	Categories(ctx context.Context) ([]Category, error)
+	ListForSeller(ctx context.Context, sellerID string) ([]Product, error)
+	FindForSeller(ctx context.Context, sellerID, productID string) (Product, error)
+	Create(ctx context.Context, sellerID string, value Product, actorID string) (Product, error)
+	Update(ctx context.Context, value Product, sellerID, actorID string) (Product, error)
+	AddVariant(ctx context.Context, productID string, value Variant, actorID string) (Variant, error)
+	AddImage(ctx context.Context, sellerID, productID string, value ProductImage, actorID string) (ProductImage, error)
+	ReplaceImage(ctx context.Context, sellerID, productID, imageID string, value ProductImage, actorID string) (ProductImage, error)
+	DeleteImage(ctx context.Context, sellerID, productID, imageID, actorID string) error
+	Publish(ctx context.Context, productID, sellerID string, now time.Time) (Product, error)
+	Archive(ctx context.Context, productID, sellerID string, now time.Time) (Product, error)
+	AdjustInventory(ctx context.Context, variantID, sellerID string, delta int, reason, actorID string, now time.Time) (Variant, error)
+	ListForAdmin(ctx context.Context) ([]Product, error)
+	UpdateStatus(ctx context.Context, productID, status, reason, actorID string, now time.Time) (Product, error)
+	ListPublic(ctx context.Context, filters Filters) (Page, error)
+	ListPublicCandidates(ctx context.Context, filters Filters, candidates []string) (Page, error)
+	FindPublic(ctx context.Context, slug string) (Product, error)
 }
 
 type Service struct {

@@ -15,63 +15,63 @@ type ReadinessChecker interface {
 }
 
 type IdentityService interface {
-	Login(context.Context, string, string) (identity.Session, string, error)
-	DemoLogin(context.Context, identity.Role) (identity.Session, string, error)
-	Refresh(context.Context, string) (identity.Session, string, error)
-	Logout(context.Context, string) error
-	Authenticate(context.Context, string) (identity.Principal, error)
-	User(context.Context, identity.Principal) (identity.User, error)
-	ListUsers(context.Context, identity.Principal) ([]identity.AdminUser, error)
-	UpdateUserStatus(context.Context, identity.Principal, string, string, string) (identity.AdminUser, error)
+	Login(ctx context.Context, email, password string) (identity.Session, string, error)
+	DemoLogin(ctx context.Context, role identity.Role) (identity.Session, string, error)
+	Refresh(ctx context.Context, raw string) (identity.Session, string, error)
+	Logout(ctx context.Context, raw string) error
+	Authenticate(ctx context.Context, raw string) (identity.Principal, error)
+	User(ctx context.Context, principal identity.Principal) (identity.User, error)
+	ListUsers(ctx context.Context, principal identity.Principal) ([]identity.AdminUser, error)
+	UpdateUserStatus(ctx context.Context, principal identity.Principal, userID, status, reason string) (identity.AdminUser, error)
 }
 
 type RateLimiter interface {
-	Allow(context.Context, string, int, time.Duration) (bool, error)
+	Allow(ctx context.Context, key string, limit int, window time.Duration) (bool, error)
 }
 
 type StoreService interface {
-	GetOwn(context.Context, identity.Principal) (marketstore.Store, error)
-	Create(context.Context, identity.Principal, marketstore.Input) (marketstore.Store, error)
-	Update(context.Context, identity.Principal, marketstore.Input) (marketstore.Store, error)
-	ListForAdmin(context.Context, identity.Principal) ([]marketstore.Store, error)
-	Moderate(context.Context, identity.Principal, string, string, string) (marketstore.Store, error)
-	FindPublic(context.Context, string) (marketstore.Profile, error)
+	GetOwn(ctx context.Context, principal identity.Principal) (marketstore.Store, error)
+	Create(ctx context.Context, principal identity.Principal, input marketstore.Input) (marketstore.Store, error)
+	Update(ctx context.Context, principal identity.Principal, input marketstore.Input) (marketstore.Store, error)
+	ListForAdmin(ctx context.Context, principal identity.Principal) ([]marketstore.Store, error)
+	Moderate(ctx context.Context, principal identity.Principal, id, status, note string) (marketstore.Store, error)
+	FindPublic(ctx context.Context, slug string) (marketstore.Profile, error)
 }
 
 type CatalogService interface {
-	Categories(context.Context) ([]catalog.Category, error)
-	ListOwn(context.Context, identity.Principal) ([]catalog.Product, error)
-	FindOwn(context.Context, identity.Principal, string) (catalog.Product, error)
-	Create(context.Context, identity.Principal, catalog.ProductInput) (catalog.Product, error)
-	Update(context.Context, identity.Principal, string, catalog.ProductInput) (catalog.Product, error)
-	AddVariant(context.Context, identity.Principal, string, catalog.VariantInput) (catalog.Variant, error)
-	AddImage(context.Context, identity.Principal, string, catalog.ImageInput) (catalog.ProductImage, error)
-	ReplaceImage(context.Context, identity.Principal, string, string, catalog.ImageReplacementInput) (catalog.ProductImage, error)
-	DeleteImage(context.Context, identity.Principal, string, string) error
-	Publish(context.Context, identity.Principal, string) (catalog.Product, error)
-	Archive(context.Context, identity.Principal, string) (catalog.Product, error)
-	AdjustInventory(context.Context, identity.Principal, string, int, string) (catalog.Variant, error)
-	ListForAdmin(context.Context, identity.Principal) ([]catalog.Product, error)
-	UpdateStatus(context.Context, identity.Principal, string, string, string) (catalog.Product, error)
-	ListPublic(context.Context, catalog.Filters) (catalog.Page, error)
-	FindPublic(context.Context, string) (catalog.Product, error)
+	Categories(ctx context.Context) ([]catalog.Category, error)
+	ListOwn(ctx context.Context, principal identity.Principal) ([]catalog.Product, error)
+	FindOwn(ctx context.Context, principal identity.Principal, productID string) (catalog.Product, error)
+	Create(ctx context.Context, principal identity.Principal, input catalog.ProductInput) (catalog.Product, error)
+	Update(ctx context.Context, principal identity.Principal, productID string, input catalog.ProductInput) (catalog.Product, error)
+	AddVariant(ctx context.Context, principal identity.Principal, productID string, input catalog.VariantInput) (catalog.Variant, error)
+	AddImage(ctx context.Context, principal identity.Principal, productID string, input catalog.ImageInput) (catalog.ProductImage, error)
+	ReplaceImage(ctx context.Context, principal identity.Principal, productID, imageID string, input catalog.ImageReplacementInput) (catalog.ProductImage, error)
+	DeleteImage(ctx context.Context, principal identity.Principal, productID, imageID string) error
+	Publish(ctx context.Context, principal identity.Principal, productID string) (catalog.Product, error)
+	Archive(ctx context.Context, principal identity.Principal, productID string) (catalog.Product, error)
+	AdjustInventory(ctx context.Context, principal identity.Principal, variantID string, delta int, reason string) (catalog.Variant, error)
+	ListForAdmin(ctx context.Context, principal identity.Principal) ([]catalog.Product, error)
+	UpdateStatus(ctx context.Context, principal identity.Principal, productID, status, reason string) (catalog.Product, error)
+	ListPublic(ctx context.Context, filters catalog.Filters) (catalog.Page, error)
+	FindPublic(ctx context.Context, slug string) (catalog.Product, error)
 }
 
 type PurchaseService interface {
-	Cart(context.Context, identity.Principal) (purchase.Cart, error)
-	SetCartItem(context.Context, identity.Principal, string, int) (purchase.Cart, error)
-	RemoveCartItem(context.Context, identity.Principal, string) (purchase.Cart, error)
-	Checkout(context.Context, identity.Principal, string) (purchase.Purchase, error)
-	ListPurchases(context.Context, identity.Principal) ([]purchase.Purchase, error)
-	Purchase(context.Context, identity.Principal, string) (purchase.Purchase, error)
-	SellerOrders(context.Context, identity.Principal) ([]purchase.SellerOrder, error)
-	ConfirmPayment(context.Context, identity.Principal, string, string) (purchase.Purchase, error)
-	HandleWebhook(context.Context, []byte, string) error
-	Notifications(context.Context, identity.Principal) ([]purchase.Notification, error)
-	UpdateSellerOrder(context.Context, identity.Principal, string, string, string) (purchase.SellerOrder, error)
-	CancelPurchase(context.Context, identity.Principal, string, string) (purchase.Purchase, error)
-	CreateReview(context.Context, identity.Principal, purchase.ReviewInput) (purchase.Review, error)
-	Reviews(context.Context, string) (purchase.ReviewSummary, error)
-	AdminOverview(context.Context, identity.Principal) (purchase.AdminOverview, error)
-	AuditEvents(context.Context, identity.Principal) ([]purchase.AuditEvent, error)
+	Cart(ctx context.Context, principal identity.Principal) (purchase.Cart, error)
+	SetCartItem(ctx context.Context, principal identity.Principal, variantID string, quantity int) (purchase.Cart, error)
+	RemoveCartItem(ctx context.Context, principal identity.Principal, variantID string) (purchase.Cart, error)
+	Checkout(ctx context.Context, principal identity.Principal, idempotencyKey string) (purchase.Purchase, error)
+	ListPurchases(ctx context.Context, principal identity.Principal) ([]purchase.Purchase, error)
+	Purchase(ctx context.Context, principal identity.Principal, purchaseID string) (purchase.Purchase, error)
+	SellerOrders(ctx context.Context, principal identity.Principal) ([]purchase.SellerOrder, error)
+	ConfirmPayment(ctx context.Context, principal identity.Principal, purchaseID, outcome string) (purchase.Purchase, error)
+	HandleWebhook(ctx context.Context, payload []byte, signature string) error
+	Notifications(ctx context.Context, principal identity.Principal) ([]purchase.Notification, error)
+	UpdateSellerOrder(ctx context.Context, principal identity.Principal, orderID, status, reason string) (purchase.SellerOrder, error)
+	CancelPurchase(ctx context.Context, principal identity.Principal, purchaseID, reason string) (purchase.Purchase, error)
+	CreateReview(ctx context.Context, principal identity.Principal, input purchase.ReviewInput) (purchase.Review, error)
+	Reviews(ctx context.Context, productSlug string) (purchase.ReviewSummary, error)
+	AdminOverview(ctx context.Context, principal identity.Principal) (purchase.AdminOverview, error)
+	AuditEvents(ctx context.Context, principal identity.Principal) ([]purchase.AuditEvent, error)
 }

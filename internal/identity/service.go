@@ -16,13 +16,13 @@ var ErrInvalidCredentials = errors.New("invalid credentials")
 const dummyPasswordHash = "$argon2id$v=19$m=65536,t=2,p=2$Dc5YGbStWBSDW1FlEUTakw$5LJWmV9gPuIrgqLXYWBmusWCPL+jArlcW9eFaccK+/g"
 
 type Repository interface {
-	FindByEmail(context.Context, string) (User, error)
-	FindByID(context.Context, string) (User, error)
-	CreateRefreshSession(context.Context, RefreshSession) error
-	RotateRefreshSession(context.Context, []byte, RefreshSession, time.Time) (User, error)
-	RevokeRefreshFamily(context.Context, []byte, time.Time) error
-	ListUsers(context.Context) ([]AdminUser, error)
-	UpdateUserStatus(context.Context, string, string, string, string, time.Time) (AdminUser, error)
+	FindByEmail(ctx context.Context, email string) (User, error)
+	FindByID(ctx context.Context, id string) (User, error)
+	CreateRefreshSession(ctx context.Context, session RefreshSession) error
+	RotateRefreshSession(ctx context.Context, currentHash []byte, next RefreshSession, now time.Time) (User, error)
+	RevokeRefreshFamily(ctx context.Context, tokenHash []byte, now time.Time) error
+	ListUsers(ctx context.Context) ([]AdminUser, error)
+	UpdateUserStatus(ctx context.Context, actorID, userID, status, reason string, now time.Time) (AdminUser, error)
 }
 
 type Config struct {

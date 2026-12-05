@@ -15,12 +15,12 @@ import (
 var slugPattern = regexp.MustCompile(`^[a-z0-9]+(?:-[a-z0-9]+)*$`)
 
 type Repository interface {
-	FindBySeller(context.Context, string) (Store, error)
-	Create(context.Context, Store, string) (Store, error)
-	Update(context.Context, Store, string) (Store, error)
-	List(context.Context) ([]Store, error)
-	Moderate(context.Context, string, string, string, string, time.Time) (Store, error)
-	FindPublicBySlug(context.Context, string) (Profile, error)
+	FindBySeller(ctx context.Context, sellerID string) (Store, error)
+	Create(ctx context.Context, value Store, actorID string) (Store, error)
+	Update(ctx context.Context, value Store, actorID string) (Store, error)
+	List(ctx context.Context) ([]Store, error)
+	Moderate(ctx context.Context, id, status, note, actorID string, now time.Time) (Store, error)
+	FindPublicBySlug(ctx context.Context, slug string) (Profile, error)
 }
 
 type Service struct {

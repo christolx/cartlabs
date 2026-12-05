@@ -294,7 +294,7 @@ func (r *PostgresRepository) DeleteImage(ctx context.Context, sellerID, productI
 	return nil
 }
 
-func (r *PostgresRepository) Publish(ctx context.Context, productID, actorID string, now time.Time) (Product, error) {
+func (r *PostgresRepository) Publish(ctx context.Context, productID, sellerID string, now time.Time) (Product, error) {
 	tx, err := r.pool.Begin(ctx)
 	if err != nil {
 		return Product{}, fmt.Errorf("begin publish product: %w", err)
@@ -305,7 +305,7 @@ func (r *PostgresRepository) Publish(ctx context.Context, productID, actorID str
 		SELECT p.status::text
 		FROM products p JOIN stores s ON s.id=p.store_id
 		WHERE p.id=$1 AND s.seller_id=$2
-		FOR UPDATE OF p,s`, productID, actorID).Scan(&current); errors.Is(err, pgx.ErrNoRows) {
+		FOR UPDATE OF p,s`, productID, sellerID).Scan(&current); errors.Is(err, pgx.ErrNoRows) {
 		return Product{}, domain.ErrNotFound
 	} else if err != nil {
 		return Product{}, fmt.Errorf("lock product for publish: %w", err)
@@ -322,14 +322,14 @@ func (r *PostgresRepository) Publish(ctx context.Context, productID, actorID str
 			AND EXISTS (SELECT 1 FROM product_images i WHERE i.product_id=p.id)
 			RETURNING p.*
 		)
-		SELECT `+productSelect+` FROM changed p JOIN stores s ON s.id=p.store_id JOIN categories c ON c.id=p.category_id`, productID, now, actorID))
+		SELECT `+productSelect+` FROM changed p JOIN stores s ON s.id=p.store_id JOIN categories c ON c.id=p.category_id`, productID, now, sellerID))
 	if errors.Is(err, domain.ErrNotFound) {
 		return Product{}, domain.ErrConflict
 	}
 	if err != nil {
 		return Product{}, err
 	}
-	if err := insertAuditMetadata(ctx, tx, actorID, "product.status.published", "product", productID,
+	if err := insertAuditMetadata(ctx, tx, sellerID, "product.status.published", "product", productID,
 		map[string]any{"from": current, "to": "published"}, now); err != nil {
 		return Product{}, err
 	}
@@ -342,7 +342,7 @@ func (r *PostgresRepository) Publish(ctx context.Context, productID, actorID str
 	return r.loadDetails(ctx, updated)
 }
 
-func (r *PostgresRepository) Archive(ctx context.Context, productID, actorID string, now time.Time) (Product, error) {
+func (r *PostgresRepository) Archive(ctx context.Context, productID, sellerID string, now time.Time) (Product, error) {
 	tx, err := r.pool.Begin(ctx)
 	if err != nil {
 		return Product{}, fmt.Errorf("begin archive product: %w", err)
@@ -356,14 +356,14 @@ func (r *PostgresRepository) Archive(ctx context.Context, productID, actorID str
 			RETURNING p.*
 		)
 		SELECT `+productSelect+` FROM changed p JOIN stores s ON s.id=p.store_id JOIN categories c ON c.id=p.category_id`,
-		productID, actorID, now))
+		productID, sellerID, now))
 	if errors.Is(err, domain.ErrNotFound) {
 		return Product{}, domain.ErrConflict
 	}
 	if err != nil {
 		return Product{}, err
 	}
-	if err := insertAuditMetadata(ctx, tx, actorID, "product.status.archived", "product", productID,
+	if err := insertAuditMetadata(ctx, tx, sellerID, "product.status.archived", "product", productID,
 		map[string]any{"from": "published", "to": "archived"}, now); err != nil {
 		return Product{}, err
 	}
