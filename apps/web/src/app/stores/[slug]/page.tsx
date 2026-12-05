@@ -10,17 +10,14 @@ import {
   type ProductPage,
 } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
+import {
+  buildCatalogQuery,
+  parseCatalogSearch,
+  type CatalogSearch,
+} from "@/lib/catalog-query";
 import { formatDate, formatMoney } from "@/lib/format";
 
 type Store = components["schemas"]["StoreProfile"];
-type Search = {
-  q?: string;
-  category?: string;
-  minPrice?: string;
-  maxPrice?: string;
-  inStock?: string;
-  page?: string;
-};
 
 export async function generateMetadata({
   params,
@@ -36,13 +33,7 @@ export async function generateMetadata({
   }
 }
 
-function parsePositive(value: string | undefined, fallback: number) {
-  if (!value) return fallback;
-  const parsed = Number(value);
-  return Number.isSafeInteger(parsed) && parsed >= 0 ? parsed : Number.NaN;
-}
-
-function storePageHref(slug: string, filters: Search, page: number) {
+function storePageHref(slug: string, filters: CatalogSearch, page: number) {
   const query = new URLSearchParams();
   for (const [key, value] of Object.entries(filters))
     if (value && key !== "page") query.set(key, value);
@@ -53,7 +44,7 @@ function storePageHref(slug: string, filters: Search, page: number) {
 export default async function StorePage({
   params,
   searchParams,
-}: PageProps<"/stores/[slug]"> & { searchParams: Promise<Search> }) {
+}: PageProps<"/stores/[slug]"> & { searchParams: Promise<CatalogSearch> }) {
   const [{ slug }, filters] = await Promise.all([params, searchParams]);
   let store: Store;
   try {
@@ -62,24 +53,13 @@ export default async function StorePage({
     if (error instanceof APIError && error.status === 404) notFound();
     throw error;
   }
-  const minPrice = parsePositive(filters.minPrice, 0);
-  const maxPrice = filters.maxPrice
-    ? parsePositive(filters.maxPrice, 0)
-    : undefined;
-  const page = parsePositive(filters.page, 1);
-  const invalid =
-    Number.isNaN(minPrice) ||
-    Number.isNaN(page) ||
-    page < 1 ||
-    (maxPrice !== undefined && (Number.isNaN(maxPrice) || maxPrice < minPrice));
-  const query = new URLSearchParams({ store: slug, pageSize: "20" });
-  if (filters.q?.trim()) query.set("q", filters.q.trim());
-  if (filters.category) query.set("category", filters.category);
-  if (minPrice > 0) query.set("minPrice", String(minPrice));
-  if (maxPrice !== undefined && !Number.isNaN(maxPrice))
-    query.set("maxPrice", String(maxPrice));
-  if (filters.inStock === "true") query.set("inStock", "true");
-  if (page > 1) query.set("page", String(page));
+  const parsedFilters = parseCatalogSearch(filters);
+  const { invalid } = parsedFilters;
+  const query = buildCatalogQuery(
+    { store: slug, pageSize: "20" },
+    filters,
+    parsedFilters,
+  );
   let catalog: ProductPage | null = null;
   let categories: Category[] = [];
   let failed = false;

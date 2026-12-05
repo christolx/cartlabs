@@ -8,15 +8,11 @@ import {
   type Category,
   type ProductPage,
 } from "@/lib/api/client";
-
-type Search = {
-  q?: string;
-  category?: string;
-  minPrice?: string;
-  maxPrice?: string;
-  inStock?: string;
-  page?: string;
-};
+import {
+  buildCatalogQuery,
+  parseCatalogSearch,
+  type CatalogSearch,
+} from "@/lib/catalog-query";
 
 const featuredSlugs = [
   "arc-task-lamp",
@@ -29,28 +25,14 @@ const featuredSlugs = [
   "canvas-tote",
 ];
 
-function positiveInteger(value: string | undefined, fallback: number) {
-  if (!value) return fallback;
-  const parsed = Number(value);
-  return Number.isSafeInteger(parsed) && parsed >= 0 ? parsed : Number.NaN;
-}
-
 export default async function Home({
   searchParams,
 }: {
-  searchParams: Promise<Search>;
+  searchParams: Promise<CatalogSearch>;
 }) {
   const filters = await searchParams;
-  const minPrice = positiveInteger(filters.minPrice, 0);
-  const maxPrice = filters.maxPrice
-    ? positiveInteger(filters.maxPrice, 0)
-    : undefined;
-  const page = positiveInteger(filters.page, 1);
-  const invalidFilters =
-    Number.isNaN(minPrice) ||
-    Number.isNaN(page) ||
-    page < 1 ||
-    (maxPrice !== undefined && (Number.isNaN(maxPrice) || maxPrice < minPrice));
+  const parsedFilters = parseCatalogSearch(filters);
+  const { page, invalid: invalidFilters } = parsedFilters;
   const hasFilters = Boolean(
     filters.q?.trim() ||
     filters.category ||
@@ -59,15 +41,11 @@ export default async function Home({
     filters.inStock,
   );
   const pagedCatalog = hasFilters || page > 1;
-  const query = new URLSearchParams({ pageSize: pagedCatalog ? "8" : "50" });
-  if (filters.q?.trim()) query.set("q", filters.q.trim());
-  if (filters.category) query.set("category", filters.category);
-  if (!Number.isNaN(minPrice) && minPrice > 0)
-    query.set("minPrice", String(minPrice));
-  if (maxPrice !== undefined && !Number.isNaN(maxPrice))
-    query.set("maxPrice", String(maxPrice));
-  if (filters.inStock === "true") query.set("inStock", "true");
-  if (!Number.isNaN(page) && page > 1) query.set("page", String(page));
+  const query = buildCatalogQuery(
+    { pageSize: pagedCatalog ? "8" : "50" },
+    filters,
+    parsedFilters,
+  );
 
   let catalog: ProductPage | null = null;
   let categories: Category[] = [];
