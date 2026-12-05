@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import type { components } from "@/lib/api/schema";
@@ -10,6 +10,7 @@ import { ErrorState, LoadingState } from "@/components/async-state";
 import { Money, Status } from "@/components/marketplace-ui";
 import { ProductImageManager } from "@/components/product-image-manager";
 import { errorMessage } from "@/lib/api/browser";
+import { useResource } from "@/lib/use-resource";
 import { formatDate, plural } from "@/lib/format";
 
 type Product = components["schemas"]["ProductDetail"];
@@ -67,30 +68,25 @@ function VariantAttributeFields() {
 function ProductManagementContent() {
   const { productId } = useParams<{ productId: string }>();
   const { request } = useSession();
-  const [product, setProduct] = useState<Product | null>(null);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState("");
-  const load = useCallback(async () => {
-    setError("");
-    try {
-      const [nextProduct, categoryResponse] = await Promise.all([
-        request<Product>(`/seller/products/${encodeURIComponent(productId)}`),
-        request<{ items: Category[] }>("/categories"),
-      ]);
-      setProduct(nextProduct);
-      setCategories(categoryResponse.items);
-    } catch (cause) {
-      setError(
-        errorMessage(cause, "Product unavailable or not owned by this seller."),
-      );
-    }
+  const fetchEditor = useCallback(async () => {
+    const [nextProduct, categoryResponse] = await Promise.all([
+      request<Product>(`/seller/products/${encodeURIComponent(productId)}`),
+      request<{ items: Category[] }>("/categories"),
+    ]);
+    return { product: nextProduct, categories: categoryResponse.items };
   }, [productId, request]);
-  useEffect(() => {
-    const timer = window.setTimeout(() => void load(), 0);
-    return () => window.clearTimeout(timer);
-  }, [load]);
+  const {
+    data,
+    error,
+    reload: load,
+  } = useResource(
+    fetchEditor,
+    "Product unavailable or not owned by this seller.",
+  );
+  const product = data?.product ?? null;
+  const categories = data?.categories ?? [];
 
   async function run(
     label: string,

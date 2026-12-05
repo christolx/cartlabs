@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
 import type { components } from "@/lib/api/schema";
 import { RequireRole } from "@/components/require-role";
 import { useSession } from "@/components/session-provider";
 import { ErrorState, LoadingState } from "@/components/async-state";
 import { Money, PageHeading, Status } from "@/components/marketplace-ui";
-import { BrowserAPIError, errorMessage } from "@/lib/api/browser";
+import { BrowserAPIError } from "@/lib/api/browser";
+import { useResource } from "@/lib/use-resource";
 import { humanize, plural } from "@/lib/format";
 
 type Store = components["schemas"]["Store"];
@@ -16,33 +17,23 @@ type Order = components["schemas"]["SellerOrder"];
 
 function SellerHomeContent() {
   const { request } = useSession();
-  const [data, setData] = useState<{
-    store: Store | null;
-    products: Product[];
-    orders: Order[];
-  } | null>(null);
-  const [error, setError] = useState("");
-  const load = useCallback(async () => {
-    setError("");
-    try {
-      const [store, products, orders] = await Promise.all([
-        request<Store>("/seller/store").catch((cause) =>
-          cause instanceof BrowserAPIError && cause.status === 404
-            ? null
-            : Promise.reject(cause),
-        ),
-        request<{ items: Product[] }>("/seller/products"),
-        request<{ items: Order[] }>("/seller/orders"),
-      ]);
-      setData({ store, products: products.items, orders: orders.items });
-    } catch (cause) {
-      setError(errorMessage(cause, "Seller workspace unavailable."));
-    }
+  const fetchWorkspace = useCallback(async () => {
+    const [store, products, orders] = await Promise.all([
+      request<Store>("/seller/store").catch((cause) =>
+        cause instanceof BrowserAPIError && cause.status === 404
+          ? null
+          : Promise.reject(cause),
+      ),
+      request<{ items: Product[] }>("/seller/products"),
+      request<{ items: Order[] }>("/seller/orders"),
+    ]);
+    return { store, products: products.items, orders: orders.items };
   }, [request]);
-  useEffect(() => {
-    const timer = window.setTimeout(() => void load(), 0);
-    return () => window.clearTimeout(timer);
-  }, [load]);
+  const {
+    data,
+    error,
+    reload: load,
+  } = useResource(fetchWorkspace, "Seller workspace unavailable.");
   if (error)
     return (
       <ErrorState

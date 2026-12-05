@@ -2,34 +2,29 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import type { components } from "@/lib/api/schema";
 import { RequireRole } from "@/components/require-role";
 import { useSession } from "@/components/session-provider";
 import { EmptyState, ErrorState, LoadingState } from "@/components/async-state";
 import { Money, PageHeading, Status } from "@/components/marketplace-ui";
-import { errorMessage } from "@/lib/api/browser";
+import { useResource } from "@/lib/use-resource";
 
 type Product = components["schemas"]["ProductDetail"];
 
 function ProductsContent() {
   const { request } = useSession();
-  const [items, setItems] = useState<Product[] | null>(null);
   const [filter, setFilter] = useState("all");
   const [query, setQuery] = useState("");
-  const [error, setError] = useState("");
-  const load = useCallback(async () => {
-    setError("");
-    try {
-      setItems((await request<{ items: Product[] }>("/seller/products")).items);
-    } catch (cause) {
-      setError(errorMessage(cause, "Products unavailable."));
-    }
-  }, [request]);
-  useEffect(() => {
-    const timer = window.setTimeout(() => void load(), 0);
-    return () => window.clearTimeout(timer);
-  }, [load]);
+  const fetchItems = useCallback(
+    async () => (await request<{ items: Product[] }>("/seller/products")).items,
+    [request],
+  );
+  const {
+    data: items,
+    error,
+    reload: load,
+  } = useResource(fetchItems, "Products unavailable.");
   const filtered = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase();
     return (items ?? []).filter(

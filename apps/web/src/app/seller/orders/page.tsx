@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useState, type FormEvent } from "react";
 import type { components } from "@/lib/api/schema";
 import { RequireRole } from "@/components/require-role";
 import { useSession } from "@/components/session-provider";
 import { EmptyState, ErrorState, LoadingState } from "@/components/async-state";
 import { Money, PageHeading, Status } from "@/components/marketplace-ui";
 import { errorMessage } from "@/lib/api/browser";
+import { useResource } from "@/lib/use-resource";
 import { formatDate, humanize } from "@/lib/format";
 
 type Order = components["schemas"]["SellerOrder"];
@@ -63,24 +64,20 @@ function matchesOrderQuery(order: Order, query: string) {
 
 function OrdersContent() {
   const { request } = useSession();
-  const [items, setItems] = useState<Order[] | null>(null);
   const [queue, setQueue] = useState<OrderQueue>("action");
   const [query, setQuery] = useState("");
-  const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState("");
-  const load = useCallback(async () => {
-    setError("");
-    try {
-      setItems((await request<{ items: Order[] }>("/seller/orders")).items);
-    } catch (cause) {
-      setError(errorMessage(cause, "Orders unavailable."));
-    }
-  }, [request]);
-  useEffect(() => {
-    const timer = window.setTimeout(() => void load(), 0);
-    return () => window.clearTimeout(timer);
-  }, [load]);
+  const fetchItems = useCallback(
+    async () => (await request<{ items: Order[] }>("/seller/orders")).items,
+    [request],
+  );
+  const {
+    data: items,
+    setData: setItems,
+    error,
+    reload: load,
+  } = useResource(fetchItems, "Orders unavailable.");
   const visible = (items ?? []).filter(
     (order) =>
       matchesOrderQueue(order, queue) && matchesOrderQuery(order, query),
