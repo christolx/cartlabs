@@ -274,4 +274,4 @@ Verified through:
 - Helm lint and strict Kubernetes 1.36 schema validation across 28 local and 29 demo resources
 - Full container build and live health/metrics checks for search, API, and worker
 - Trivy repository/Helm and three new runtime-image scans with zero HIGH/CRITICAL findings
-- `make microservice-test`, `make search-outage`, `make platform-check`, and `make check`
+- `make integration-test`, `make search-outage`, `make platform-check`, and `make check`

@@ -75,7 +75,7 @@ Complete containers:
 ```bash
 make compose-full
 docker compose -f deploy/compose/compose.yml --profile full --profile ops run --rm search-reindex
-make microservice-test
+make integration-test
 make search-outage
 ```
 
