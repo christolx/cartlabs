@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import type { components } from "@/lib/api/schema";
 import { errorMessage } from "@/lib/api/browser";
 import { useSession } from "@/components/session-provider";
-import { formatMoney } from "@/lib/api/client";
+import { formatMoney } from "@/lib/format";
 
 type Product = components["schemas"]["ProductDetail"];
 type Cart = components["schemas"]["Cart"];

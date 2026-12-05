@@ -12,13 +12,9 @@ import type { components } from "@/lib/api/schema";
 import { RequireRole } from "@/components/require-role";
 import { useSession } from "@/components/session-provider";
 import { EmptyState, ErrorState, LoadingState } from "@/components/async-state";
-import {
-  Money,
-  PageHeading,
-  Status,
-  formatDate,
-} from "@/components/marketplace-ui";
+import { Money, PageHeading, Status } from "@/components/marketplace-ui";
 import { errorMessage } from "@/lib/api/browser";
+import { formatDate } from "@/lib/format";
 
 type Product = components["schemas"]["AdminProduct"];
 type EnforcementStatus = "suspended" | "published";

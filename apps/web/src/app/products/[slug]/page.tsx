@@ -4,14 +4,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddToCart } from "@/components/add-to-cart";
 import { BackToCatalog } from "@/components/back-to-catalog";
-import { formatDate } from "@/components/marketplace-ui";
-import {
-  APIError,
-  apiGet,
-  formatMoney,
-  type ProductDetail,
-} from "@/lib/api/client";
+import { APIError, apiGet, type ProductDetail } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
+import { formatDate, formatMoney } from "@/lib/format";
 
 type ReviewSummary = components["schemas"]["ReviewSummary"];
 

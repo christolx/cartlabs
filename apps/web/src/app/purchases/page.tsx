@@ -6,12 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { RequireRole } from "@/components/require-role";
 import { useSession } from "@/components/session-provider";
 import { EmptyState, ErrorState, LoadingState } from "@/components/async-state";
-import {
-  formatDate,
-  Money,
-  PageHeading,
-  Status,
-} from "@/components/marketplace-ui";
+import { Money, PageHeading, Status } from "@/components/marketplace-ui";
 import { errorMessage } from "@/lib/api/browser";
 import {
   fulfillmentLabel,
@@ -23,6 +18,7 @@ import {
   type Purchase,
   type PurchaseFilter,
 } from "@/lib/purchase-filters";
+import { formatDate } from "@/lib/format";
 
 function PurchasesContent() {
   const { request } = useSession();

@@ -11,8 +11,9 @@ import type { components } from "@/lib/api/schema";
 import { RequireRole } from "@/components/require-role";
 import { useSession } from "@/components/session-provider";
 import { EmptyState, ErrorState, LoadingState } from "@/components/async-state";
-import { formatDate, PageHeading, Status } from "@/components/marketplace-ui";
+import { PageHeading, Status } from "@/components/marketplace-ui";
 import { errorMessage } from "@/lib/api/browser";
+import { formatDate } from "@/lib/format";
 
 type Store = components["schemas"]["Store"];
 type ModerationStatus = "approved" | "rejected";

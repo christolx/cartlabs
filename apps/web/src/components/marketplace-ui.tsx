@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { formatMoney } from "@/lib/api/client";
+import { formatMoney } from "@/lib/format";
 
 export function PageHeading({
   title,
@@ -54,14 +54,4 @@ export function Money({
   currency?: string;
 }) {
   return <>{formatMoney(value, currency)}</>;
-}
-
-export function formatDate(
-  value: string,
-  precision: "date" | "datetime" = "datetime",
-) {
-  return new Intl.DateTimeFormat("id-ID", {
-    dateStyle: "medium",
-    ...(precision === "datetime" ? { timeStyle: "short" } : {}),
-  }).format(new Date(value));
 }

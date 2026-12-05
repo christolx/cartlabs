@@ -1,0 +1,25 @@
+import { describe, expect, it } from "vitest";
+import { formatDate, formatMoney } from "./format";
+
+describe("formatMoney", () => {
+  it("formats whole currency amounts with the id-ID locale", () => {
+    expect(formatMoney(125000, "IDR")).toBe("Rp 125.000");
+    expect(formatMoney(0, "IDR")).toBe("Rp 0");
+  });
+
+  it("drops fractional digits", () => {
+    expect(formatMoney(1250.6, "USD")).toBe("US$1.251");
+  });
+});
+
+describe("formatDate", () => {
+  const value = new Date(2026, 7, 31, 14, 5).toISOString();
+
+  it("formats date and time by default", () => {
+    expect(formatDate(value)).toBe("31 Agu 2026, 14.05");
+  });
+
+  it("formats date only when requested", () => {
+    expect(formatDate(value, "date")).toBe("31 Agu 2026");
+  });
+});

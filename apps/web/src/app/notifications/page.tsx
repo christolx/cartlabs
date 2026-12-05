@@ -6,8 +6,9 @@ import type { components } from "@/lib/api/schema";
 import { RequireRoles } from "@/components/require-role";
 import { useSession } from "@/components/session-provider";
 import { EmptyState, ErrorState, LoadingState } from "@/components/async-state";
-import { formatDate, PageHeading } from "@/components/marketplace-ui";
+import { PageHeading } from "@/components/marketplace-ui";
 import { errorMessage } from "@/lib/api/browser";
+import { formatDate } from "@/lib/format";
 
 type Notification = components["schemas"]["Notification"];
 

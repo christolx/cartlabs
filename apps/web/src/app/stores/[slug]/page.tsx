@@ -3,15 +3,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProductCard } from "@/components/product-card";
-import { formatDate } from "@/components/marketplace-ui";
 import {
   APIError,
   apiGet,
-  formatMoney,
   type Category,
   type ProductPage,
 } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
+import { formatDate, formatMoney } from "@/lib/format";
 
 type Store = components["schemas"]["StoreProfile"];
 type Search = {

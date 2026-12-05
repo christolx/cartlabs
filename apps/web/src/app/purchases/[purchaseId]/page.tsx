@@ -8,13 +8,9 @@ import type { components } from "@/lib/api/schema";
 import { RequireRole } from "@/components/require-role";
 import { useSession } from "@/components/session-provider";
 import { ErrorState, LoadingState } from "@/components/async-state";
-import {
-  formatDate,
-  Money,
-  PageHeading,
-  Status,
-} from "@/components/marketplace-ui";
+import { Money, PageHeading, Status } from "@/components/marketplace-ui";
 import { BrowserAPIError, errorMessage } from "@/lib/api/browser";
+import { formatDate } from "@/lib/format";
 
 type Purchase = components["schemas"]["Purchase"];
 type Review = components["schemas"]["Review"];

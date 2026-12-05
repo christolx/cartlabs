@@ -7,9 +7,10 @@ import type { components } from "@/lib/api/schema";
 import { RequireRole } from "@/components/require-role";
 import { useSession } from "@/components/session-provider";
 import { ErrorState, LoadingState } from "@/components/async-state";
-import { formatDate, Money, Status } from "@/components/marketplace-ui";
+import { Money, Status } from "@/components/marketplace-ui";
 import { ProductImageManager } from "@/components/product-image-manager";
 import { errorMessage } from "@/lib/api/browser";
+import { formatDate } from "@/lib/format";
 
 type Product = components["schemas"]["ProductDetail"];
 type Category = components["schemas"]["Category"];
