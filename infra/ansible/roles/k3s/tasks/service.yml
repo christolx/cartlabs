@@ -1,0 +1,36 @@
+---
+- name: Configure k3s
+  ansible.builtin.template:
+    src: config.yaml.j2
+    dest: /etc/rancher/k3s/config.yaml
+    owner: root
+    group: root
+    mode: "0600"
+  notify: Restart k3s
+
+- name: Install k3s systemd unit
+  ansible.builtin.template:
+    src: k3s.service.j2
+    dest: /etc/systemd/system/k3s.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart k3s
+
+- name: Start k3s
+  ansible.builtin.systemd_service:
+    name: k3s
+    enabled: true
+    state: started
+    daemon_reload: true
+
+- name: Flush k3s restart handlers
+  ansible.builtin.meta: flush_handlers
+
+- name: Wait for Kubernetes API
+  ansible.builtin.command: k3s kubectl get --raw=/readyz
+  register: k3s_kubernetes_ready
+  retries: 30
+  delay: 5
+  until: k3s_kubernetes_ready.rc == 0
+  changed_when: false

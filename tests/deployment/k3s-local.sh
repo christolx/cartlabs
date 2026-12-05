@@ -26,9 +26,7 @@ acquire_mutation_lock() {
   chmod 700 "$state_dir"
   lock_file=$state_dir/k3s-$namespace-$release.lock
   exec 9>"$lock_file"
-  flock -n 9 || {
-    fail "another k3s mutation is running for $namespace/$release"
-  }
+  flock -n 9 || fail "another k3s mutation is running for $namespace/$release"
 }
 
 restore_replicas() {
@@ -87,11 +85,9 @@ reset_cluster() {
         rm -f "$job_file"
       fi
     fi
-    restore_replicas "$replicas_file" || {
-      fail "replica recovery failed; retained $replicas_file"
-    }
+    restore_replicas "$replicas_file" || fail "replica recovery failed; retained $replicas_file"
     rm -f "$replicas_file"
-    resume_gitops || { echo "failed to resume Argo CD reconcile for $argocd_app" >&2; exit 1; }
+    resume_gitops || fail "failed to resume Argo CD reconcile for $argocd_app"
     [ "$recovery_result" -eq 0 ] || {
       echo "interrupted reset Job did not complete cleanly" >&2
       exit "$recovery_result"
@@ -104,14 +100,10 @@ reset_cluster() {
     -l "app.kubernetes.io/instance=$release,app.kubernetes.io/component=reset" \
     -o name)
   set -- $cronjobs
-  [ "$#" -eq 1 ] || {
-    fail "expected one reset CronJob for $namespace/$release; found $#"
-  }
+  [ "$#" -eq 1 ] || fail "expected one reset CronJob for $namespace/$release; found $#"
   reset_cronjob=$1
   reset_cronjob_name=${reset_cronjob#*/}
-  [ "$(kubectl -n "$namespace" get "$reset_cronjob" -o jsonpath='{.spec.suspend}')" = true ] || {
-    fail "reset CronJob must be suspended: $reset_cronjob"
-  }
+  [ "$(kubectl -n "$namespace" get "$reset_cronjob" -o jsonpath='{.spec.suspend}')" = true ] || fail "reset CronJob must be suspended: $reset_cronjob"
 
   replicas_tmp=$replicas_file.tmp.$$
   : > "$replicas_tmp"
@@ -174,9 +166,7 @@ reset_cluster() {
   pod_selector="app.kubernetes.io/instance=$release,app.kubernetes.io/component in (web,api,worker,synthetic-traffic)"
   kubectl -n "$namespace" wait --for=delete pod -l "$pod_selector" --timeout=3m
   remaining=$(kubectl -n "$namespace" get pod -l "$pod_selector" --no-headers | wc -l | tr -d ' ')
-  [ "$remaining" -eq 0 ] || {
-    fail "application pods still running after scale-down: $remaining"
-  }
+  [ "$remaining" -eq 0 ] || fail "application pods still running after scale-down: $remaining"
 
   reset_job=cartlabs-reset-$(date +%s)-$$
   printf '%s\n' "$reset_job" > "$job_file"
@@ -197,13 +187,11 @@ valid_name() {
 }
 
 need_command() {
-  command -v "$1" >/dev/null 2>&1 || {
-    fail "missing command: $1"
-  }
+  command -v "$1" >/dev/null 2>&1 || fail "missing command: $1"
 }
 
-valid_name "$namespace" || { echo "invalid K3S_NAMESPACE: $namespace" >&2; exit 1; }
-valid_name "$release" || { echo "invalid K3S_RELEASE: $release" >&2; exit 1; }
+valid_name "$namespace" || fail "invalid K3S_NAMESPACE: $namespace"
+valid_name "$release" || fail "invalid K3S_RELEASE: $release"
 
 case "$action" in
   reset)

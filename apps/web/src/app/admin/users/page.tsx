@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState, type FormEvent } from "react";
+import { ReasonForm } from "@/components/reason-form";
 import type { components } from "@/lib/api/schema";
 import { RequireRole } from "@/components/require-role";
 import { useSession } from "@/components/session-provider";
@@ -204,43 +205,26 @@ function UserManagementContent() {
                       {self ? "Current account" : "Last active admin"}
                     </span>
                   ) : (
-                    <details className="user-action">
-                      <summary>
-                        {target === "suspended" ? "Suspend" : "Reactivate"}
-                      </summary>
-                      <form
-                        className="stack-form compact-form"
-                        onSubmit={(event) =>
-                          void updateStatus(event, item.id, target)
-                        }
-                      >
-                        <p>
-                          {target === "suspended"
-                            ? "This immediately invalidates account sessions."
-                            : "User must establish a new login session."}
-                        </p>
-                        <label>
-                          <span>Reason</span>
-                          <textarea
-                            name="reason"
-                            minLength={2}
-                            maxLength={500}
-                            rows={3}
-                            required
-                          />
-                        </label>
-                        <button
-                          className={
-                            target === "suspended"
-                              ? "button button-danger"
-                              : "button button-primary"
-                          }
-                          disabled={busy === item.id}
-                        >
-                          Confirm {target}
-                        </button>
-                      </form>
-                    </details>
+                    <ReasonForm
+                      className="user-action"
+                      summary={
+                        target === "suspended" ? "Suspend" : "Reactivate"
+                      }
+                      description={
+                        target === "suspended"
+                          ? "This immediately invalidates account sessions."
+                          : "User must establish a new login session."
+                      }
+                      label="Reason"
+                      name="reason"
+                      minLength={2}
+                      danger={target === "suspended"}
+                      busy={busy === item.id}
+                      submitLabel={<>Confirm {target}</>}
+                      onSubmit={(event) =>
+                        void updateStatus(event, item.id, target)
+                      }
+                    />
                   )}
                 </div>
               </div>

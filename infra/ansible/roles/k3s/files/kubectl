@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+K3S_CONFIG_FILE=${K3S_CONFIG_FILE:-/dev/null}
+export K3S_CONFIG_FILE
+if [ -z "${KUBECONFIG:-}" ]; then
+  if [ -r "${HOME}/.kube/config" ]; then
+    KUBECONFIG="${HOME}/.kube/config"
+  else
+    KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+  fi
+  export KUBECONFIG
+fi
+exec /usr/local/bin/k3s kubectl "$@"

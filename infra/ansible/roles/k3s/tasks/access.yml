@@ -1,0 +1,44 @@
+---
+- name: Resolve k3s operator account
+  ansible.builtin.getent:
+    database: passwd
+    key: "{{ k3s_operator_user }}"
+
+- name: Create operator kubeconfig directory
+  ansible.builtin.file:
+    path: "{{ getent_passwd[k3s_operator_user][4] }}/.kube"
+    state: directory
+    owner: "{{ k3s_operator_user }}"
+    mode: "0700"
+
+- name: Install operator kubeconfig
+  ansible.builtin.copy:
+    src: /etc/rancher/k3s/k3s.yaml
+    dest: "{{ getent_passwd[k3s_operator_user][4] }}/.kube/config"
+    owner: "{{ k3s_operator_user }}"
+    mode: "0600"
+    remote_src: true
+
+- name: Configure Traefik forwarded-header trust for host tunnel
+  ansible.builtin.template:
+    src: traefik-config.yaml.j2
+    dest: /var/lib/rancher/k3s/server/manifests/traefik-config.yaml
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Remove retired cert-manager manifests
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /var/lib/rancher/k3s/server/manifests/cert-manager.yaml
+    - /etc/rancher/k3s/cluster-issuers.yaml
+
+- name: Report kubeconfig retrieval command
+  ansible.builtin.debug:
+    msg: >-
+      kubectl access is configured for {{ k3s_operator_user }} using a private
+      operator copy. Fetch /etc/rancher/k3s/k3s.yaml securely only when managing
+      from another machine, and replace loopback there with {{ ansible_host }}.
+      No WAN firewall rule should expose port 6443.
