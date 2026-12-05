@@ -34,6 +34,9 @@ const (
 	SearchRetryQueue = "cartlabs.search.retry"
 	maxAttempts      = 5
 	maxDeliveries    = 3
+
+	notificationsDeadKey = "notifications.failed"
+	tracerName           = "github.com/christolx/cartlabs/messaging"
 )
 
 type Event struct {
@@ -52,7 +55,7 @@ type Outbox struct{ pool *pgxpool.Pool }
 func NewOutbox(pool *pgxpool.Pool) *Outbox { return &Outbox{pool: pool} }
 
 func (o *Outbox) RelayOne(ctx context.Context, publisher Publisher, now time.Time) (bool, error) {
-	ctx, span := otel.Tracer("github.com/christolx/cartlabs/messaging").Start(ctx, "outbox.relay")
+	ctx, span := otel.Tracer(tracerName).Start(ctx, "outbox.relay")
 	defer span.End()
 	tx, err := o.pool.Begin(ctx)
 	if err != nil {
@@ -145,7 +148,7 @@ func NewRabbitPublisher(connection *amqp.Connection, exchange string) (*RabbitPu
 func (p *RabbitPublisher) Publish(ctx context.Context, routingKey string, body []byte) error {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	ctx, span := otel.Tracer("github.com/christolx/cartlabs/messaging").Start(ctx, "rabbitmq.publish "+routingKey,
+	ctx, span := otel.Tracer(tracerName).Start(ctx, "rabbitmq.publish "+routingKey,
 		trace.WithSpanKind(trace.SpanKindProducer), trace.WithAttributes(attribute.String("messaging.system", "rabbitmq"), attribute.String("messaging.destination.name", p.exchange)))
 	defer span.End()
 	if err := p.channel.PublishWithContext(ctx, p.exchange, routingKey, false, false, amqp.Publishing{
@@ -155,15 +158,7 @@ func (p *RabbitPublisher) Publish(ctx context.Context, routingKey string, body [
 		span.SetStatus(codes.Error, err.Error())
 		return err
 	}
-	select {
-	case confirmation, ok := <-p.confirmations:
-		if !ok || !confirmation.Ack {
-			return fmt.Errorf("broker did not confirm publish")
-		}
-		return nil
-	case <-ctx.Done():
-		return ctx.Err()
-	}
+	return awaitConfirm(ctx, p.confirmations, "publish")
 }
 
 func (p *RabbitPublisher) Close() error { return p.channel.Close() }
@@ -193,7 +188,7 @@ type ConsumerConfig struct {
 func NewNotificationConsumer(connection *amqp.Connection, exchange, queue string) (*Consumer, error) {
 	return NewConsumer(connection, ConsumerConfig{Exchange: exchange, Queue: queue, Consumer: "cartlabs-worker-notifications",
 		Bindings: []string{"purchase.#", "order.#", "notifications.retry"}, RetryExchange: RetryExchange,
-		RetryQueue: RetryQueue, RetryKey: "notifications.retry", DeadExchange: DeadExchange, DeadQueue: DeadQueue, DeadKey: "notifications.failed"})
+		RetryQueue: RetryQueue, RetryKey: "notifications.retry", DeadExchange: DeadExchange, DeadQueue: DeadQueue, DeadKey: notificationsDeadKey})
 }
 
 func NewSearchConsumer(connection *amqp.Connection, exchange string) (*Consumer, error) {
@@ -277,7 +272,7 @@ func (c *Consumer) Run(ctx context.Context, handler Handler, logger *slog.Logger
 				return fmt.Errorf("%s delivery channel closed", c.name)
 			}
 			deliveryCtx := extractTrace(ctx, delivery.Headers)
-			deliveryCtx, span := otel.Tracer("github.com/christolx/cartlabs/messaging").Start(deliveryCtx, "rabbitmq.consume "+delivery.RoutingKey,
+			deliveryCtx, span := otel.Tracer(tracerName).Start(deliveryCtx, "rabbitmq.consume "+delivery.RoutingKey,
 				trace.WithSpanKind(trace.SpanKindConsumer), trace.WithAttributes(attribute.String("messaging.system", "rabbitmq"), attribute.String("messaging.destination.name", delivery.RoutingKey)))
 			err := handler.Handle(deliveryCtx, delivery.Body)
 			if err == nil {
@@ -329,15 +324,7 @@ func (c *Consumer) retry(ctx context.Context, delivery amqp.Delivery, attempts i
 	}); err != nil {
 		return err
 	}
-	select {
-	case confirmation, ok := <-c.confirmations:
-		if !ok || !confirmation.Ack {
-			return fmt.Errorf("broker did not confirm retry")
-		}
-		return nil
-	case <-ctx.Done():
-		return ctx.Err()
-	}
+	return awaitConfirm(ctx, c.confirmations, "retry")
 }
 
 func retryCount(headers amqp.Table) int {
@@ -408,7 +395,7 @@ func NewDeadLetterReplayer(connection *amqp.Connection, exchange string) (*DeadL
 		_ = channel.Close()
 		return nil, fmt.Errorf("declare replay dead-letter queue: %w", err)
 	}
-	if err := channel.QueueBind(DeadQueue, "notifications.failed", DeadExchange, false, nil); err != nil {
+	if err := channel.QueueBind(DeadQueue, notificationsDeadKey, DeadExchange, false, nil); err != nil {
 		_ = channel.Close()
 		return nil, fmt.Errorf("bind replay dead-letter queue: %w", err)
 	}
@@ -443,15 +430,9 @@ func (r *DeadLetterReplayer) Replay(ctx context.Context, limit int) (int, error)
 			_ = delivery.Nack(false, true)
 			return replayed, fmt.Errorf("republish dead-letter notification: %w", err)
 		}
-		select {
-		case confirmation, open := <-r.confirmations:
-			if !open || !confirmation.Ack {
-				_ = delivery.Nack(false, true)
-				return replayed, fmt.Errorf("broker did not confirm dead-letter replay")
-			}
-		case <-ctx.Done():
+		if err := awaitConfirm(ctx, r.confirmations, "dead-letter replay"); err != nil {
 			_ = delivery.Nack(false, true)
-			return replayed, ctx.Err()
+			return replayed, err
 		}
 		if err := delivery.Ack(false); err != nil {
 			return replayed, fmt.Errorf("ack replayed dead letter: %w", err)
@@ -566,4 +547,18 @@ func notificationHref(eventType, purchaseID, role string) string {
 		return "/purchases/" + purchaseID
 	}
 	return ""
+}
+
+// awaitConfirm waits for the broker to ack the last publish on a channel in
+// confirm mode.
+func awaitConfirm(ctx context.Context, confirmations <-chan amqp.Confirmation, what string) error {
+	select {
+	case confirmation, ok := <-confirmations:
+		if !ok || !confirmation.Ack {
+			return fmt.Errorf("broker did not confirm %s", what)
+		}
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
 }
