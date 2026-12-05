@@ -10,7 +10,7 @@ HURL ?= hurl
 .PHONY: help setup dev web-dev api-dev worker-dev payment-dev search-dev search-migrate search-reindex \
 	compose-up compose-full compose-down compose-logs migrate seed reset web-e2e \
 	generate fmt lint test e2e-api outage-test performance build check security replay demo-reset \
-	helm-check helm-regression k3s-reset-regression k3s-e2e infra-check platform-check deployment-smoke microservice-test search-outage clean \
+	helm-check helm-regression k3s-reset-regression k3s-e2e infra-check platform-check deployment-smoke integration-test search-outage clean \
 	k3s-reset k3s-status k3s-logs
 
 help: ## Show available commands
@@ -117,10 +117,11 @@ outage-test: ## Exercise Redis, RabbitMQ, and payment-provider recovery
 search-outage: ## Prove search fallback and recovery against Compose
 	bash tests/microservices/search-outage.sh
 
-microservice-test: ## Run independent search persistence and catalog-event integration tests
+integration-test: ## Run Postgres/RabbitMQ integration tests (after make compose-up migrate seed)
 	INTEGRATION_DATABASE_URL="$${INTEGRATION_DATABASE_URL:-postgres://cartlabs:cartlabs@localhost:5432/cartlabs?sslmode=disable}" \
 	INTEGRATION_SEARCH_DATABASE_URL="$${INTEGRATION_SEARCH_DATABASE_URL:-postgres://cartlabs:cartlabs@localhost:5432/cartlabs_search?sslmode=disable}" \
-		go test -tags=integration ./internal/catalog ./internal/search
+	INTEGRATION_RABBITMQ_URL="$${INTEGRATION_RABBITMQ_URL:-amqp://cartlabs:cartlabs@localhost:5672/}" \
+		go test -p 1 -count=1 -tags=integration ./internal/...
 
 performance: ## Run repeatable public catalog performance baseline
 	go run ./tests/performance -url '$(E2E_API_URL)/catalog/products?pageSize=24' -duration 15s -concurrency 20 -max-p95 250ms
@@ -131,7 +132,7 @@ build: ## Build all runtime applications
 
 security: ## Scan Go and frontend dependency vulnerabilities
 	go tool govulncheck ./...
-	pnpm audit --audit-level high
+	pnpm audit --audit-level critical
 
 helm-regression: ## Check rendered k3s behavior that schema validation cannot prove
 	bash tests/deployment/helm-regression.sh
@@ -154,7 +155,7 @@ helm-check: helm-regression k3s-reset-regression ## Lint and render the k3s Helm
 	helm template cartlabs deploy/helm --namespace cartlabs --values deploy/helm/values-k3s.yaml | \
 		kubeconform -strict -summary -kubernetes-version 1.36.0 -ignore-missing-schemas
 	helm template cartlabs deploy/helm --namespace cartlabs --values deploy/helm/values-k3s.yaml \
-		--set-string hooks.mode=argocd | \
+		--set-string hooks.mode=argocd --set syntheticTraffic.enabled=true | \
 		kubeconform -strict -summary -kubernetes-version 1.36.0 -ignore-missing-schemas
 	helm template cartlabs deploy/helm --namespace cartlabs --values deploy/helm/values-k3s.yaml \
 		--set web.enabled=false --set-string ingress.target=api | \

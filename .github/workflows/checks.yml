@@ -1,64 +1,68 @@
 name: checks
 
+# PR gate, also reused by delivery before anything is published.
+# CVE scanning lives in vulns.yml so new advisories don't block unrelated PRs.
 on:
   pull_request:
-  push:
-    branches: [master, main]
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: checks-${{ github.ref }}
-  cancel-in-progress: true
+  group: checks-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      # Docs-only PRs skip the heavy jobs; everything else runs in full.
+      - id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -z "$BASE" ]; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "$BASE...HEAD" | grep -qvE '^docs/|\.md$'; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "code=false" >> "$GITHUB_OUTPUT"
+          fi
+
   quality:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: go.mod
-          cache: true
-
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 10.32.1
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
-
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with: { go: true, node: true }
       - uses: arduino/setup-protoc@c65c819552d16ad3c9b72d9dfd5ba5237b9c906b # v3.0.0
         with:
           version: "35.1"
           repo-token: ${{ secrets.GITHUB_TOKEN }}
-
-      - run: pnpm install --frozen-lockfile
-      - run: go mod download
       - run: make generate
       - name: Check generated code drift
         run: git diff --exit-code
       - run: make lint
       - run: make test
-      - run: make security
       - run: make build
 
   api-e2e:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     # Hurl .deb depends on libxml2, which ubuntu-26.04 renamed (libxml2-16).
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: go.mod
-          cache: true
-
-      - run: go mod download
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with: { go: true }
       - name: Install Hurl
         run: |
           curl --fail --location --remote-name \
@@ -66,111 +70,52 @@ jobs:
           sudo dpkg --install hurl_8.0.1_amd64.deb
       - run: docker compose -f deploy/compose/compose.yml up -d --wait
       - run: make migrate seed
-      - run: make microservice-test
-      - name: Run API workflow tests
-        run: |
-          go build -o "$RUNNER_TEMP/cartlabs-api" ./apps/api
-          go build -o "$RUNNER_TEMP/cartlabs-mock-payment" ./apps/mock-payment
-          go build -o "$RUNNER_TEMP/cartlabs-worker" ./apps/worker
-
-          "$RUNNER_TEMP/cartlabs-worker" > "$RUNNER_TEMP/cartlabs-worker.log" 2>&1 &
-          worker_pid=$!
-          curl --fail --silent --show-error --retry 30 --retry-all-errors --retry-delay 1 \
-            http://localhost:9091/metrics > /dev/null
-
-          "$RUNNER_TEMP/cartlabs-mock-payment" > "$RUNNER_TEMP/cartlabs-mock-payment.log" 2>&1 &
-          payment_pid=$!
-          curl --fail --silent --show-error --retry 30 --retry-all-errors --retry-delay 1 \
-            http://localhost:8081/health/live > /dev/null
-
-          DEMO_MODE=true "$RUNNER_TEMP/cartlabs-api" > "$RUNNER_TEMP/cartlabs-api.log" 2>&1 &
-          api_pid=$!
-          trap 'kill "$api_pid" "$payment_pid" "$worker_pid" 2>/dev/null || true' EXIT
-          curl --fail --silent --show-error --retry 30 --retry-all-errors --retry-delay 1 \
-            http://localhost:8080/api/v1/health/ready > /dev/null
-
-          make e2e-api
+      - run: tests/e2e/api/run-stack.sh
+      # After Hurl: these tests mutate seed data the API workflows rely on.
+      - run: make integration-test
       - if: always()
         run: docker compose -f deploy/compose/compose.yml down
 
   web-e2e:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 10.32.1
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with: { node: true }
       - run: pnpm --filter web exec playwright install --with-deps chromium
       - run: make web-e2e
 
+  # Proves both Dockerfiles build. All Go images share go.Dockerfile, so one
+  # representative is enough; delivery builds and pushes the full set.
   containers:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        app:
-          [
-            api,
-            worker,
-            mock-payment,
-            migrate,
-            seed,
-            reset,
-            replay,
-            search,
-            search-migrate,
-            search-reindex,
-            synthetic-traffic,
-          ]
+        include:
+          - { app: api, dockerfile: deploy/docker/go.Dockerfile, build_args: "APP=api" }
+          - { app: web, dockerfile: deploy/docker/web.Dockerfile, build_args: "" }
     steps:
-      - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/build-push-action@v6
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
         with:
           context: .
-          file: deploy/docker/go.Dockerfile
-          build-args: APP=${{ matrix.app }}
+          file: ${{ matrix.dockerfile }}
+          build-args: ${{ matrix.build_args }}
           push: false
-          load: true
-          tags: cartlabs-${{ matrix.app }}:ci
-      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          scan-type: image
-          image-ref: cartlabs-${{ matrix.app }}:ci
-          version: v0.70.0
-          severity: HIGH,CRITICAL
-          ignore-unfixed: true
-          exit-code: "1"
+          cache-from: type=gha,scope=${{ matrix.app }}
 
-  web-container:
+  # Secrets and IaC misconfiguration only; dependency CVEs are in vulns.yml.
+  config-scan:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: deploy/docker/web.Dockerfile
-          push: false
-          load: true
-          tags: cartlabs-web:ci
-      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          scan-type: image
-          image-ref: cartlabs-web:ci
-          version: v0.70.0
-          severity: HIGH,CRITICAL
-          ignore-unfixed: true
-          exit-code: "1"
-
-  security:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -180,53 +125,37 @@ jobs:
           scan-type: fs
           scan-ref: .
           version: v0.70.0
-          scanners: vuln,secret,misconfig
+          scanners: secret,misconfig
           severity: HIGH,CRITICAL
           exit-code: "1"
 
   platform:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: azure/setup-helm@v4
+      - uses: actions/checkout@v7
+      - uses: azure/setup-helm@v5
         with: { version: v4.2.3 }
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: { python-version: "3.13" }
       - run: pip install ansible-core==2.21.2 ansible-lint==26.6.0
-      - name: Validate Helm chart
+      - name: Install kubeconform
         run: |
-          helm lint deploy/helm --values deploy/helm/values-local.yaml
-          helm lint deploy/helm --values deploy/helm/values-k3s.yaml \
-            --set-string hooks.mode=argocd --set syntheticTraffic.enabled=true
-          helm lint deploy/helm --values deploy/helm/values-k3s.yaml
-          helm lint deploy/helm --values deploy/helm/values-k3s.yaml \
-            --set web.enabled=false --set-string ingress.target=api
-          helm template cartlabs deploy/helm --namespace cartlabs \
-            --values deploy/helm/values-local.yaml > "$RUNNER_TEMP/cartlabs.yaml"
-          helm template cartlabs deploy/helm --namespace cartlabs \
-            --values deploy/helm/values-k3s.yaml \
-            --set-string hooks.mode=argocd --set syntheticTraffic.enabled=true \
-            > "$RUNNER_TEMP/cartlabs-gitops.yaml"
-          helm template cartlabs deploy/helm --namespace cartlabs \
-            --values deploy/helm/values-k3s.yaml > "$RUNNER_TEMP/cartlabs-k3s.yaml"
-          helm template cartlabs deploy/helm --namespace cartlabs \
-            --values deploy/helm/values-k3s.yaml \
-            --set web.enabled=false --set-string ingress.target=api \
-            > "$RUNNER_TEMP/cartlabs-k3s-backend.yaml"
-          docker run --rm -v "$RUNNER_TEMP:/work:ro" \
-            ghcr.io/yannh/kubeconform@sha256:faffaf43f95aa6425306e1ab8d6fcad72acb9049158f38e574c085ea1ec0f64e \
-            -strict -summary -kubernetes-version 1.36.0 -ignore-missing-schemas /work/cartlabs.yaml
-          docker run --rm -v "$RUNNER_TEMP:/work:ro" \
-            ghcr.io/yannh/kubeconform@sha256:faffaf43f95aa6425306e1ab8d6fcad72acb9049158f38e574c085ea1ec0f64e \
-            -strict -summary -kubernetes-version 1.36.0 -ignore-missing-schemas /work/cartlabs-gitops.yaml
-          docker run --rm -v "$RUNNER_TEMP:/work:ro" \
-            ghcr.io/yannh/kubeconform@sha256:faffaf43f95aa6425306e1ab8d6fcad72acb9049158f38e574c085ea1ec0f64e \
-            -strict -summary -kubernetes-version 1.36.0 -ignore-missing-schemas /work/cartlabs-k3s.yaml
-          docker run --rm -v "$RUNNER_TEMP:/work:ro" \
-            ghcr.io/yannh/kubeconform@sha256:faffaf43f95aa6425306e1ab8d6fcad72acb9049158f38e574c085ea1ec0f64e \
-            -strict -summary -kubernetes-version 1.36.0 -ignore-missing-schemas /work/cartlabs-k3s-backend.yaml
-      - name: Validate Ansible
-        working-directory: infra/ansible
+          curl --fail --location \
+            https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-amd64.tar.gz \
+            | sudo tar -xz -C /usr/local/bin kubeconform
+      - run: make platform-check
+
+  # Single required status check for branch protection. Skipped jobs
+  # (docs-only PRs) count as passing; failed or cancelled ones do not.
+  ok:
+    if: always()
+    needs: [changes, quality, api-e2e, web-e2e, containers, config-scan, platform]
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
-          ansible-lint playbook.yml
-          ansible-playbook -i inventory.example.yml playbook.yml --syntax-check
+          echo "$RESULTS"
+          case " $RESULTS " in *" failure "*|*" cancelled "*) exit 1 ;; esac
