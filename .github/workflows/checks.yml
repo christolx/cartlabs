@@ -48,7 +48,8 @@ jobs:
       - run: make build
 
   api-e2e:
-    runs-on: ubuntu-latest
+    # Hurl .deb depends on libxml2, which ubuntu-26.04 renamed (libxml2-16).
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
