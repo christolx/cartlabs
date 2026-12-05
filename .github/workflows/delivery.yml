@@ -25,6 +25,7 @@ jobs:
     secrets: inherit
 
   publish:
+    name: publish (${{ matrix.app }})
     needs: [checks, vulns]
     runs-on: ubuntu-latest
     permissions:

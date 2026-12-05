@@ -22,6 +22,7 @@ jobs:
       - run: make security
 
   images:
+    name: images (${{ matrix.app }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

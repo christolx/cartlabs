@@ -90,6 +90,7 @@ jobs:
   # Proves both Dockerfiles build. All Go images share go.Dockerfile, so one
   # representative is enough; delivery builds and pushes the full set.
   containers:
+    name: containers (${{ matrix.app }})
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
