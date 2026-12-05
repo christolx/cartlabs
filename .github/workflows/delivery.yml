@@ -1,6 +1,6 @@
 name: delivery
 
-# Only path to the cluster: checks -> publish images -> promote via GitOps.
+# Only path to the cluster: checks + vulns -> publish images -> promote via GitOps.
 on:
   push:
     branches: [master]
@@ -20,8 +20,12 @@ jobs:
     uses: ./.github/workflows/checks.yml
     secrets: inherit
 
+  vulns:
+    uses: ./.github/workflows/vulns.yml
+    secrets: inherit
+
   publish:
-    needs: checks
+    needs: [checks, vulns]
     runs-on: ubuntu-latest
     permissions:
       contents: read

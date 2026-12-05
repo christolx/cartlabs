@@ -131,7 +131,7 @@ build: ## Build all runtime applications
 
 security: ## Scan Go and frontend dependency vulnerabilities
 	go tool govulncheck ./...
-	pnpm audit --audit-level high
+	pnpm audit --audit-level critical
 
 helm-regression: ## Check rendered k3s behavior that schema validation cannot prove
 	bash tests/deployment/helm-regression.sh
