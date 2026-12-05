@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { ReasonForm } from "@/components/reason-form";
 import { useCallback, useMemo, useState, type FormEvent } from "react";
 import type { components } from "@/lib/api/schema";
 import { RequireRole } from "@/components/require-role";
@@ -265,45 +266,29 @@ function ProductEnforcementContent() {
                     </section>
                   </div>
                   <div className="moderation-actions">
-                    <details>
-                      <summary>
-                        {target === "suspended"
+                    <ReasonForm
+                      summary={
+                        target === "suspended"
                           ? "Suspend listing"
-                          : "Reinstate listing"}
-                      </summary>
-                      <form
-                        className="stack-form compact-form"
-                        onSubmit={(event) =>
-                          void updateStatus(event, product.id, target)
-                        }
-                      >
-                        <p>
-                          {target === "suspended"
-                            ? "Listing becomes unavailable to catalog, cart additions, and checkout."
-                            : "Store approval and product completeness are revalidated."}
-                        </p>
-                        <label>
-                          <span>Reason</span>
-                          <textarea
-                            name="reason"
-                            minLength={1}
-                            maxLength={500}
-                            rows={3}
-                            required
-                          />
-                        </label>
-                        <button
-                          className={
-                            target === "suspended"
-                              ? "button button-danger"
-                              : "button button-primary"
-                          }
-                          disabled={busy === product.id}
-                        >
-                          {busy === product.id ? "Saving" : `Confirm ${target}`}
-                        </button>
-                      </form>
-                    </details>
+                          : "Reinstate listing"
+                      }
+                      description={
+                        target === "suspended"
+                          ? "Listing becomes unavailable to catalog, cart additions, and checkout."
+                          : "Store approval and product completeness are revalidated."
+                      }
+                      label="Reason"
+                      name="reason"
+                      minLength={1}
+                      danger={target === "suspended"}
+                      busy={busy === product.id}
+                      submitLabel={
+                        busy === product.id ? "Saving" : `Confirm ${target}`
+                      }
+                      onSubmit={(event) =>
+                        void updateStatus(event, product.id, target)
+                      }
+                    />
                   </div>
                 </div>
               </details>

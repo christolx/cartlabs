@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState, type FormEvent } from "react";
+import { ReasonForm } from "@/components/reason-form";
 import type { components } from "@/lib/api/schema";
 import { RequireRole } from "@/components/require-role";
 import { useSession } from "@/components/session-provider";
@@ -186,49 +187,34 @@ function StoreModerationContent() {
                           ...(store.status === "pending" ? ["rejected"] : []),
                         ] as ModerationStatus[]
                       ).map((status) => (
-                        <details key={status}>
-                          <summary>
-                            {status === "approved"
+                        <ReasonForm
+                          key={status}
+                          summary={
+                            status === "approved"
                               ? store.status === "rejected"
                                 ? "Re-verify"
                                 : "Verify"
-                              : "Reject"}
-                          </summary>
-                          <form
-                            className="stack-form compact-form"
-                            onSubmit={(event) =>
-                              void moderate(event, store.id, status)
-                            }
-                          >
-                            <p>
-                              This updates public store availability immediately
-                              after server confirmation.
-                            </p>
-                            <label>
-                              <span>Verification note</span>
-                              <textarea
-                                name="note"
-                                minLength={2}
-                                maxLength={500}
-                                rows={3}
-                                required={status === "rejected"}
-                              />
-                            </label>
-                            <button
-                              className={
-                                status === "approved"
-                                  ? "button button-primary"
-                                  : "button button-danger"
-                              }
-                              disabled={busy === store.id}
-                            >
+                              : "Reject"
+                          }
+                          description="This updates public store availability immediately after server confirmation."
+                          label="Verification note"
+                          name="note"
+                          minLength={2}
+                          required={status === "rejected"}
+                          danger={status !== "approved"}
+                          busy={busy === store.id}
+                          submitLabel={
+                            <>
                               Confirm{" "}
                               {status === "approved"
                                 ? "verification"
                                 : "rejection"}
-                            </button>
-                          </form>
-                        </details>
+                            </>
+                          }
+                          onSubmit={(event) =>
+                            void moderate(event, store.id, status)
+                          }
+                        />
                       ))
                     )}
                   </div>
