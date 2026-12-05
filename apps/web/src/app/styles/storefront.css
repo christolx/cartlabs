@@ -704,7 +704,7 @@
   border-right: 1px solid var(--color-border);
   padding: 18px 0;
   background: var(--color-white);
-  font-family: var(--font-display), Impact, sans-serif;
+  font-family: var(--font-heading);
   text-transform: uppercase;
 }
 .hero-kicker span {
@@ -730,7 +730,7 @@
 }
 .hero-copy h1 {
   margin: 22px 0 0 31px;
-  font-family: var(--font-display), Impact, sans-serif;
+  font-family: var(--font-heading);
   font-size: clamp(64px, 5.8vw, 84px);
   font-weight: 400;
   letter-spacing: -0.01em;
@@ -934,7 +934,7 @@
 .editorial-card .product-copy h3 {
   overflow: hidden;
   margin: 0;
-  font-family: var(--font-display), Impact, sans-serif;
+  font-family: var(--font-heading);
   font-size: 16px;
   font-weight: 400;
   letter-spacing: 0.025em;
