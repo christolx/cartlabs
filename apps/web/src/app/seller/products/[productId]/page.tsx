@@ -7,64 +7,18 @@ import type { components } from "@/lib/api/schema";
 import { RequireRole } from "@/components/require-role";
 import { useSession } from "@/components/session-provider";
 import { ErrorState, LoadingState } from "@/components/async-state";
-import { Money, Status } from "@/components/marketplace-ui";
+import { Status } from "@/components/marketplace-ui";
 import { ProductImageManager } from "@/components/product-image-manager";
 import { errorMessage } from "@/lib/api/browser";
 import { useResource } from "@/lib/use-resource";
-import { formatDate, plural } from "@/lib/format";
-import { hasSellableVariant } from "@/lib/products";
+import { formatDate } from "@/lib/format";
+import { ProductIdentityForm } from "./product-identity-form";
+import { productReadiness } from "./product-readiness";
+import { PublicationSidebar } from "./publication-sidebar";
+import { VariantInventorySection } from "./variant-inventory-section";
 
 type Product = components["schemas"]["ProductDetail"];
 type Category = components["schemas"]["Category"];
-
-function VariantAttributeFields() {
-  const [rows, setRows] = useState([{ id: 0, key: "", value: "" }]);
-  return (
-    <div className="attribute-fields">
-      <span>Attributes</span>
-      {rows.map((row, index) => (
-        <div className="attribute-row" key={row.id}>
-          <input
-            name="attributeKey"
-            aria-label={`Attribute ${index + 1} name`}
-            placeholder="Name"
-          />
-          <input
-            name="attributeValue"
-            aria-label={`Attribute ${index + 1} value`}
-            placeholder="Value"
-          />
-          {rows.length > 1 ? (
-            <button
-              className="text-button"
-              type="button"
-              aria-label={`Remove attribute ${index + 1}`}
-              onClick={() =>
-                setRows((current) =>
-                  current.filter((item) => item.id !== row.id),
-                )
-              }
-            >
-              −
-            </button>
-          ) : null}
-        </div>
-      ))}
-      <button
-        className="text-button attribute-add"
-        type="button"
-        onClick={() =>
-          setRows((current) => [
-            ...current,
-            { id: Date.now(), key: "", value: "" },
-          ])
-        }
-      >
-        + Add attribute
-      </button>
-    </div>
-  );
-}
 
 function ProductManagementContent() {
   const { productId } = useParams<{ productId: string }>();
@@ -189,35 +143,7 @@ function ProductManagementContent() {
       />
     );
   if (!product) return <LoadingState label="Loading product" />;
-  const canPublish =
-    (product.status === "draft" || product.status === "archived") &&
-    hasSellableVariant(product) &&
-    product.images.length > 0;
-  const hasStock = hasSellableVariant(product);
-  const readiness = [
-    {
-      href: "#identity",
-      label: "Product details",
-      detail: "Category, name, URL, description",
-      complete: true,
-    },
-    {
-      href: "#variants",
-      label: "In-stock variant",
-      detail: hasStock
-        ? `${product.variants.length} ${plural(product.variants.length, "variant")} ready`
-        : "Add active stock before publishing",
-      complete: hasStock,
-    },
-    {
-      href: "#media",
-      label: "Product image",
-      detail: product.images.length
-        ? `${product.images.length} of 8 images uploaded`
-        : "Upload at least one image",
-      complete: product.images.length > 0,
-    },
-  ];
+  const { canPublish, items: readiness } = productReadiness(product);
   return (
     <>
       <header className="product-editor-header">
@@ -249,170 +175,18 @@ function ProductManagementContent() {
       ) : null}
       <div className="product-editor-layout">
         <div className="product-editor-main">
-          <section className="form-panel product-editor-section" id="identity">
-            <h2>Product identity</h2>
-            <form className="stack-form" onSubmit={updateProduct}>
-              <label>
-                <span>Category</span>
-                <select
-                  name="categoryId"
-                  defaultValue={product.category.id}
-                  required
-                  disabled={Boolean(busy)}
-                >
-                  {categories.map((category) => (
-                    <option key={category.id} value={category.id}>
-                      {category.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                <span>Name</span>
-                <input
-                  name="name"
-                  defaultValue={product.name}
-                  required
-                  disabled={Boolean(busy)}
-                />
-              </label>
-              <label>
-                <span>Slug</span>
-                <input
-                  name="slug"
-                  pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
-                  defaultValue={product.slug}
-                  required
-                  disabled={Boolean(busy)}
-                />
-              </label>
-              <label>
-                <span>Description</span>
-                <textarea
-                  name="description"
-                  rows={6}
-                  defaultValue={product.description}
-                  required
-                  disabled={Boolean(busy)}
-                />
-              </label>
-              <button
-                className="button button-primary"
-                disabled={Boolean(busy)}
-              >
-                Save product details
-              </button>
-            </form>
-          </section>
-          <section className="form-panel product-editor-section" id="variants">
-            <div className="panel-heading-row">
-              <div>
-                <h2>Variants and inventory</h2>
-                <p>Track price and stock for each sellable option.</p>
-              </div>
-              <span className="count-badge">{product.variants.length}</span>
-            </div>
-            <p className="editor-section-note">
-              Existing variants cannot be edited or deleted.
-            </p>
-            <div className="variant-management-list">
-              {product.variants.map((variant) => (
-                <article className="variant-record" key={variant.id}>
-                  <div className="variant-record-copy">
-                    <div className="variant-record-title">
-                      <h3>{variant.name}</h3>
-                      <span>{variant.sku}</span>
-                    </div>
-                    {Object.keys(variant.attributes).length ? (
-                      <p>
-                        {Object.entries(variant.attributes)
-                          .map(([key, value]) => `${key}: ${value}`)
-                          .join(", ")}
-                      </p>
-                    ) : null}
-                  </div>
-                  <dl className="variant-record-metrics">
-                    <div>
-                      <dt>Stock</dt>
-                      <dd>{variant.stock}</dd>
-                    </div>
-                    <div>
-                      <dt>Price</dt>
-                      <dd>
-                        <Money value={variant.priceMinor} />
-                      </dd>
-                    </div>
-                  </dl>
-                  <details className="variant-inventory-control">
-                    <summary>Adjust inventory</summary>
-                    <form
-                      className="stack-form compact-form"
-                      onSubmit={(event) =>
-                        void adjustInventory(event, variant.id)
-                      }
-                    >
-                      <label>
-                        <span>Change</span>
-                        <input
-                          name="delta"
-                          type="number"
-                          required
-                          min={-1000000}
-                          max={1000000}
-                        />
-                      </label>
-                      <label>
-                        <span>Reason</span>
-                        <input
-                          name="reason"
-                          minLength={2}
-                          maxLength={500}
-                          required
-                        />
-                      </label>
-                      <button
-                        className="button button-secondary"
-                        disabled={Boolean(busy)}
-                      >
-                        Apply adjustment
-                      </button>
-                    </form>
-                  </details>
-                </article>
-              ))}
-            </div>
-            <details className="management-disclosure">
-              <summary>Add variant</summary>
-              <form
-                className="stack-form two-column-form compact-form"
-                onSubmit={addVariant}
-              >
-                <label>
-                  <span>SKU</span>
-                  <input name="sku" required />
-                </label>
-                <label>
-                  <span>Variant name</span>
-                  <input name="name" required />
-                </label>
-                <label>
-                  <span>Price (IDR)</span>
-                  <input name="priceMinor" type="number" min="0" required />
-                </label>
-                <label>
-                  <span>Initial stock</span>
-                  <input name="stock" type="number" min="0" required />
-                </label>
-                <VariantAttributeFields />
-                <button
-                  className="button button-primary form-wide"
-                  disabled={Boolean(busy)}
-                >
-                  Add variant
-                </button>
-              </form>
-            </details>
-          </section>
+          <ProductIdentityForm
+            product={product}
+            categories={categories}
+            busy={busy}
+            onSubmit={updateProduct}
+          />
+          <VariantInventorySection
+            variants={product.variants}
+            busy={busy}
+            onAdjustInventory={adjustInventory}
+            onAddVariant={addVariant}
+          />
           <div id="media" className="editor-media-section">
             <ProductImageManager
               productId={productId}
@@ -422,100 +196,34 @@ function ProductManagementContent() {
             />
           </div>
         </div>
-        <aside className="editor-sidebar" id="publication">
-          <section className="editor-readiness-panel">
-            <div className="editor-sidebar-heading">
-              <div>
-                <span>Publication</span>
-                <h2>Listing readiness</h2>
-              </div>
-              <strong>
-                {readiness.filter((item) => item.complete).length} /{" "}
-                {readiness.length}
-              </strong>
-            </div>
-            <ol className="editor-readiness-list">
-              {readiness.map((item) => (
-                <li
-                  className={item.complete ? "is-complete" : ""}
-                  key={item.href}
-                >
-                  <a href={item.href}>
-                    <i aria-hidden="true">{item.complete ? "✓" : "!"}</i>
-                    <span>
-                      <strong>{item.label}</strong>
-                      <small>{item.detail}</small>
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ol>
-            <div className="editor-publication-action">
-              {product.status === "published" ? (
-                <>
-                  <p>
-                    Archive removes listing from marketplace until you republish
-                    it.
-                  </p>
-                  <button
-                    className="button button-secondary"
-                    type="button"
-                    disabled={Boolean(busy)}
-                    onClick={() =>
-                      void run(
-                        "archive",
-                        `/seller/products/${productId}/archive`,
-                        {
-                          method: "POST",
-                        },
-                        "Listing archived.",
-                      )
-                    }
-                  >
-                    {busy === "archive" ? "Archiving" : "Archive listing"}
-                  </button>
-                </>
-              ) : product.status === "suspended" ? (
-                <p>Admin reinstatement required.</p>
-              ) : (
-                <>
-                  <p>
-                    Publishing is immediate. Product needs active in-stock
-                    variant and image.
-                  </p>
-                  <button
-                    className="button button-primary"
-                    type="button"
-                    disabled={!canPublish || Boolean(busy)}
-                    onClick={() =>
-                      void run(
-                        "publish",
-                        `/seller/products/${productId}/publish`,
-                        {
-                          method: "POST",
-                        },
-                        product.status === "archived"
-                          ? "Listing republished."
-                          : "Listing published.",
-                      )
-                    }
-                  >
-                    {busy === "publish"
-                      ? "Publishing"
-                      : product.status === "archived"
-                        ? "Republish"
-                        : "Publish"}
-                  </button>
-                  {!canPublish ? (
-                    <p className="helper-text">
-                      Complete missing items above to enable publishing.
-                    </p>
-                  ) : null}
-                </>
-              )}
-            </div>
-          </section>
-        </aside>
+        <PublicationSidebar
+          status={product.status}
+          readiness={readiness}
+          canPublish={canPublish}
+          busy={busy}
+          onArchive={() =>
+            void run(
+              "archive",
+              `/seller/products/${productId}/archive`,
+              {
+                method: "POST",
+              },
+              "Listing archived.",
+            )
+          }
+          onPublish={() =>
+            void run(
+              "publish",
+              `/seller/products/${productId}/publish`,
+              {
+                method: "POST",
+              },
+              product.status === "archived"
+                ? "Listing republished."
+                : "Listing published.",
+            )
+          }
+        />
       </div>
     </>
   );
