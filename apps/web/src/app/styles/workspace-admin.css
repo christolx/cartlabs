@@ -359,7 +359,7 @@
 }
 
 .product-status-tabs button {
-  min-height: 40px;
+  min-height: var(--control-height);
   border: 0;
   border-right: var(--keyline);
   padding-inline: 14px;

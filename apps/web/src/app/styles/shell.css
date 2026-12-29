@@ -450,6 +450,21 @@ body {
   font-weight: 700;
   text-transform: uppercase;
 }
+/* Extends the tap area to 44px without moving surrounding layout. */
+.text-link,
+.back-link,
+.seller-store-link {
+  position: relative;
+}
+.text-link::after,
+.back-link::after,
+.seller-store-link::after {
+  position: absolute;
+  inset: 50% 0 auto;
+  height: var(--touch-target);
+  content: "";
+  transform: translateY(-50%);
+}
 
 .text-link:hover {
   text-decoration: underline;

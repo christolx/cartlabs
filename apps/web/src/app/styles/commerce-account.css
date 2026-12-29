@@ -402,7 +402,7 @@ details summary {
 }
 
 .ledger-tab {
-  min-height: 42px;
+  min-height: var(--control-height);
   border: 0;
   border-right: var(--keyline);
   padding: 0 14px;
