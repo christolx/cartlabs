@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useSession } from "@/components/session-provider";
 import { roleNavLinks } from "@/lib/navigation";
@@ -43,6 +43,15 @@ export function SiteHeader() {
       unsubscribe();
     };
   }, [request, status, user?.role]);
+  const workspaceNavRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // Narrow screens scroll this row sideways; keep the current page in view.
+    const row = workspaceNavRef.current;
+    const current = row?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (row && current)
+      row.scrollLeft =
+        current.offsetLeft - (row.clientWidth - current.offsetWidth) / 2;
+  }, [pathname, user?.role]);
   function renderNavLink(
     [label, href]: readonly [string, string],
     matchDescendants = true,
@@ -80,6 +89,7 @@ export function SiteHeader() {
           {user ? (
             <div
               className="nav-workspace"
+              ref={workspaceNavRef}
               role="group"
               aria-label={`${user.role} workspace`}
             >
