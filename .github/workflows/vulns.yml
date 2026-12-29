@@ -42,6 +42,8 @@ jobs:
           context: .
           file: ${{ matrix.dockerfile }}
           build-args: ${{ matrix.build_args }}
+          # Cached layers would freeze `apk upgrade` at old package versions.
+          no-cache-filters: runtime
           push: false
           load: true
           tags: cartlabs-${{ matrix.app }}:scan

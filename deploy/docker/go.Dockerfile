@@ -16,7 +16,7 @@ RUN for app in ${APP} ${EXTRA_APPS}; do \
     done \
     && mv "/out/${APP}" /out/app
 
-FROM alpine:3.22
+FROM alpine:3.22 AS runtime
 
 RUN apk upgrade --no-cache \
     && apk add --no-cache ca-certificates \
