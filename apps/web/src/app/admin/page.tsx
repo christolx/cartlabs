@@ -14,14 +14,22 @@ type Overview = components["schemas"]["AdminOverview"];
 function AdminOverviewContent() {
   const { request } = useSession();
   const fetchOverview = useCallback(
-    () => request<Overview>("/admin/overview"),
+    async () => ({
+      ...(await request<Overview>("/admin/overview")),
+      loadedAt: new Date(),
+    }),
     [request],
   );
   const {
     data: overview,
     error,
     reload: load,
-  } = useResource(fetchOverview, "Marketplace overview unavailable.");
+  } = useResource(
+    fetchOverview,
+    "Marketplace overview unavailable.",
+    undefined,
+    "admin-overview",
+  );
   if (error)
     return (
       <ErrorState
@@ -35,7 +43,7 @@ function AdminOverviewContent() {
     <>
       <PageHeading
         title="Marketplace overview"
-        description={`Current operating totals as of ${new Date().toLocaleString("id-ID")}. No historical trend data.`}
+        description={`Current operating totals as of ${overview.loadedAt.toLocaleString("id-ID")}. No historical trend data.`}
         family="ADMIN / OVERVIEW"
         index="01"
         meta={<span>Live operating totals</span>}

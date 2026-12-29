@@ -29,7 +29,7 @@ function CartContent() {
     setData: setCart,
     error,
     reload: load,
-  } = useResource(fetchCart, "Cart unavailable.", announceCart);
+  } = useResource(fetchCart, "Cart unavailable.", announceCart, "cart");
 
   async function update(variantId: string, quantity: number) {
     setBusyId(variantId);
@@ -145,6 +145,7 @@ function CartContent() {
                       <label>
                         <span>Quantity</span>
                         <input
+                          key={item.quantity}
                           type="number"
                           min="1"
                           max={Math.max(1, item.availableStock)}

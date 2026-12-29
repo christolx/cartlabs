@@ -33,7 +33,12 @@ function ProductEnforcementContent() {
     setData: setItems,
     error,
     reload: load,
-  } = useResource(fetchItems, "Listing enforcement unavailable.");
+  } = useResource(
+    fetchItems,
+    "Listing enforcement unavailable.",
+    undefined,
+    "admin-products",
+  );
 
   const filtered = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase();

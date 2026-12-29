@@ -30,7 +30,12 @@ function UserManagementContent() {
     setData: setItems,
     error,
     reload: load,
-  } = useResource(fetchItems, "User management unavailable.");
+  } = useResource(
+    fetchItems,
+    "User management unavailable.",
+    undefined,
+    "admin-users",
+  );
   const filtered = useMemo(
     () =>
       (items ?? []).filter((item) => {

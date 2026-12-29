@@ -25,7 +25,12 @@ function ProductsContent() {
     data: items,
     error,
     reload: load,
-  } = useResource(fetchItems, "Products unavailable.");
+  } = useResource(
+    fetchItems,
+    "Products unavailable.",
+    undefined,
+    "seller-products",
+  );
   const filtered = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase();
     return (items ?? []).filter(

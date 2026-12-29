@@ -35,7 +35,12 @@ function SellerHomeContent() {
     data,
     error,
     reload: load,
-  } = useResource(fetchWorkspace, "Seller workspace unavailable.");
+  } = useResource(
+    fetchWorkspace,
+    "Seller workspace unavailable.",
+    undefined,
+    "seller-home",
+  );
   if (error)
     return (
       <ErrorState
