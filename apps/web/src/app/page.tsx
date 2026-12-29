@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { loadCatalogPage } from "@/app/catalog-actions";
 import { CatalogClearLink } from "@/components/catalog-clear-link";
+import { CatalogFilterForm } from "@/components/catalog-filter-form";
 import { CatalogProductList } from "@/components/catalog-product-list";
 import {
   APIError,
@@ -146,7 +147,7 @@ export default async function Home({
         <h2 id="catalog-title" className="sr-only">
           Catalog
         </h2>
-        <form key={filterFormKey} className="filters" method="get" action="/">
+        <CatalogFilterForm key={filterFormKey} action="/">
           <div className="field search-field">
             <label className="search-icon" htmlFor="q" aria-label="Search">
               <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -211,7 +212,7 @@ export default async function Home({
               Clear
             </CatalogClearLink>
           </div>
-        </form>
+        </CatalogFilterForm>
         {invalidFilters ? (
           <div className="state-panel" role="alert">
             <h2>Invalid filters</h2>

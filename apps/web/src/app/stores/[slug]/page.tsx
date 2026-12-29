@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import { CatalogFilterForm } from "@/components/catalog-filter-form";
 import { ProductCard } from "@/components/product-card";
 import {
   APIError,
@@ -147,7 +148,10 @@ export default async function StorePage({
             {catalog ? `${catalog.total} published products` : "Store catalog"}
           </p>
         </div>
-        <form className="filters" method="get">
+        <CatalogFilterForm
+          key={JSON.stringify(filters)}
+          action={`/stores/${slug}`}
+        >
           <div className="field search-field">
             <label htmlFor="q">Search this store</label>
             <input id="q" name="q" defaultValue={filters.q} maxLength={100} />
@@ -205,7 +209,7 @@ export default async function StorePage({
               Clear
             </Link>
           </div>
-        </form>
+        </CatalogFilterForm>
         {invalid ? (
           <div className="state-panel" role="alert">
             <h2>Invalid filters</h2>

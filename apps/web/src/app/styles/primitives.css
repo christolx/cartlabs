@@ -129,6 +129,15 @@ input::placeholder {
   height: 18px;
   accent-color: var(--color-action);
 }
+.filters ~ * {
+  transition: opacity var(--motion-fast);
+}
+.filters[aria-busy="true"] ~ * {
+  opacity: 0.45;
+}
+.filters[aria-busy="true"] .button {
+  cursor: progress;
+}
 .filter-actions {
   display: flex;
   grid-column: span 3;
