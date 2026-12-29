@@ -5,6 +5,7 @@ import { CatalogProductList } from "@/components/catalog-product-list";
 import {
   APIError,
   apiGet,
+  getCategories,
   type Category,
   type ProductPage,
 } from "@/lib/api/client";
@@ -52,14 +53,10 @@ export default async function Home({
   let loadError = false;
   if (!invalidFilters) {
     try {
-      const products = await apiGet<ProductPage>(
-        `/catalog/products?${query.toString()}`,
-      );
-      const categoryResponse = await apiGet<{ items: Category[] }>(
-        "/categories",
-      );
-      catalog = products;
-      categories = categoryResponse.items;
+      [catalog, categories] = await Promise.all([
+        apiGet<ProductPage>(`/catalog/products?${query.toString()}`),
+        getCategories(),
+      ]);
     } catch (error) {
       console.error("catalog load failed", {
         name: error instanceof Error ? error.name : "Unknown",

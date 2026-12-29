@@ -4,6 +4,11 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   output: process.env.VERCEL ? undefined : "standalone",
   outputFileTracingRoot: path.join(process.cwd(), "../.."),
+  experimental: {
+    // Reuse a just-visited catalog, product, or store page for 30 seconds.
+    // Checkout always reads live price and stock from the API.
+    staleTimes: { dynamic: 30 },
+  },
   images: {
     remotePatterns: [
       {

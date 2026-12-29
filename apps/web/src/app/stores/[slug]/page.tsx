@@ -7,7 +7,7 @@ import { ProductCard } from "@/components/product-card";
 import {
   APIError,
   apiGet,
-  type Category,
+  getCategories,
   type ProductPage,
 } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
@@ -50,13 +50,6 @@ export default async function StorePage({
   searchParams,
 }: PageProps<"/stores/[slug]"> & { searchParams: Promise<CatalogSearch> }) {
   const [{ slug }, filters] = await Promise.all([params, searchParams]);
-  let store: Store;
-  try {
-    store = await getStore(slug);
-  } catch (error) {
-    if (error instanceof APIError && error.status === 404) notFound();
-    throw error;
-  }
   const parsedFilters = parseCatalogSearch(filters);
   const { invalid } = parsedFilters;
   const query = buildCatalogQuery(
@@ -64,19 +57,24 @@ export default async function StorePage({
     filters,
     parsedFilters,
   );
-  let catalog: ProductPage | null = null;
-  let categories: Category[] = [];
-  let failed = false;
-  if (!invalid) {
-    try {
-      [catalog, { items: categories }] = await Promise.all([
+  // Start the catalog alongside the profile; a missing store still wins below.
+  const catalogLoad = invalid
+    ? null
+    : Promise.all([
         apiGet<ProductPage>(`/catalog/products?${query}`),
-        apiGet<{ items: Category[] }>("/categories"),
-      ]);
-    } catch {
-      failed = true;
-    }
+        getCategories(),
+      ]).catch(() => null);
+  let store: Store;
+  try {
+    store = await getStore(slug);
+  } catch (error) {
+    if (error instanceof APIError && error.status === 404) notFound();
+    throw error;
   }
+  const loaded = await catalogLoad;
+  const catalog = loaded?.[0] ?? null;
+  const categories = loaded?.[1] ?? [];
+  const failed = !invalid && !loaded;
   const pages = catalog
     ? Math.max(1, Math.ceil(catalog.total / catalog.pageSize))
     : 1;
