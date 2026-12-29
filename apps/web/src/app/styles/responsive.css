@@ -708,6 +708,14 @@
     --page-gutter: 16px;
   }
 
+  .workspace-loading {
+    gap: 24px;
+  }
+
+  .workspace-loading-masthead {
+    grid-template-columns: 36px minmax(0, 1fr);
+  }
+
   .header-inner,
   .site-header nav {
     min-width: 0;

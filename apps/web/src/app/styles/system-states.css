@@ -69,18 +69,74 @@
   font-weight: 700;
 }
 
-.state-loading {
-  padding: var(--space-8);
-  justify-items: start;
+/* Mirrors the workspace masthead so content replaces it without a jump.
+   The short delay keeps fast loads from flashing a skeleton. */
+.workspace-loading {
+  display: grid;
+  gap: 32px;
+  animation: loading-reveal 1ms 120ms both;
+}
+
+.workspace-loading-masthead {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  min-height: 180px;
+  border-block: var(--keyline);
+}
+
+.workspace-loading-masthead > i {
+  background: var(--color-black);
+}
+
+.workspace-loading-masthead > span {
+  display: grid;
   align-content: center;
+  gap: 14px;
+  padding: 20px 24px;
 }
 
-.state-loading .skeleton-line {
-  width: min(560px, 82%);
+.workspace-loading-title {
+  height: 56px;
 }
 
-.state-loading .state-index {
-  margin-bottom: 4px;
+.workspace-loading-body {
+  min-height: 320px;
+  border: var(--keyline);
+}
+
+.skeleton-block,
+.skeleton-control {
+  background: var(--color-surface);
+  animation: pulse 1.4s ease-in-out infinite alternate;
+}
+
+.skeleton-control {
+  height: var(--control-height);
+  border: var(--keyline);
+}
+
+.store-loading-profile {
+  min-height: 420px;
+  border-block: var(--keyline);
+}
+
+.product-card .skeleton-line {
+  width: 70%;
+  height: 14px;
+}
+
+.product-card .skeleton-line + .skeleton-line {
+  width: 45%;
+  margin-top: 10px;
+}
+
+@keyframes loading-reveal {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
 }
 
 .forbidden-state {
