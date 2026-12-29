@@ -252,6 +252,10 @@
 }
 
 @media (max-width: 1350px) {
+  :root {
+    /* Header wraps its navigation onto a second row. */
+    --sticky-top: 124px;
+  }
   .site-header nav {
     flex-wrap: wrap;
     gap: 0;
@@ -706,6 +710,12 @@
 
   :root {
     --page-gutter: 16px;
+    --sticky-top: 112px;
+  }
+
+  /* Signed-in headers add a third row for workspace links. */
+  :root:has(.nav-workspace) {
+    --sticky-top: 160px;
   }
 
   .workspace-loading {
@@ -1334,7 +1344,7 @@
 
   .product-editor-section,
   .editor-media-section {
-    scroll-margin-top: 168px;
+    scroll-margin-top: 0;
   }
 
   .seller-store-layout {

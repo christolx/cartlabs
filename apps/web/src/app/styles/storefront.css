@@ -204,7 +204,7 @@
 .detail-copy {
   padding-top: 10px;
   position: sticky;
-  top: 78px;
+  top: var(--sticky-top);
   min-width: 0;
   padding: 0;
   border: var(--keyline);

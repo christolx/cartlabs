@@ -154,7 +154,7 @@ details summary {
 }
 .auth-copy {
   position: sticky;
-  top: 120px;
+  top: var(--sticky-top);
 }
 .auth-copy > p:last-child {
   max-width: 48ch;
@@ -284,7 +284,7 @@ details summary {
 
 .order-summary {
   position: sticky;
-  top: 112px;
+  top: var(--sticky-top);
   padding: 26px;
   border: var(--keyline);
   border-radius: var(--radius-none);

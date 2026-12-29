@@ -774,7 +774,7 @@
 
 .next-steps-panel {
   position: sticky;
-  top: 84px;
+  top: var(--sticky-top);
 }
 
 .next-steps-list {
@@ -908,7 +908,7 @@
 
 .editor-sidebar {
   position: sticky;
-  top: 24px;
+  top: var(--sticky-top);
   min-width: 0;
 }
 
@@ -1388,7 +1388,7 @@
 
 .store-preview-panel {
   position: sticky;
-  top: 84px;
+  top: var(--sticky-top);
   min-height: 300px;
 }
 

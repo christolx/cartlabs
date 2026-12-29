@@ -59,6 +59,8 @@
   --content-max: 1400px;
   --page-gutter: 24px;
   --header-height: 58px;
+  /* Where sticky side panels rest below the sticky header. */
+  --sticky-top: calc(var(--header-height) + 20px);
   --motion-fast: 140ms ease;
   --motion-image: 420ms cubic-bezier(0.16, 1, 0.3, 1);
   --elevation-overlay: 8px 8px 0 rgb(5 5 5 / 0.18);

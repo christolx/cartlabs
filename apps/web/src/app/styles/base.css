@@ -3,6 +3,7 @@
 }
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: var(--sticky-top);
 }
 body {
   margin: 0;

@@ -40,11 +40,10 @@
   z-index: 20;
   border-bottom: 1px solid
     color-mix(in srgb, var(--color-border) 76%, transparent);
-  position: relative;
+  position: sticky;
   border: var(--keyline);
   background: var(--color-white);
   color: var(--color-ink);
-  backdrop-filter: none;
 }
 .header-inner {
   display: grid;
