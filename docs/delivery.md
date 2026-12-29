@@ -50,6 +50,10 @@ same-origin -> no CORS change. `TRUSTED_PROXY_TOKEN` must match k3s secret so AP
 accepts BFF client-IP assertion. Store all values in Vercel environment config,
 never Git.
 
+`apps/web/vercel.json` pins functions to `sin1` (Singapore), close to the k3s
+backend. Default `iad1` sends every server-rendered page across the Pacific
+twice. File applies only when Vercel project root directory is `apps/web`.
+
 Vercel preview deployments need same variables assigned to Preview environment
 to reach shared demo backend. Previews then share demo data, accounts/session
 store, rate limits, reset windows, and backend availability. Omit preview

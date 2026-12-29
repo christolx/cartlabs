@@ -32,7 +32,12 @@ function PurchasesContent() {
     data: items,
     error,
     reload: load,
-  } = useResource(fetchItems, "Purchase history unavailable.");
+  } = useResource(
+    fetchItems,
+    "Purchase history unavailable.",
+    undefined,
+    "purchases",
+  );
   const filtered = useMemo(
     () =>
       (items ?? []).filter(

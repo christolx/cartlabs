@@ -4,17 +4,20 @@ import Link from "next/link";
 
 export function LoadingState({ label = "Loading" }: { label?: string }) {
   return (
-    <div
-      className="state-panel state-loading"
-      aria-live="polite"
-      aria-busy="true"
-    >
-      <span className="state-index" aria-hidden="true">
-        00
-      </span>
-      <span className="skeleton-line" />
-      <span className="skeleton-line short" />
+    <div className="workspace-loading" aria-live="polite" aria-busy="true">
       <span className="sr-only">{label}</span>
+      <span className="workspace-loading-masthead" aria-hidden="true">
+        <i />
+        <span>
+          <span className="skeleton-line short" />
+          <span className="skeleton-line workspace-loading-title" />
+          <span className="skeleton-line" />
+        </span>
+      </span>
+      <span
+        className="workspace-loading-body skeleton-block"
+        aria-hidden="true"
+      />
     </div>
   );
 }

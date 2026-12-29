@@ -6,7 +6,6 @@ import { usePathname, useRouter } from "next/navigation";
 import type { components } from "@/lib/api/schema";
 import { LoadingState } from "@/components/async-state";
 import { actorHome, useSession } from "@/components/session-provider";
-import { WorkspaceNav } from "@/components/workspace-nav";
 
 type Role = components["schemas"]["Role"];
 
@@ -58,10 +57,5 @@ export function RequireRoles({
       </div>
     );
   }
-  return (
-    <>
-      <WorkspaceNav role={user.role} />
-      {children}
-    </>
-  );
+  return children;
 }

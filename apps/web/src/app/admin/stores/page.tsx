@@ -30,7 +30,12 @@ function StoreModerationContent() {
     setData: setItems,
     error,
     reload: load,
-  } = useResource(fetchItems, "Store verification unavailable.");
+  } = useResource(
+    fetchItems,
+    "Store verification unavailable.",
+    undefined,
+    "admin-stores",
+  );
   const sorted = useMemo(
     () =>
       [...(items ?? [])].sort(

@@ -1,10 +1,12 @@
-import Image from "next/image";
 import { loadCatalogPage } from "@/app/catalog-actions";
 import { CatalogClearLink } from "@/components/catalog-clear-link";
+import { CatalogFilterForm } from "@/components/catalog-filter-form";
 import { CatalogProductList } from "@/components/catalog-product-list";
+import { HomeHero } from "@/components/home-hero";
 import {
   APIError,
   apiGet,
+  getCategories,
   type Category,
   type ProductPage,
 } from "@/lib/api/client";
@@ -52,14 +54,10 @@ export default async function Home({
   let loadError = false;
   if (!invalidFilters) {
     try {
-      const products = await apiGet<ProductPage>(
-        `/catalog/products?${query.toString()}`,
-      );
-      const categoryResponse = await apiGet<{ items: Category[] }>(
-        "/categories",
-      );
-      catalog = products;
-      categories = categoryResponse.items;
+      [catalog, categories] = await Promise.all([
+        apiGet<ProductPage>(`/catalog/products?${query.toString()}`),
+        getCategories(),
+      ]);
     } catch (error) {
       console.error("catalog load failed", {
         name: error instanceof Error ? error.name : "Unknown",
@@ -104,43 +102,7 @@ export default async function Home({
 
   return (
     <main className="home-page">
-      <section className="home-hero" aria-labelledby="home-title">
-        <aside className="hero-kicker" aria-hidden="true">
-          <span>Curated goods</span>
-          <i />
-          <b>01</b>
-        </aside>
-        <div className="hero-copy">
-          <h1 id="home-title">
-            Good things.
-            <br />
-            Still in
-            <br />
-            stock.
-          </h1>
-          <p>
-            Independent stores.
-            <br />
-            Verified sellers.
-            <br />
-            Live inventory.
-          </p>
-        </div>
-        <div className="hero-visual">
-          <Image
-            src="/images/home-hero-collage-v3.webp"
-            alt="Task lamp, woven basket, camera, and waxed jacket"
-            fill
-            priority
-            sizes="55vw"
-          />
-        </div>
-        <aside className="hero-pages" aria-label="Featured collections">
-          <span className="active">01</span>
-          <span>XX</span>
-          <span>XX</span>
-        </aside>
-      </section>
+      <HomeHero />
       <section
         id="catalog"
         className="catalog home-catalog"
@@ -149,7 +111,7 @@ export default async function Home({
         <h2 id="catalog-title" className="sr-only">
           Catalog
         </h2>
-        <form key={filterFormKey} className="filters" method="get" action="/">
+        <CatalogFilterForm key={filterFormKey} action="/">
           <div className="field search-field">
             <label className="search-icon" htmlFor="q" aria-label="Search">
               <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -214,7 +176,7 @@ export default async function Home({
               Clear
             </CatalogClearLink>
           </div>
-        </form>
+        </CatalogFilterForm>
         {invalidFilters ? (
           <div className="state-panel" role="alert">
             <h2>Invalid filters</h2>

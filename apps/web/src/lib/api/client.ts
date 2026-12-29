@@ -22,11 +22,18 @@ function baseURL() {
   ).replace(/\/$/, "");
 }
 
-export async function apiGet<T>(path: string): Promise<T> {
+/**
+ * Reads public API data on the server. Responses are fetched fresh unless
+ * `revalidate` (seconds) opts slow-changing data into the shared cache.
+ */
+export async function apiGet<T>(
+  path: string,
+  { revalidate }: { revalidate?: number } = {},
+): Promise<T> {
   await connection();
   const response = await fetch(`${baseURL()}${path}`, {
     headers: { Accept: "application/json" },
-    cache: "no-store",
+    ...(revalidate ? { next: { revalidate } } : { cache: "no-store" as const }),
   });
   if (!response.ok) {
     let message = `API request failed with status ${response.status}`;
@@ -37,4 +44,12 @@ export async function apiGet<T>(path: string): Promise<T> {
     throw new APIError(response.status, message);
   }
   return (await response.json()) as T;
+}
+
+/** Categories change rarely, so filters never wait on a fresh round trip. */
+export async function getCategories(): Promise<Category[]> {
+  const { items } = await apiGet<{ items: Category[] }>("/categories", {
+    revalidate: 300,
+  });
+  return items;
 }

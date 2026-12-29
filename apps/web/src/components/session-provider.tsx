@@ -12,6 +12,7 @@ import {
 } from "react";
 import type { components } from "@/lib/api/schema";
 import { BrowserAPIError, browserRequest } from "@/lib/api/browser";
+import { clearResourceCache } from "@/lib/use-resource";
 
 type Session = components["schemas"]["Session"];
 type User = components["schemas"]["User"];
@@ -46,6 +47,7 @@ export function SessionProvider({
   const [status, setStatus] = useState<SessionStatus>("loading");
   const [user, setUser] = useState<User | null>(null);
   const tokenRef = useRef("");
+  const userIdRef = useRef("");
   const refreshRef = useRef<Promise<string> | null>(null);
 
   useEffect(() => {
@@ -68,16 +70,19 @@ export function SessionProvider({
 
   const clearSession = useCallback(() => {
     tokenRef.current = "";
+    userIdRef.current = "";
+    clearResourceCache();
     setUser(null);
     setStatus("anonymous");
   }, []);
 
-  const acceptSession = useCallback(async (session: Session) => {
+  const acceptSession = useCallback((session: Session) => {
     tokenRef.current = session.accessToken;
-    const currentUser = await browserRequest<User>("/me", session.accessToken);
-    setUser(currentUser);
+    if (userIdRef.current !== session.user.id) clearResourceCache();
+    userIdRef.current = session.user.id;
+    setUser(session.user);
     setStatus("authenticated");
-    return currentUser;
+    return session.user;
   }, []);
 
   const refresh = useCallback(async () => {
@@ -89,7 +94,7 @@ export function SessionProvider({
           undefined,
           { method: "POST" },
         );
-        await acceptSession(session);
+        acceptSession(session);
         return session.accessToken;
       } catch (error) {
         clearSession();
@@ -107,8 +112,16 @@ export function SessionProvider({
 
   const request = useCallback(
     async <T,>(path: string, init?: RequestInit) => {
+      const send = async (token: string) => {
+        try {
+          return await browserRequest<T>(path, token, init);
+        } finally {
+          // A write can change any cached page (cart, orders, listings).
+          if (init?.method && init.method !== "GET") clearResourceCache();
+        }
+      };
       try {
-        return await browserRequest<T>(path, tokenRef.current, init);
+        return await send(tokenRef.current);
       } catch (error) {
         if (
           !(error instanceof BrowserAPIError) ||
@@ -117,7 +130,7 @@ export function SessionProvider({
         )
           throw error;
         const token = await refresh();
-        return browserRequest<T>(path, token, init);
+        return send(token);
       }
     },
     [refresh],

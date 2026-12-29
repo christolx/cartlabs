@@ -25,7 +25,12 @@ function AuditContent() {
     data: items,
     error,
     reload: load,
-  } = useResource(fetchItems, "Audit history unavailable.");
+  } = useResource(
+    fetchItems,
+    "Audit history unavailable.",
+    undefined,
+    "admin-audit",
+  );
   const filtered = (items ?? []).filter(
     (item) =>
       (!actorRole || item.actorRole === actorRole) &&

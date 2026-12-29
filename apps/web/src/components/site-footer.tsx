@@ -14,14 +14,12 @@ export function SiteFooter() {
             Live inventory.
           </p>
         </div>
-        <nav aria-label="Browse links">
-          <Link href="/#catalog">Browse all</Link>
-          <Link href="/#catalog">All categories</Link>
-          <Link href="/#catalog">Stores</Link>
+        <nav aria-label="Footer">
+          <Link href="/#catalog">Browse catalog</Link>
+          <Link href="/about">About</Link>
+          <Link href="/docs">Docs</Link>
         </nav>
-        <button className="footer-region" type="button">
-          INDONESIA (IDR)
-        </button>
+        <p className="footer-region">Indonesia (IDR)</p>
         <nav className="footer-social" aria-label="Social links">
           <a
             href="https://christofletjhai.dev"

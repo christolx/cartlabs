@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
-import { useResource } from "./use-resource";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { clearResourceCache, useResource } from "./use-resource";
 
 describe("useResource", () => {
   it("defers the first load until after mount", async () => {
@@ -115,5 +115,61 @@ describe("useResource", () => {
     rerender({ fetcher: second });
     await waitFor(() => expect(result.current.data).toBe("b"));
     expect(first).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("useResource cache", () => {
+  afterEach(clearResourceCache);
+
+  it("shows the previous value at once, then refreshes it", async () => {
+    const first = renderHook(() =>
+      useResource(() => Promise.resolve("old"), "Failed.", undefined, "key"),
+    );
+    await waitFor(() => expect(first.result.current.data).toBe("old"));
+    first.unmount();
+
+    const fetcher = vi.fn().mockResolvedValue("new");
+    const { result } = renderHook(() =>
+      useResource(fetcher, "Failed.", undefined, "key"),
+    );
+    expect(result.current).toMatchObject({ data: "old", loaded: true });
+    await waitFor(() => expect(result.current.data).toBe("new"));
+  });
+
+  it("forgets every value when cleared", async () => {
+    const first = renderHook(() =>
+      useResource(() => Promise.resolve("old"), "Failed.", undefined, "key"),
+    );
+    await waitFor(() => expect(first.result.current.data).toBe("old"));
+    first.unmount();
+    clearResourceCache();
+
+    const { result } = renderHook(() =>
+      useResource(() => new Promise(() => {}), "Failed.", undefined, "key"),
+    );
+    expect(result.current).toMatchObject({ data: null, loaded: false });
+  });
+
+  it("keeps a local update made while a reload is running", async () => {
+    let finish: (value: string) => void = () => {};
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce("first")
+      .mockImplementationOnce(
+        () => new Promise((resolve) => (finish = resolve)),
+      );
+    const { result } = renderHook(() => useResource(fetcher, "Failed."));
+    await waitFor(() => expect(result.current.data).toBe("first"));
+
+    let reload = Promise.resolve();
+    act(() => {
+      reload = result.current.reload();
+    });
+    act(() => result.current.setData("edited"));
+    await act(async () => {
+      finish("stale");
+      await reload;
+    });
+    expect(result.current.data).toBe("edited");
   });
 });

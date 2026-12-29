@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { components } from "@/lib/api/schema";
@@ -14,11 +14,9 @@ type Product = components["schemas"]["ProductDetail"];
 type Cart = components["schemas"]["Cart"];
 
 export function AddToCart({ product }: { product: Product }) {
-  const available = useMemo(
-    () => product.variants.filter(isSellableVariant),
-    [product.variants],
+  const [variantId, setVariantId] = useState(
+    () => product.variants.find(isSellableVariant)?.id ?? "",
   );
-  const [variantId, setVariantId] = useState(available[0]?.id ?? "");
   const selected = product.variants.find((variant) => variant.id === variantId);
   const [quantity, setQuantity] = useState(1);
   const [busy, setBusy] = useState(false);
@@ -63,29 +61,45 @@ export function AddToCart({ product }: { product: Product }) {
 
   return (
     <div className="purchase-box">
-      <label>
-        <span>Variant</span>
-        <select
-          value={variantId}
-          onChange={(event) => {
-            setVariantId(event.target.value);
-            setQuantity(1);
-          }}
-          disabled={!available.length || busy}
-        >
-          {available.length ? (
-            available.map((variant) => (
-              <option key={variant.id} value={variant.id}>
-                {variant.name} -{" "}
-                {formatMoney(variant.priceMinor, variant.currency)} (
-                {variant.stock} available)
-              </option>
-            ))
-          ) : (
-            <option>Out of stock</option>
-          )}
-        </select>
-      </label>
+      <fieldset className="variant-list" disabled={busy}>
+        <legend>Variant</legend>
+        {product.variants.map((variant) => {
+          const sellable = isSellableVariant(variant);
+          const attributes = Object.entries(variant.attributes)
+            .map(([key, value]) => `${key}: ${value}`)
+            .join(", ");
+          return (
+            <label className="variant-row" key={variant.id}>
+              <input
+                type="radio"
+                name="variant"
+                value={variant.id}
+                checked={variant.id === variantId}
+                disabled={!sellable}
+                onChange={() => {
+                  setVariantId(variant.id);
+                  setQuantity(1);
+                }}
+              />
+              <span className="variant-row-name">
+                <strong>{variant.name}</strong>
+                <small>
+                  {variant.sku}
+                  {attributes ? ` / ${attributes}` : ""}
+                </small>
+              </span>
+              <span className="variant-row-price">
+                <strong>
+                  {formatMoney(variant.priceMinor, variant.currency)}
+                </strong>
+                <small>
+                  {sellable ? `${variant.stock} available` : "Sold out"}
+                </small>
+              </span>
+            </label>
+          );
+        })}
+      </fieldset>
       <label>
         <span>Quantity</span>
         <input
@@ -105,9 +119,11 @@ export function AddToCart({ product }: { product: Product }) {
       >
         {busy
           ? "Updating cart"
-          : status === "authenticated" && user?.role !== "buyer"
-            ? "Buyer access required"
-            : "Add to cart"}
+          : !selected
+            ? "Sold out"
+            : status === "authenticated" && user?.role !== "buyer"
+              ? "Buyer access required"
+              : "Add to cart"}
       </button>
       {message ? (
         <p

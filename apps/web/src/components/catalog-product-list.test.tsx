@@ -210,3 +210,37 @@ it("resets loaded depth when clearing filters", async () => {
   expect(window.sessionStorage.getItem(catalogDepthKey)).toBe("8");
   expect(loadPage).toHaveBeenCalledTimes(1);
 });
+
+it("restores scroll on back navigation but not on a new visit", async () => {
+  const visit = (key: string) => {
+    vi.stubGlobal("navigation", { currentEntry: { key } });
+    return render(
+      <CatalogProductList
+        initialProducts={products(1, 8)}
+        initialPosition={0}
+        initialHasMore={false}
+        filterQuery=""
+        catalogKey="pageSize=50"
+        returnTo="/#catalog"
+        loadPage={vi.fn()}
+      />,
+    );
+  };
+  window.sessionStorage.setItem(
+    "cartlabs:catalog-state:pageSize=50",
+    JSON.stringify({
+      products: products(1, 8),
+      hasMore: false,
+      scrollY: 640,
+      entryKey: "first",
+    }),
+  );
+
+  visit("second").unmount();
+  await new Promise((resolve) => window.requestAnimationFrame(resolve));
+  expect(window.scrollTo).not.toHaveBeenCalledWith(0, 640);
+
+  visit("first");
+  await waitFor(() => expect(window.scrollTo).toHaveBeenCalledWith(0, 640));
+  vi.unstubAllGlobals();
+});

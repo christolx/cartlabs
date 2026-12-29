@@ -10,7 +10,7 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/async-state";
 import { Money, PageHeading, Status } from "@/components/marketplace-ui";
 import { errorMessage } from "@/lib/api/browser";
 import { useResource } from "@/lib/use-resource";
-import { formatDate } from "@/lib/format";
+import { formatDate, plural } from "@/lib/format";
 import { priceRange, totalStock } from "@/lib/products";
 
 type Product = components["schemas"]["AdminProduct"];
@@ -33,7 +33,12 @@ function ProductEnforcementContent() {
     setData: setItems,
     error,
     reload: load,
-  } = useResource(fetchItems, "Listing enforcement unavailable.");
+  } = useResource(
+    fetchItems,
+    "Listing enforcement unavailable.",
+    undefined,
+    "admin-products",
+  );
 
   const filtered = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase();
@@ -192,7 +197,9 @@ function ProductEnforcementContent() {
                   </span>
                   <Status value={product.status} />
                   <span className="admin-record-data">
-                    {product.variants.length} variants / {stock} units
+                    {product.variants.length}{" "}
+                    {plural(product.variants.length, "variant")} / {stock}{" "}
+                    {plural(stock, "unit")}
                   </span>
                   <span className="admin-record-data admin-record-price">
                     <Money value={range.min} />

@@ -3,6 +3,7 @@
 }
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: var(--sticky-top);
 }
 body {
   margin: 0;
@@ -33,6 +34,9 @@ input,
 select,
 textarea {
   font: inherit;
+}
+small {
+  font-size: var(--text-meta);
 }
 button,
 a,

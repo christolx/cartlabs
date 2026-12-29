@@ -23,7 +23,12 @@ function NotificationsContent() {
     data: items,
     error,
     reload: load,
-  } = useResource(fetchItems, "Notifications unavailable.");
+  } = useResource(
+    fetchItems,
+    "Notifications unavailable.",
+    undefined,
+    "notifications",
+  );
   if (error)
     return (
       <ErrorState

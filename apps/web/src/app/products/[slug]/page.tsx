@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import { AddToCart } from "@/components/add-to-cart";
 import { BackToCatalog } from "@/components/back-to-catalog";
+import { ProductGallery } from "@/components/product-gallery";
 import { APIError, apiGet, type ProductDetail } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { formatDate, formatMoney, plural } from "@/lib/format";
@@ -67,8 +67,10 @@ export default async function ProductPage({
     throw error;
   }
   const firstVariant = product.variants[0];
-  const firstImage = product.images[0];
   const unitsInStock = totalStock(product);
+  const hasPriceRange = product.variants.some(
+    (variant) => variant.priceMinor !== firstVariant?.priceMinor,
+  );
 
   return (
     <main className="product-page shell">
@@ -77,35 +79,7 @@ export default async function ProductPage({
         productPath={`/products/${slug}`}
       />
       <article className="product-detail">
-        <div className="detail-gallery">
-          <div className="detail-media">
-            {firstImage ? (
-              <Image
-                src={firstImage.url}
-                alt={firstImage.altText}
-                fill
-                priority
-                sizes="(max-width: 767px) 100vw, 58vw"
-              />
-            ) : (
-              <div className="image-fallback">Image pending</div>
-            )}
-            <span className="media-count">
-              {product.images.length || 0}{" "}
-              {plural(product.images.length, "image")}
-            </span>
-          </div>
-          {product.images.length > 1 ? (
-            <div className="detail-thumbnail-rail" aria-label="Product images">
-              {product.images.map((image, index) => (
-                <div className="detail-thumbnail" key={image.id}>
-                  <Image src={image.url} alt="" width={96} height={72} />
-                  <span>{String(index + 1).padStart(2, "0")}</span>
-                </div>
-              ))}
-            </div>
-          ) : null}
-        </div>
+        <ProductGallery images={product.images} />
         <div className="detail-copy">
           <p className="product-store">
             <Link className="text-link" href={`/stores/${product.storeSlug}`}>
@@ -135,40 +109,10 @@ export default async function ProductPage({
           <p className="detail-description">{product.description}</p>
           {firstVariant && (
             <p className="detail-price">
-              From {formatMoney(firstVariant.priceMinor, firstVariant.currency)}
+              {hasPriceRange ? "From " : ""}
+              {formatMoney(firstVariant.priceMinor, firstVariant.currency)}
             </p>
           )}
-          <div
-            className="variant-list"
-            role="list"
-            aria-label="Available variants"
-          >
-            {product.variants.map((variant) => (
-              <div className="variant-row" role="listitem" key={variant.id}>
-                <div>
-                  <strong>{variant.name}</strong>
-                  <span>
-                    {variant.sku}
-                    {Object.keys(variant.attributes).length
-                      ? ` / ${Object.entries(variant.attributes)
-                          .map(([key, value]) => `${key}: ${value}`)
-                          .join(", ")}`
-                      : ""}
-                  </span>
-                </div>
-                <div>
-                  <strong>
-                    {formatMoney(variant.priceMinor, variant.currency)}
-                  </strong>
-                  <span>
-                    {variant.stock > 0
-                      ? `${variant.stock} available`
-                      : "Sold out"}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
           <AddToCart product={product} />
           <div className="seller-trust-strip">
             <span className="seller-trust-label">Verified seller</span>

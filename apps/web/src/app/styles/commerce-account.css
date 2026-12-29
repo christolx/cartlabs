@@ -10,7 +10,7 @@
 .section-index {
   color: var(--color-action);
   font-family: var(--font-data);
-  font-size: 10px;
+  font-size: var(--text-meta);
 }
 .cart-line > img,
 .purchase-item > img {
@@ -34,17 +34,17 @@
   border-radius: var(--radius-none);
   background: var(--color-surface);
   color: var(--color-ink-muted);
-  font-size: 11px;
+  font-size: var(--text-meta);
 }
 .cart-line-copy p,
 .purchase-item p {
   margin: 6px 0;
   color: var(--color-ink-muted);
-  font-size: 13px;
+  font-size: var(--text-ui);
 }
 .cart-line-copy span {
   color: var(--color-ink-muted);
-  font-size: 12px;
+  font-size: var(--text-ui);
 }
 .cart-line-actions label {
   display: grid;
@@ -53,7 +53,7 @@
 }
 .cart-line-actions label span {
   color: var(--color-ink-muted);
-  font-size: 11px;
+  font-size: var(--text-meta);
 }
 .cart-line-actions .danger-button {
   grid-column: 1 / -1;
@@ -73,7 +73,7 @@
 .order-summary dt,
 .order-summary p {
   color: var(--color-ink-muted);
-  font-size: 13px;
+  font-size: var(--text-ui);
   line-height: 1.55;
 }
 .order-summary dd {
@@ -98,7 +98,7 @@
 .checkout-line span,
 .checkout-subtotal span {
   color: var(--color-ink-muted);
-  font-size: 12px;
+  font-size: var(--text-ui);
 }
 .status-pair {
   display: flex;
@@ -108,11 +108,11 @@
   flex-wrap: wrap;
   margin-top: 18px;
   color: var(--color-ink-muted);
-  font-size: 12px;
+  font-size: var(--text-ui);
 }
 .purchase-order > header span {
   color: var(--color-ink-muted);
-  font-size: 11px;
+  font-size: var(--text-meta);
 }
 .timeline {
   display: flex;
@@ -120,7 +120,7 @@
   gap: 8px 18px;
   padding: 12px 0;
   color: var(--color-ink-muted);
-  font-size: 11px;
+  font-size: var(--text-meta);
 }
 .purchase-item .line-image-fallback {
   width: 88px;
@@ -154,11 +154,11 @@ details summary {
 }
 .auth-copy {
   position: sticky;
-  top: 120px;
+  top: var(--sticky-top);
 }
-.auth-copy > p:last-child {
+.auth-copy > p:not(.eyebrow) {
   max-width: 48ch;
-  margin: 26px 0 0;
+  margin: 20px 0 0;
   color: var(--color-ink-muted);
   font-size: 17px;
   line-height: 1.65;
@@ -166,11 +166,12 @@ details summary {
 .auth-panel h2 {
   margin: 0 0 22px;
   font-size: 22px;
-  letter-spacing: -0.035em;
+  letter-spacing: 0.01em;
 }
 .demo-login p {
+  margin: 0 0 14px;
   color: var(--color-ink-muted);
-  font-size: 13px;
+  font-size: var(--text-ui);
 }
 .demo-login code {
   color: var(--color-ink);
@@ -183,11 +184,10 @@ details summary {
 .button-row .button {
   flex: 1;
   padding-inline: 12px;
-  font-size: 12px;
 }
 .form-message {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--text-ui);
   line-height: 1.5;
 }
 .error-message {
@@ -265,7 +265,7 @@ details summary {
 .checkout-line span,
 .checkout-subtotal span {
   font-family: var(--font-data);
-  font-size: 11px;
+  font-size: var(--text-meta);
 }
 
 .cart-line-actions {
@@ -285,7 +285,7 @@ details summary {
 
 .order-summary {
   position: sticky;
-  top: 112px;
+  top: var(--sticky-top);
   padding: 26px;
   border: var(--keyline);
   border-radius: var(--radius-none);
@@ -323,7 +323,7 @@ details summary {
   padding: 10px 14px;
   color: var(--color-ink-muted);
   font-family: var(--font-data);
-  font-size: 11px;
+  font-size: var(--text-meta);
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -336,7 +336,8 @@ details summary {
   color: var(--color-action);
 }
 
-.checkout-step.is-active {
+.checkout-step.is-active,
+.checkout-step.is-active strong {
   background: var(--color-black);
   color: var(--color-white);
 }
@@ -391,7 +392,7 @@ details summary {
   margin: 0;
   color: var(--color-ink-muted);
   font-family: var(--font-data);
-  font-size: 11px;
+  font-size: var(--text-meta);
   text-transform: uppercase;
 }
 
@@ -399,18 +400,18 @@ details summary {
   display: flex;
   flex-wrap: wrap;
   gap: 0;
-  border-block: var(--keyline);
+  border: var(--keyline);
 }
 
 .ledger-tab {
-  min-height: 42px;
+  min-height: var(--control-height);
   border: 0;
   border-right: var(--keyline);
   padding: 0 14px;
   background: var(--color-canvas);
   color: var(--color-ink-muted);
   font-family: var(--font-data);
-  font-size: 10px;
+  font-size: var(--text-meta);
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -437,7 +438,7 @@ details summary {
   color: var(--color-ink-muted);
   background: var(--color-surface);
   font-family: var(--font-data);
-  font-size: 10px;
+  font-size: var(--text-meta);
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -447,7 +448,7 @@ details summary {
   min-height: 76px;
   background: var(--color-surface-raised);
   font-family: var(--font-data);
-  font-size: 11px;
+  font-size: var(--text-meta);
 }
 
 .purchase-ledger-row + .purchase-ledger-row {
@@ -463,6 +464,11 @@ details summary {
   text-transform: uppercase;
 }
 
+.purchase-ledger-row .status-pair {
+  gap: 4px 14px;
+  margin-top: 0;
+}
+
 .purchase-ledger-row small {
   color: var(--color-ink-muted);
 }
@@ -470,6 +476,7 @@ details summary {
 .purchase-ledger-row .button {
   min-height: 40px;
   padding-inline: 10px;
+  font-size: var(--text-meta);
 }
 
 .purchase-detail-back {
@@ -479,7 +486,7 @@ details summary {
   margin-bottom: 12px;
   color: var(--color-action);
   font-family: var(--font-data);
-  font-size: 11px;
+  font-size: var(--text-meta);
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -515,7 +522,7 @@ details summary {
   padding-left: 15px;
   color: var(--color-ink-muted);
   font-family: var(--font-data);
-  font-size: 10px;
+  font-size: var(--text-meta);
 }
 
 .timeline span::before {
@@ -553,7 +560,7 @@ details summary {
   background: var(--color-black);
   color: var(--color-white);
   font-family: var(--font-data);
-  font-size: 10px;
+  font-size: var(--text-meta);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -584,12 +591,20 @@ details summary {
   display: block;
   color: var(--color-ink-muted);
   font-family: var(--font-data);
-  font-size: 10px;
+  font-size: var(--text-meta);
   text-transform: uppercase;
 }
 
 .notification-feed article > div span {
   display: block;
+}
+
+.notification-feed article > .notification-content {
+  text-transform: none;
+}
+
+.notification-feed article h2 {
+  color: var(--color-ink);
 }
 
 .notification-feed h2 {
@@ -605,13 +620,18 @@ details summary {
   color: var(--color-ink-muted);
   line-height: 1.6;
   font-family: var(--font-data);
-  font-size: 12px;
+  font-size: var(--text-ui);
+}
+
+.notification-feed .is-unread .notification-read-state {
+  color: var(--color-action);
+  font-weight: 700;
 }
 
 .notification-read-state {
-  color: var(--color-success);
+  color: var(--color-ink-muted);
   font-family: var(--font-data);
-  font-size: 10px;
+  font-size: var(--text-meta);
   text-transform: uppercase;
 }
 
@@ -626,7 +646,7 @@ details summary {
 .auth-copy h1 {
   max-width: 650px;
   margin: 0;
-  line-height: 0.96;
+  line-height: 1;
   font-family: var(--font-heading);
   font-size: clamp(52px, 8vw, 96px);
   font-weight: 400;
@@ -660,7 +680,7 @@ details summary {
   background: var(--color-black);
   color: var(--color-white);
   font-family: var(--font-data);
-  font-size: 10px;
+  font-size: var(--text-meta);
 }
 
 .role-index-list strong {
@@ -689,9 +709,8 @@ details summary {
 }
 
 .demo-login {
-  padding-top: 28px;
   margin-top: 28px;
-  padding: 20px 16px 0;
+  padding: 20px 0 0;
   border-top: var(--keyline);
 }
 
@@ -714,7 +733,7 @@ details summary {
   padding: 12px 16px;
   grid-template-columns:
     minmax(150px, 1.2fr) minmax(130px, 1fr) minmax(150px, 1.1fr)
-    minmax(190px, 1.6fr) 130px 130px;
+    minmax(190px, 1.6fr) 130px 140px;
 }
 
 .purchase-item-summary > span:last-child {
@@ -731,7 +750,7 @@ details summary {
 }
 
 .purchase-item-summary small {
-  font-size: 10px;
+  font-size: var(--text-meta);
   text-transform: uppercase;
 }
 
@@ -747,7 +766,7 @@ details summary {
   background: var(--color-surface);
   color: var(--color-ink-muted);
   font-family: var(--font-data);
-  font-size: 9px;
+  font-size: var(--text-meta);
   text-align: center;
   text-transform: uppercase;
 }
@@ -772,7 +791,7 @@ details summary {
   margin-top: 12px;
   color: var(--color-action);
   font-family: var(--font-data);
-  font-size: 10px;
+  font-size: var(--text-meta);
   font-weight: 700;
   text-transform: uppercase;
 }

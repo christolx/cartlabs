@@ -14,14 +14,14 @@
 .session-user strong {
   overflow: hidden;
   max-width: 100%;
-  font-size: 13px;
+  font-size: var(--text-ui);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .session-user small,
 .session-loading {
   color: var(--color-ink-muted);
-  font-size: 11px;
+  font-size: var(--text-meta);
   text-transform: capitalize;
 }
 .text-button {
@@ -29,7 +29,7 @@
   padding: 6px 0;
   background: transparent;
   color: var(--color-action);
-  font-size: 13px;
+  font-size: var(--text-ui);
   font-weight: 650;
   cursor: pointer;
 }
@@ -40,11 +40,10 @@
   z-index: 20;
   border-bottom: 1px solid
     color-mix(in srgb, var(--color-border) 76%, transparent);
-  position: relative;
+  position: sticky;
   border: var(--keyline);
   background: var(--color-white);
   color: var(--color-ink);
-  backdrop-filter: none;
 }
 .header-inner {
   display: grid;
@@ -203,7 +202,7 @@
 .footer-brand p {
   margin: 0;
   font-family: var(--font-data);
-  font-size: 10px;
+  font-size: var(--text-meta);
   font-weight: 700;
   line-height: 1.5;
   text-transform: uppercase;
@@ -213,14 +212,23 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 9px;
+  gap: 2px;
   padding: 12px 34px;
   font-family: var(--font-data);
-  font-size: 10px;
+  font-size: var(--text-meta);
   font-weight: 700;
   text-transform: uppercase;
 }
+.footer-main nav:not(.footer-social) a {
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+}
+.footer-main nav:not(.footer-social) a:hover {
+  color: var(--color-action);
+}
 .footer-region {
+  margin: 0;
   display: flex;
   align-items: center;
   justify-content: space-around;
@@ -229,10 +237,9 @@
   background: var(--color-white);
   color: var(--color-ink);
   font-family: var(--font-data);
-  font-size: 10px;
+  font-size: var(--text-meta);
   font-weight: 700;
   text-transform: uppercase;
-  cursor: pointer;
 }
 .footer-main .footer-social {
   display: flex;
@@ -263,7 +270,7 @@
   align-items: center;
   border-top: var(--keyline);
   font-family: var(--font-data);
-  font-size: 9px;
+  font-size: var(--text-meta);
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -321,7 +328,7 @@ body {
 .workspace-subnav-label span {
   color: var(--color-action);
   font-family: var(--font-data);
-  font-size: 10px;
+  font-size: var(--text-meta);
 }
 
 .workspace-subnav-links {
@@ -376,7 +383,7 @@ body {
   background: var(--color-black);
   color: var(--color-white);
   font-family: var(--font-data);
-  font-size: 11px;
+  font-size: var(--text-meta);
   font-weight: 700;
 }
 
@@ -390,7 +397,7 @@ body {
   margin-bottom: 10px;
   color: var(--color-action);
   font-family: var(--font-data);
-  font-size: 10px;
+  font-size: var(--text-meta);
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -403,7 +410,7 @@ body {
   font-size: var(--text-page-title);
   font-weight: 400;
   letter-spacing: 0.005em;
-  line-height: 0.94;
+  line-height: 1;
   text-transform: uppercase;
 }
 
@@ -445,11 +452,27 @@ body {
 }
 
 .text-link {
+  flex: none;
   color: var(--color-action);
   font-family: var(--font-data);
   font-size: var(--text-meta);
   font-weight: 700;
   text-transform: uppercase;
+}
+/* Extends the tap area to 44px without moving surrounding layout. */
+.text-link,
+.back-link,
+.seller-store-link {
+  position: relative;
+}
+.text-link::after,
+.back-link::after,
+.seller-store-link::after {
+  position: absolute;
+  inset: 50% 0 auto;
+  height: var(--touch-target);
+  content: "";
+  transform: translateY(-50%);
 }
 
 .text-link:hover {
@@ -474,7 +497,7 @@ body {
   gap: 7px;
   color: var(--color-ink-muted);
   font-family: var(--font-data);
-  font-size: 10px;
+  font-size: var(--text-meta);
   font-weight: 700;
   letter-spacing: 0.06em;
   line-height: 1;
@@ -483,8 +506,8 @@ body {
 }
 
 .status-label i {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   flex: none;
   background: currentColor;
 }

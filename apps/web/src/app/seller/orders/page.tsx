@@ -77,7 +77,12 @@ function OrdersContent() {
     setData: setItems,
     error,
     reload: load,
-  } = useResource(fetchItems, "Orders unavailable.");
+  } = useResource(
+    fetchItems,
+    "Orders unavailable.",
+    undefined,
+    "seller-orders",
+  );
   const visible = (items ?? []).filter(
     (order) =>
       matchesOrderQueue(order, queue) && matchesOrderQuery(order, query),
@@ -169,7 +174,7 @@ function OrdersContent() {
           <span className="tab-scroll-hint" aria-hidden="true">
             More queues available
           </span>
-          <div className="workspace-filter-band seller-filter-band">
+          <div className="workspace-filter-band">
             <label>
               <span>Search orders</span>
               <input
