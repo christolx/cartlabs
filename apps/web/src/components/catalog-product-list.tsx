@@ -16,7 +16,20 @@ type CatalogState = {
   products: Product[];
   hasMore: boolean;
   scrollY: number;
+  /** History entry the position belongs to. */
+  entryKey?: string;
 };
+
+/**
+ * Stable across back/forward, new for every link navigation. Undefined in
+ * browsers without the Navigation API, where the position is always restored.
+ */
+function currentEntryKey() {
+  const { navigation } = window as Window & {
+    navigation?: { currentEntry: { key: string } | null };
+  };
+  return navigation?.currentEntry?.key;
+}
 
 function catalogStateKey(catalogKey: string) {
   return `${catalogStatePrefix}${catalogKey}`;
@@ -183,7 +196,9 @@ export function CatalogProductList({
         catalogDepthKey,
         String(savedState.products.length),
       );
-      restoreScrollPosition(savedState.scrollY);
+      // Only back/forward returns to the old position; links start at the top.
+      if (savedState.entryKey === currentEntryKey())
+        restoreScrollPosition(savedState.scrollY);
       return;
     }
     const storedCount = Number(window.sessionStorage.getItem(catalogDepthKey));
@@ -235,6 +250,7 @@ export function CatalogProductList({
         products: updated,
         hasMore: nextPage.hasMore,
         scrollY: window.scrollY,
+        entryKey: currentEntryKey(),
       });
       setProducts(updated);
       setHasMore(nextPage.hasMore);
@@ -251,6 +267,7 @@ export function CatalogProductList({
       products,
       hasMore,
       scrollY: window.scrollY,
+      entryKey: currentEntryKey(),
     });
   }
 
