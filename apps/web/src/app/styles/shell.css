@@ -402,7 +402,7 @@ body {
   font-size: var(--text-page-title);
   font-weight: 400;
   letter-spacing: 0.005em;
-  line-height: 0.94;
+  line-height: 1;
   text-transform: uppercase;
 }
 
@@ -444,6 +444,7 @@ body {
 }
 
 .text-link {
+  flex: none;
   color: var(--color-action);
   font-family: var(--font-data);
   font-size: var(--text-meta);
@@ -497,8 +498,8 @@ body {
 }
 
 .status-label i {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   flex: none;
   background: currentColor;
 }

@@ -16,9 +16,13 @@
   border-radius: var(--radius-none);
   padding: 0 18px;
   font-family: var(--font-data);
-  font-weight: 650;
+  font-size: var(--text-ui);
+  font-weight: 700;
+  letter-spacing: 0.02em;
   line-height: 1;
+  text-transform: uppercase;
   white-space: nowrap;
+  cursor: pointer;
   transition:
     transform var(--motion-fast),
     background-color var(--motion-fast),
@@ -338,7 +342,4 @@ input::placeholder {
 }
 .row-actions button:disabled {
   opacity: 0.45;
-}
-.empty-copy {
-  color: var(--color-ink-muted);
 }

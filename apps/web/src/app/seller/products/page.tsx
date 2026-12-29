@@ -105,7 +105,7 @@ function ProductsContent() {
           <span className="tab-scroll-hint" aria-hidden="true">
             More lifecycle filters available
           </span>
-          <div className="moderation-filter-band seller-filter-band">
+          <div className="workspace-filter-band">
             <label>
               <span>Search products</span>
               <input

@@ -478,7 +478,8 @@
 
 .store-profile-copy .eyebrow {
   grid-column: 1 / -1;
-  margin: 0;
+  align-self: start;
+  margin: 0 0 16px;
   padding-left: 10px;
   border-left: 3px solid var(--color-action);
 }
@@ -493,8 +494,7 @@
   font-size: clamp(52px, 7vw, 96px);
   font-weight: 400;
   letter-spacing: 0.01em;
-  line-height: 0.86;
-  background-color: var(--color-white);
+  line-height: 1;
   overflow-wrap: anywhere;
   text-wrap: balance;
   text-transform: uppercase;

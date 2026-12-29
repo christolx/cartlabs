@@ -254,18 +254,18 @@
 .info-architecture-flow--request,
 .info-architecture-flow--async,
 .info-architecture-flow--search {
-  grid-template-columns: minmax(0, 1fr) 54px minmax(0, 1fr) 54px minmax(
+  grid-template-columns: minmax(0, 1fr) 88px minmax(0, 1fr) 88px minmax(
       0,
       1.18fr
     );
 }
 
 .info-architecture-flow--dependency {
-  grid-template-columns: minmax(0, 0.8fr) 64px minmax(0, 1.2fr);
+  grid-template-columns: minmax(0, 0.8fr) 88px minmax(0, 1.2fr);
 }
 
 .info-architecture-flow--payment {
-  grid-template-columns: minmax(0, 1fr) 72px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 88px minmax(0, 1fr);
 }
 
 .info-architecture-node {
@@ -322,7 +322,7 @@
 }
 
 .info-architecture-node--accent-soft > span {
-  color: var(--color-action);
+  color: var(--color-action-hover);
 }
 
 .info-architecture-node--authority {
