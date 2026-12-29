@@ -68,6 +68,9 @@ export default async function ProductPage({
   }
   const firstVariant = product.variants[0];
   const unitsInStock = totalStock(product);
+  const hasPriceRange = product.variants.some(
+    (variant) => variant.priceMinor !== firstVariant?.priceMinor,
+  );
 
   return (
     <main className="product-page shell">
@@ -106,40 +109,10 @@ export default async function ProductPage({
           <p className="detail-description">{product.description}</p>
           {firstVariant && (
             <p className="detail-price">
-              From {formatMoney(firstVariant.priceMinor, firstVariant.currency)}
+              {hasPriceRange ? "From " : ""}
+              {formatMoney(firstVariant.priceMinor, firstVariant.currency)}
             </p>
           )}
-          <div
-            className="variant-list"
-            role="list"
-            aria-label="Available variants"
-          >
-            {product.variants.map((variant) => (
-              <div className="variant-row" role="listitem" key={variant.id}>
-                <div>
-                  <strong>{variant.name}</strong>
-                  <span>
-                    {variant.sku}
-                    {Object.keys(variant.attributes).length
-                      ? ` / ${Object.entries(variant.attributes)
-                          .map(([key, value]) => `${key}: ${value}`)
-                          .join(", ")}`
-                      : ""}
-                  </span>
-                </div>
-                <div>
-                  <strong>
-                    {formatMoney(variant.priceMinor, variant.currency)}
-                  </strong>
-                  <span>
-                    {variant.stock > 0
-                      ? `${variant.stock} available`
-                      : "Sold out"}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
           <AddToCart product={product} />
           <div className="seller-trust-strip">
             <span className="seller-trust-label">Verified seller</span>

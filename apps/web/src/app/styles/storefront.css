@@ -113,20 +113,11 @@
 .detail-facts dd {
   margin: 0;
 }
-.variant-row > div {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.variant-row > div:last-child {
-  text-align: right;
-}
-.purchase-box label {
+.purchase-box > label {
   display: flex;
   flex-direction: column;
   gap: 7px;
 }
-.purchase-box .button,
 .purchase-box .form-message {
   grid-column: 1 / -1;
 }
@@ -226,7 +217,6 @@
 .detail-copy > h1,
 .detail-copy > .detail-description,
 .detail-copy > .detail-price,
-.detail-copy > .variant-list,
 .detail-copy > .purchase-box {
   margin-inline: 22px;
 }
@@ -269,59 +259,106 @@
 }
 
 .variant-list {
-  border-top: var(--keyline);
-  border: var(--keyline);
+  display: grid;
+  min-width: 0;
+  grid-column: 1 / -1;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.variant-list legend,
+.purchase-box > label > span {
+  color: var(--color-ink-muted);
+  font-family: var(--font-data);
+  font-size: var(--text-meta);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.variant-list legend {
+  margin-bottom: 7px;
+  padding: 0;
 }
 
 .variant-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  min-height: 66px;
-  gap: 14px;
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--color-gray-300);
-}
-
-.variant-row:last-child {
-  border-bottom: 0;
-}
-
-.variant-row strong,
-.variant-row span {
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 62px;
+  gap: 12px;
+  padding: 10px 14px;
+  border: var(--keyline);
   font-family: var(--font-data);
+  cursor: pointer;
+}
+
+.variant-row + .variant-row {
+  border-top: 0;
+}
+
+.variant-row:hover {
+  background: var(--color-surface);
+}
+
+.variant-row:has(input:checked) {
+  background: var(--color-surface);
+  box-shadow: inset 4px 0 0 var(--color-action);
+}
+
+.variant-row:has(input:disabled) {
+  color: var(--color-ink-muted);
+  cursor: not-allowed;
+}
+
+.variant-row:has(input:focus-visible) {
+  outline: 3px solid var(--color-action);
+  outline-offset: 3px;
+}
+
+.variant-row input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--color-action);
+}
+
+.variant-row input:focus-visible {
+  outline: none;
+}
+
+.variant-row-name,
+.variant-row-price {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.variant-row-price {
+  text-align: right;
 }
 
 .variant-row strong {
-  font-size: 12px;
+  font-size: 14px;
 }
 
-.variant-row span {
+.variant-row small {
   color: var(--color-ink-muted);
-  font-size: 10px;
 }
 
 .purchase-box {
   display: grid;
-  padding-top: 24px;
-  grid-template-columns: minmax(0, 1fr) 100px;
-  gap: 10px;
+  grid-template-columns: 100px minmax(0, 1fr);
+  align-items: end;
+  gap: 14px 10px;
   margin-top: 18px;
   margin-bottom: 22px;
   padding: 16px 0 0;
   border-top: var(--keyline);
 }
 
-.purchase-box label span {
-  color: var(--color-ink-muted);
-  font-weight: 620;
-  font-family: var(--font-data);
-  font-size: 10px;
-  text-transform: uppercase;
-}
-
 .purchase-box .button {
-  min-height: 48px;
-  font-size: 11px;
+  min-height: var(--control-height);
 }
 
 .seller-trust-strip {

@@ -1018,7 +1018,6 @@
   .detail-copy > h1,
   .detail-copy > .detail-description,
   .detail-copy > .detail-price,
-  .detail-copy > .variant-list,
   .detail-copy > .purchase-box {
     margin-inline: 14px;
   }
@@ -1033,17 +1032,6 @@
 
   .detail-copy h1 {
     font-size: clamp(40px, 12vw, 58px);
-  }
-
-  .purchase-box {
-    grid-template-columns: minmax(0, 1fr) 88px;
-  }
-
-  .purchase-box .button,
-  .purchase-box .form-message {
-    position: sticky;
-    bottom: 12px;
-    z-index: 4;
   }
 
   .store-profile {
