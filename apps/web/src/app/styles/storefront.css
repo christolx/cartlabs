@@ -674,6 +674,7 @@
 }
 .hero-visual {
   position: relative;
+  overflow: hidden;
   z-index: 1;
   margin-left: -69px;
   background: var(--color-action);
@@ -682,11 +683,11 @@
 .hero-visual img {
   inset: auto !important;
   right: auto !important;
-  bottom: -36px !important;
-  left: calc(50% + 30px) !important;
-  width: 770px !important;
+  bottom: var(--hero-image-bottom, -36px) !important;
+  left: var(--hero-image-left, calc(50% + 30px)) !important;
+  width: var(--hero-image-width, 770px) !important;
   max-width: none !important;
-  height: 385px !important;
+  height: calc(var(--hero-image-width, 770px) / 2) !important;
   object-fit: contain;
   transform: translateX(-50%);
 }

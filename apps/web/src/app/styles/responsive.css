@@ -318,13 +318,14 @@
     font-size: clamp(56px, 7vw, 72px);
   }
   .hero-copy p {
-    left: 52%;
-    font-size: 10px;
+    bottom: 14px;
+    left: 26px;
+    font-size: var(--text-meta);
+    line-height: 1.4;
   }
-  .hero-visual img {
-    bottom: -52px !important;
-    width: 760px !important;
-    height: 380px !important;
+  .hero-visual {
+    --hero-image-width: 620px;
+    margin-left: -30px;
   }
   .home-catalog .filters {
     grid-template-columns: 1.4fr 1fr 1fr;
@@ -584,7 +585,7 @@
   }
   .home-hero {
     grid-template-columns: 40px minmax(0, 1fr) 42px;
-    grid-template-rows: 210px 200px;
+    grid-template-rows: 240px 190px;
     height: auto;
   }
   .hero-kicker {
@@ -606,22 +607,17 @@
     transform: scaleX(1.03);
   }
   .hero-copy p {
-    right: 12px;
-    left: auto;
+    left: 14px;
     bottom: 10px;
-    font-size: 8px;
   }
   .hero-visual {
     grid-column: 2;
     grid-row: 2;
     margin-left: 0;
     clip-path: none;
-  }
-  .hero-visual img {
-    bottom: -24px !important;
-    left: 50% !important;
-    width: 420px !important;
-    height: 210px !important;
+    --hero-image-width: 420px;
+    --hero-image-bottom: -14px;
+    --hero-image-left: 50%;
   }
   .hero-pages {
     grid-column: 3;
