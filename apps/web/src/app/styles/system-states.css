@@ -65,7 +65,7 @@
   background: var(--color-black);
   color: var(--color-white);
   font-family: var(--font-data);
-  font-size: 11px;
+  font-size: var(--text-meta);
   font-weight: 700;
 }
 

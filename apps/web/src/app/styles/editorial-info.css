@@ -44,7 +44,7 @@
   background: var(--color-ink);
   color: var(--color-white) !important;
   font-family: var(--font-data);
-  font-size: 10px;
+  font-size: var(--text-meta);
   font-weight: 700;
 }
 
@@ -63,7 +63,7 @@
 .info-step-row > div > span,
 .info-detail-row > div > span {
   color: var(--color-ink-muted);
-  font-size: 13px;
+  font-size: var(--text-ui);
   line-height: 1.6;
 }
 
@@ -119,7 +119,7 @@
   border-block: 1px solid var(--color-gray-300);
   color: var(--color-ink-muted);
   font-family: var(--font-data);
-  font-size: 10px;
+  font-size: var(--text-meta);
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
@@ -183,7 +183,7 @@
   margin: 12px 0 0;
   color: var(--color-ink-muted);
   font-family: var(--font-data);
-  font-size: 10px;
+  font-size: var(--text-meta);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -220,7 +220,7 @@
   background: var(--color-ink);
   color: var(--color-white);
   font-family: var(--font-data);
-  font-size: 10px;
+  font-size: var(--text-meta);
   font-weight: 700;
 }
 
@@ -233,7 +233,7 @@
 .info-architecture-lane-heading p {
   margin: 0;
   color: var(--color-ink-muted);
-  font-size: 12px;
+  font-size: var(--text-ui);
   line-height: 1.45;
 }
 
@@ -283,7 +283,7 @@
 .info-architecture-node > span {
   color: var(--color-ink-muted);
   font-family: var(--font-data);
-  font-size: 10px;
+  font-size: var(--text-meta);
   font-weight: 700;
   letter-spacing: 0.08em;
   line-height: 1.3;
@@ -291,13 +291,13 @@
 }
 
 .info-architecture-node strong {
-  font-size: 13px;
+  font-size: var(--text-ui);
   line-height: 1.25;
 }
 
 .info-architecture-node small {
   color: var(--color-ink-muted);
-  font-size: 11px;
+  font-size: var(--text-meta);
   line-height: 1.4;
 }
 
@@ -344,7 +344,7 @@
   gap: 4px;
   color: var(--color-ink-muted);
   font-family: var(--font-data);
-  font-size: 9px;
+  font-size: var(--text-meta);
   letter-spacing: 0.03em;
   line-height: 1.2;
   text-align: center;
@@ -377,7 +377,7 @@
   border-left: 3px solid var(--color-action);
   background: var(--color-surface-raised);
   color: var(--color-ink-muted);
-  font-size: 12px;
+  font-size: var(--text-ui);
   line-height: 1.5;
 }
 
@@ -399,12 +399,12 @@
 }
 
 .info-architecture-ops-item strong {
-  font-size: 13px;
+  font-size: var(--text-ui);
 }
 
 .info-architecture-ops-item small {
   color: var(--color-ink-muted);
-  font-size: 11px;
+  font-size: var(--text-meta);
   line-height: 1.45;
 }
 
@@ -439,7 +439,7 @@
   position: relative;
   padding-left: 18px;
   color: var(--color-ink-muted);
-  font-size: 13px;
+  font-size: var(--text-ui);
   line-height: 1.5;
 }
 

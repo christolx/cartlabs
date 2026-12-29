@@ -101,7 +101,7 @@
   }
   .site-header nav {
     gap: 15px;
-    font-size: 13px;
+    font-size: var(--text-ui);
   }
   .session-user {
     display: none;
@@ -589,7 +589,7 @@
     padding-block: 12px;
   }
   .hero-kicker span {
-    font-size: 12px;
+    font-size: var(--text-ui);
   }
   .hero-copy {
     grid-column: 2;
@@ -623,7 +623,7 @@
     grid-column: 3;
     grid-row: 1 / -1;
     gap: 38px;
-    font-size: 11px;
+    font-size: var(--text-meta);
   }
   .hero-pages .active::before {
     width: 10px;
@@ -663,7 +663,7 @@
   .product-number {
     min-width: 39px;
     padding: 7px 8px;
-    font-size: 12px;
+    font-size: var(--text-ui);
   }
   .home-catalog > .load-more {
     width: min(260px, 100%);
@@ -698,7 +698,7 @@
   .footer-legal {
     grid-template-columns: 1fr 1fr 50px;
     min-height: 45px;
-    font-size: 8px;
+    font-size: var(--text-meta);
   }
   .footer-legal span {
     padding-left: 12px;
@@ -785,7 +785,7 @@
   }
 
   .route-masthead-main > p {
-    font-size: 11px;
+    font-size: var(--text-meta);
   }
 
   .page-heading .page-actions {
@@ -1197,7 +1197,7 @@
     margin-bottom: 4px;
     color: var(--color-ink-muted);
     content: attr(data-label);
-    font-size: 9px;
+    font-size: var(--text-meta);
     letter-spacing: 0.06em;
     text-transform: uppercase;
   }
@@ -1381,7 +1381,7 @@
     margin: -8px 0 16px;
     color: var(--color-ink-muted);
     font-family: var(--font-data);
-    font-size: 9px;
+    font-size: var(--text-meta);
     letter-spacing: 0.05em;
     text-align: right;
     text-transform: uppercase;

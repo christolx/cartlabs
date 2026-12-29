@@ -34,6 +34,9 @@ select,
 textarea {
   font: inherit;
 }
+small {
+  font-size: var(--text-meta);
+}
 button,
 a,
 input,

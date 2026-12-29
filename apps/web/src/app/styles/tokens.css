@@ -39,8 +39,8 @@
   --text-page-title: clamp(2.625rem, 6vw, 4.5rem);
   --text-section-title: clamp(2rem, 4vw, 3.125rem);
   --text-body: 0.875rem;
-  --text-ui: 0.75rem;
-  --text-meta: 0.6875rem;
+  --text-ui: 0.8125rem;
+  --text-meta: 0.75rem;
 
   /* Four-pixel spacing grid. */
   --space-1: 4px;

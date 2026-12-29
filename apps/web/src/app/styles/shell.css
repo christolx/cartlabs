@@ -14,14 +14,14 @@
 .session-user strong {
   overflow: hidden;
   max-width: 100%;
-  font-size: 13px;
+  font-size: var(--text-ui);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .session-user small,
 .session-loading {
   color: var(--color-ink-muted);
-  font-size: 11px;
+  font-size: var(--text-meta);
   text-transform: capitalize;
 }
 .text-button {
@@ -29,7 +29,7 @@
   padding: 6px 0;
   background: transparent;
   color: var(--color-action);
-  font-size: 13px;
+  font-size: var(--text-ui);
   font-weight: 650;
   cursor: pointer;
 }
@@ -203,7 +203,7 @@
 .footer-brand p {
   margin: 0;
   font-family: var(--font-data);
-  font-size: 10px;
+  font-size: var(--text-meta);
   font-weight: 700;
   line-height: 1.5;
   text-transform: uppercase;
@@ -216,7 +216,7 @@
   gap: 9px;
   padding: 12px 34px;
   font-family: var(--font-data);
-  font-size: 10px;
+  font-size: var(--text-meta);
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -229,7 +229,7 @@
   background: var(--color-white);
   color: var(--color-ink);
   font-family: var(--font-data);
-  font-size: 10px;
+  font-size: var(--text-meta);
   font-weight: 700;
   text-transform: uppercase;
   cursor: pointer;
@@ -263,7 +263,7 @@
   align-items: center;
   border-top: var(--keyline);
   font-family: var(--font-data);
-  font-size: 9px;
+  font-size: var(--text-meta);
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -321,7 +321,7 @@ body {
 .workspace-subnav-label span {
   color: var(--color-action);
   font-family: var(--font-data);
-  font-size: 10px;
+  font-size: var(--text-meta);
 }
 
 .workspace-subnav-links {
@@ -376,7 +376,7 @@ body {
   background: var(--color-black);
   color: var(--color-white);
   font-family: var(--font-data);
-  font-size: 11px;
+  font-size: var(--text-meta);
   font-weight: 700;
 }
 
@@ -390,7 +390,7 @@ body {
   margin-bottom: 10px;
   color: var(--color-action);
   font-family: var(--font-data);
-  font-size: 10px;
+  font-size: var(--text-meta);
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -474,7 +474,7 @@ body {
   gap: 7px;
   color: var(--color-ink-muted);
   font-family: var(--font-data);
-  font-size: 10px;
+  font-size: var(--text-meta);
   font-weight: 700;
   letter-spacing: 0.06em;
   line-height: 1;
