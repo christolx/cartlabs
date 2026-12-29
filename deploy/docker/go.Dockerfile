@@ -1,4 +1,4 @@
-FROM golang:1.26.11-alpine AS build
+FROM golang:1.26.12-alpine AS build
 
 ARG APP
 # One-shot commands owned by APP's service, shipped in the same image and run
