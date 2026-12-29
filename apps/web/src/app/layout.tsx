@@ -28,7 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     process.env.NEXT_PUBLIC_DEMO_MODE === "true";
   return (
     <html
-      lang="id"
+      lang="en"
       data-scroll-behavior="smooth"
       className={`${anton.variable} ${robotoMono.variable} h-full antialiased`}
     >

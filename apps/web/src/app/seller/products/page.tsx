@@ -9,6 +9,7 @@ import { useSession } from "@/components/session-provider";
 import { EmptyState, ErrorState, LoadingState } from "@/components/async-state";
 import { Money, PageHeading, Status } from "@/components/marketplace-ui";
 import { useResource } from "@/lib/use-resource";
+import { plural } from "@/lib/format";
 import { countByStatus, lowestPrice, totalStock } from "@/lib/products";
 
 type Product = components["schemas"]["ProductDetail"];
@@ -145,7 +146,8 @@ function ProductsContent() {
                       </div>
                       <p>
                         {product.category.name}. {product.variants.length}{" "}
-                        variants. {stock} units in stock
+                        {plural(product.variants.length, "variant")}. {stock}{" "}
+                        {plural(stock, "unit")} in stock
                         {lowest !== null ? (
                           <>
                             . From <Money value={lowest} />

@@ -9,7 +9,7 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/async-state";
 import { PageHeading, Status } from "@/components/marketplace-ui";
 import { errorMessage } from "@/lib/api/browser";
 import { useResource } from "@/lib/use-resource";
-import { formatDate } from "@/lib/format";
+import { formatDate, plural } from "@/lib/format";
 
 type AdminUser = components["schemas"]["AdminUser"];
 type UserStatus = components["schemas"]["UserStatus"];
@@ -105,7 +105,8 @@ function UserManagementContent() {
         index="04"
         meta={
           <span>
-            {filtered.length} users / {activeAdmins} active admins
+            {filtered.length} {plural(filtered.length, "user")} / {activeAdmins}{" "}
+            active {plural(activeAdmins, "admin")}
           </span>
         }
       />
