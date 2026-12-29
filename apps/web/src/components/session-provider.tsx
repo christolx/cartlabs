@@ -72,12 +72,11 @@ export function SessionProvider({
     setStatus("anonymous");
   }, []);
 
-  const acceptSession = useCallback(async (session: Session) => {
+  const acceptSession = useCallback((session: Session) => {
     tokenRef.current = session.accessToken;
-    const currentUser = await browserRequest<User>("/me", session.accessToken);
-    setUser(currentUser);
+    setUser(session.user);
     setStatus("authenticated");
-    return currentUser;
+    return session.user;
   }, []);
 
   const refresh = useCallback(async () => {
@@ -89,7 +88,7 @@ export function SessionProvider({
           undefined,
           { method: "POST" },
         );
-        await acceptSession(session);
+        acceptSession(session);
         return session.accessToken;
       } catch (error) {
         clearSession();
